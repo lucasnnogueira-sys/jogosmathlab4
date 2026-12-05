@@ -6,14 +6,20 @@
    só é usada para o que ainda não estiver guardado.
 
    IMPORTANTE ao publicar uma versão nova no GitHub Pages:
-   troque CACHE_VERSION (ex.: 'v1' → 'v2'). Assim os aparelhos baixam os
+   troque CACHE_VERSION (ex.: 'v3' → 'v4'). Assim os aparelhos baixam os
    arquivos novos e apagam o cache antigo. Sem trocar, continuam com a
    versão guardada.
+
+   Atualização: o sw.js novo baixa tudo e fica ESPERANDO. A página mostra
+   "Tem uma versão nova dos jogos" e, quando a pessoa toca em Atualizar,
+   manda a mensagem SKIP_WAITING; ele assume e a página recarrega.
+   Se ninguém tocar, a versão nova entra sozinha quando todas as abas
+   do site forem fechadas. Na primeira visita não há espera.
 
    Todos os caminhos são relativos (./), então funciona também dentro de
    um subdiretório, como usuario.github.io/repositorio/.
    ===================================================================== */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = `jogos-matematicos-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -61,9 +67,14 @@ const PRECACHE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting()),
+      // cache: 'reload' ignora o cache HTTP do navegador: garante os arquivos novos.
+      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' })))),
   );
+});
+
+// A página pede para a versão nova assumir (botão "Atualizar").
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 // Apaga os caches de versões anteriores.

@@ -4280,3 +4280,54 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .bncc-box > summary::before { transition: none; }
 }
+
+/* ---------------------------------------------------------------------
+   26. FAIXA "TEM UMA VERSÃO NOVA" (no topo, empurra a página; não cobre
+       os controles dos jogos)
+   --------------------------------------------------------------------- */
+.update-bar {
+  padding: max(10px, env(safe-area-inset-top)) var(--page-pad) 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  background: var(--text);
+  color: var(--on-text);
+}
+
+.update-bar[hidden] {
+  display: none;
+}
+
+.update-text {
+  font-size: .9375rem;
+  text-align: center;
+}
+
+.update-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.update-bar .btn-primary {
+  background: var(--on-text);
+  color: var(--text);
+  border-color: var(--on-text);
+}
+
+.update-bar .btn-quiet {
+  background: transparent;
+  color: var(--on-text);
+  border-color: color-mix(in srgb, var(--on-text) 45%, transparent);
+  box-shadow: none;
+}
+
+.update-bar .btn:focus-visible {
+  outline: 3px solid var(--on-text);
+  outline-offset: 2px;
+}
+
+.update-bar:not([hidden]) + .app-header {
+  padding-top: 10px;
+}

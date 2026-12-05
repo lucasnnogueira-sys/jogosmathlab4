@@ -66,6 +66,15 @@
     <p class="noscript">Este site precisa do JavaScript ativado para funcionar.</p>
   </noscript>
 
+  <!-- Aviso de versão nova (aparece só quando o sw.js novo já foi baixado) -->
+  <div class="update-bar" id="atualizacao" role="region" aria-label="Atualização do site" hidden>
+    <p class="update-text" aria-live="polite"><strong>Tem uma versão nova dos jogos.</strong> <span id="atualizacao-detalhe">Atualize para ver as novidades.</span></p>
+    <div class="update-actions">
+      <button class="btn btn-small btn-primary" type="button" id="atualizacao-agora">Atualizar</button>
+      <button class="btn btn-small btn-quiet" type="button" id="atualizacao-depois">Depois</button>
+    </div>
+  </div>
+
   <!-- =============================================================
        CABEÇALHO GLOBAL: início, Meu Progresso, som, tema e instalar
        ============================================================= -->
