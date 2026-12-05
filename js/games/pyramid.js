@@ -1,11 +1,13 @@
 /* =====================================================================
    js/games/pyramid.js — JOGO 3: PIRÂMIDE DE NÚMEROS
    ---------------------------------------------------------------------
-   Modos = operação + tamanho, escolhidos separadamente da dificuldade:
-     Soma com 4, 5 ou 6 andares  (cada tijolo = soma dos dois de baixo)
-     Multiplicação com 4 andares (cada tijolo = produto dos dois de baixo)
-     (na multiplicação os números crescem muito: com 5 andares o topo já
-      passa de 65 mil mesmo com a base só de 2, por isso ela fica em 4)
+   No menu: Dificuldade → Modo (Soma ou Multiplicação) → Andares (4, 5 ou 6).
+   Por dentro, o modo junta operação e andares: soma-4 … multiplicacao-6.
+     Soma:          cada tijolo = soma dos dois de baixo
+     Multiplicação: cada tijolo = produto dos dois de baixo
+     (na multiplicação os números crescem muito; o topo nunca passa de 4
+      algarismos. Com 5 e 6 andares isso só dá certo com alguns 1 na base,
+      principalmente no meio, e exigimos pelo menos 3 números maiores que 1)
    A dificuldade muda só QUANTOS números vêm prontos:
      Fácil: metade das casas que poderiam ficar vazias já vem preenchida
      Médio: um quarto delas vem preenchida
@@ -30,9 +32,13 @@
     'soma-5': { op: 'soma', rows: 5 },
     'soma-6': { op: 'soma', rows: 6 },
     'multiplicacao-4': { op: 'multiplicacao', rows: 4 },
+    'multiplicacao-5': { op: 'multiplicacao', rows: 5 },
+    'multiplicacao-6': { op: 'multiplicacao', rows: 6 },
   };
-  // Faixa dos números da base. Na multiplicação começamos do 2 (o 1 não muda nada).
-  const BASE_RANGE = { soma: { 4: [1, 12], 5: [1, 9], 6: [1, 6] }, multiplicacao: { 4: [2, 5] } };
+  // Faixa dos números da base. Na multiplicação com 4 andares começamos do 2 (o 1 não muda nada);
+  // com 5 e 6 andares o 1 é necessário para o topo caber em 4 algarismos.
+  const BASE_RANGE = { soma: { 4: [1, 12], 5: [1, 9], 6: [1, 6] }, multiplicacao: { 4: [2, 5], 5: [1, 5], 6: [1, 5] } };
+  const MIN_BIG = { multiplicacao: { 5: 3, 6: 3 } };   // quantos números da base precisam ser maiores que 1
   // Que parte das casas "possíveis de esvaziar" fica vazia em cada nível (igual para todos os tamanhos).
   const BLANK_SHARE = { facil: 0.5, medio: 0.75, dificil: 1 };
 
@@ -50,10 +56,13 @@
   function generate(rows, r, op) {
     const { combine } = OPS[op];
     const [low, high] = BASE_RANGE[op][rows];
+    const minBig = MIN_BIG[op]?.[rows] || 0;
     let values = [];
-    for (let attempt = 0; attempt < 500; attempt++) {
+    for (let attempt = 0; attempt < 6000; attempt++) {
       values = Array(id(rows - 1, rows - 1) + 1).fill(0);
       for (let c = 0; c < rows; c++) values[id(rows - 1, c)] = r.int(low, high);
+      const big = range(rows).filter((c) => values[id(rows - 1, c)] > 1).length;
+      if (big < minBig) continue;
       for (let row = rows - 2; row >= 0; row--) {
         for (let c = 0; c <= row; c++) values[id(row, c)] = combine(values[id(row + 1, c)], values[id(row + 1, c + 1)]);
       }
@@ -349,6 +358,7 @@
   }
 
   const PYR_ICON = (mode) => `<span class="mode-pyramid${MODES[mode].op === 'multiplicacao' ? ' mode-pyramid--mul' : ''}" style="--rows: ${MODES[mode].rows}" aria-hidden="true"></span>`;
+  const PYR_GROUP_ICON = (op) => `<span class="op-symbol op-symbol--pyr" data-op="${op === 'soma' ? 'soma' : 'multiplicacao'}" aria-hidden="true">${op === 'soma' ? '+' : '×'}</span>`;
   const sizeText = (mode) => `${OPS[MODES[mode].op].name.toLowerCase()} com ${MODES[mode].rows} andares`;
 
   JM.registerGame({
@@ -361,14 +371,16 @@
     color: 'var(--pyr)',
     screen: 'jogo-pyr',
     help: 'ajuda-pyr',
-    modesTitle: 'Operação e andares',
-    modeTitle: 'Operação e andares',
-    modes: [
-      { id: 'soma-4', label: 'Soma', fullLabel: 'Soma, 4 andares', token: 'S4', note: '4 andares' },
-      { id: 'soma-5', label: 'Soma', fullLabel: 'Soma, 5 andares', token: 'S5', note: '5 andares' },
-      { id: 'soma-6', label: 'Soma', fullLabel: 'Soma, 6 andares', token: 'S6', note: '6 andares' },
-      { id: 'multiplicacao-4', label: 'Multiplicação', fullLabel: 'Multiplicação, 4 andares', token: 'M4', note: '4 andares' },
+    modesTitle: 'Modos',
+    modeTitle: 'Modo e andares',
+    // Menu em duas etapas: primeiro a operação (grupo), depois os andares.
+    modeGroups: [
+      { id: 'soma', label: 'Soma', art: () => PYR_GROUP_ICON('soma') },
+      { id: 'multiplicacao', label: 'Multiplicação', art: () => PYR_GROUP_ICON('multiplicacao') },
     ],
+    groupTitle: 'Quantidade de andares',
+    modes: [4, 5, 6].map((n) => ({ id: `soma-${n}`, group: 'soma', label: `${n} andares`, fullLabel: `Soma, ${n} andares`, token: `S${n}` }))
+      .concat([4, 5, 6].map((n) => ({ id: `multiplicacao-${n}`, group: 'multiplicacao', label: `${n} andares`, fullLabel: `Multiplicação, ${n} andares`, token: `M${n}` }))),
     // Links antigos: #/piramide/5, #/piramide/soma, #/piramide/multiplicacao
     aliases: { 4: 'soma-4', 5: 'soma-5', 6: 'soma-6', soma: 'soma-5', multiplicacao: 'multiplicacao-4' },
     levels: true,

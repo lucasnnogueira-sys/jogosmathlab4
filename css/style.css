@@ -4464,3 +4464,38 @@ select {
   height: 0;
   overflow: hidden;
 }
+
+/* ---------------------------------------------------------------------
+   29. MENU EM DUAS ETAPAS (Pirâmide: Modo → Quantidade de andares)
+   --------------------------------------------------------------------- */
+button.mode-tile {
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mode-tile.is-chosen {
+  border-color: var(--text);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--text);
+}
+
+.menu-subtitle--step {
+  margin-top: clamp(20px, 4vh, 40px);
+  font-size: clamp(1.25rem, .95rem + 1.3vw, 1.875rem);
+  outline: none;
+}
+
+.mode-tile--group .mode-record:empty {
+  display: none;
+}
+
+/* Os 3 tamanhos cabem numa fileira também no celular */
+#menu-sub .mode-tile {
+  width: clamp(94px, 27vw, 172px);
+}
+
+#menu-sub .mode-name {
+  font-size: clamp(.9375rem, .75rem + 1vw, 1.5rem);
+}

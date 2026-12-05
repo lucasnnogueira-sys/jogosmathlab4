@@ -89,7 +89,10 @@
     },
     pyr: {
       all: ['EF04MA04', 'EF04MA15'],
-      modes: { 'soma-4': ['EF03MA05'], 'soma-5': ['EF03MA05'], 'soma-6': ['EF03MA05'], 'multiplicacao-4': ['EF03MA03'] },
+      modes: {
+        'soma-4': ['EF03MA05'], 'soma-5': ['EF03MA05'], 'soma-6': ['EF03MA05'],
+        'multiplicacao-4': ['EF03MA03'], 'multiplicacao-5': ['EF03MA03'], 'multiplicacao-6': ['EF03MA03'],
+      },
     },
     dom: {
       all: [],
@@ -129,9 +132,18 @@
   function forGame(def) {
     const entry = MAP[def.id];
     if (!entry) return [];
-    const variants = def.modes.length
-      ? def.modes.map((m) => ({ name: m.fullLabel || m.label, codes: forConfig(def.id, m.id, null) }))
-      : JM.LEVEL_IDS.map((lv) => ({ name: JM.LEVELS[lv], codes: forConfig(def.id, null, lv) }));
+    let variants;
+    if (def.modeGroups) {
+      // Pirâmide: agrupa por operação (Soma, Multiplicação), não por andares.
+      variants = def.modeGroups.map((g) => ({
+        name: g.label,
+        codes: order(def.modes.filter((m) => m.group === g.id).flatMap((m) => forConfig(def.id, m.id, null))),
+      }));
+    } else if (def.modes.length) {
+      variants = def.modes.map((m) => ({ name: m.fullLabel || m.label, codes: forConfig(def.id, m.id, null) }));
+    } else {
+      variants = JM.LEVEL_IDS.map((lv) => ({ name: JM.LEVELS[lv], codes: forConfig(def.id, null, lv) }));
+    }
     const codes = order(variants.flatMap((v) => v.codes));
     return codes.map((code) => {
       const inside = variants.filter((v) => v.codes.includes(code)).map((v) => v.name);

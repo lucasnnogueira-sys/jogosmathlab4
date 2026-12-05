@@ -19,12 +19,15 @@
     levelHint: $('#menu-nivel-dica', screen),
     modesTitle: $('#menu-modos-titulo', screen),
     tiles: $('#menu-modos', screen),
+    subTitle: $('#menu-sub-titulo', screen),
+    sub: $('#menu-sub', screen),
     help: $('#menu-ajuda', screen),
     bncc: $('#menu-bncc', screen),
     bnccNote: $('#menu-bncc-nota', screen),
     bnccList: $('#menu-bncc-lista', screen),
   };
   let current = null;
+  const chosenGroup = {};   // jogo → grupo escolhido (Pirâmide: Soma ou Multiplicação), só nesta visita
 
   function level(def) {
     const value = JM.store.get(`nivel:${def.id}`, 'medio');
@@ -71,7 +74,11 @@
     ui.modesTitle.textContent = def.modesTitle || 'Modos';
     ui.tiles.className = `mode-list${def.tileListClass ? ` ${def.tileListClass}` : ''}`;
     ui.tiles.replaceChildren();
-    if (def.modes.length) {
+    ui.sub.hidden = true;
+    ui.subTitle.hidden = true;
+    if (def.modeGroups) {
+      renderGroups(def, lv);
+    } else if (def.modes.length) {
       def.modes.forEach((mode) => ui.tiles.appendChild(tile(def, { mode: mode.id, difficulty: lv }, {
         label: mode.label, note: mode.note, art: def.tileArt?.(mode.id),
       })));
@@ -83,6 +90,48 @@
     ui.help.dataset.dialog = def.help;
     renderSkills(def);
   }
+
+  /**
+   * Menu em duas etapas (Pirâmide): os grupos (Soma, Multiplicação) são botões;
+   * escolhido um, aparecem os modos dele (4, 5 ou 6 andares), que abrem o jogo.
+   */
+  function renderGroups(def, lv) {
+    const chosen = chosenGroup[def.id] || null;
+    def.modeGroups.forEach((group) => {
+      const button = htmlEl('button', `mode-tile mode-tile--group ${def.tileClass || ''}`.trim());
+      button.type = 'button';
+      button.dataset.group = group.id;
+      button.setAttribute('aria-pressed', String(chosen === group.id));
+      button.setAttribute('aria-controls', 'menu-sub');
+      if (chosen === group.id) button.classList.add('is-chosen');
+      button.insertAdjacentHTML('beforeend', group.art?.() || '');
+      button.appendChild(htmlEl('span', 'mode-name', group.label));
+      const playing = def.modes.some((m) => m.group === group.id && JM.saves.get(JM.catalog.recordKey(def, { mode: m.id, difficulty: lv })));
+      button.appendChild(htmlEl('span', `mode-record${playing ? ' is-saved' : ''}`, playing ? 'Partida em andamento' : ''));
+      ui.tiles.appendChild(button);
+    });
+    if (!chosen) return;
+    const group = def.modeGroups.find((g) => g.id === chosen);
+    ui.subTitle.textContent = `${def.groupTitle || 'Escolha'}: ${group.label}`;
+    ui.subTitle.hidden = false;
+    ui.sub.hidden = false;
+    ui.sub.className = `mode-list${def.tileListClass ? ` ${def.tileListClass}` : ''}`;
+    ui.sub.replaceChildren(...def.modes.filter((m) => m.group === chosen).map((mode) => tile(def, { mode: mode.id, difficulty: lv }, {
+      label: mode.label, note: mode.note, art: def.tileArt?.(mode.id),
+    })));
+  }
+
+  ui.tiles.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-group]');
+    if (!button || !current) return;
+    const again = chosenGroup[current.id] === button.dataset.group;
+    chosenGroup[current.id] = button.dataset.group;
+    render(current);
+    if (!again) JM.sound.play('place');
+    // Leva o foco (e a tela, no celular) para a escolha dos andares.
+    ui.subTitle.focus({ preventScroll: true });
+    JM.util.scrollNear(ui.sub);
+  });
 
   /** Bloco "Para professores": habilidades da BNCC do jogo. */
   function renderSkills(def) {
