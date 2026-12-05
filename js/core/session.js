@@ -115,6 +115,18 @@
   const setHintButtons = (s, enabled) => $$('[data-hint]', s.screen).forEach((b) => { b.disabled = !enabled; });
   const hideDone = (s) => $$('[data-done]', s.screen).forEach((box) => { box.hidden = true; });
 
+  /**
+   * Desafio do dia concluído: não dá para jogar a mesma partida de novo.
+   * Some "Recomeçar" e "Jogar novamente"; aparece "Voltar ao início".
+   */
+  function lockReplay(s, locked) {
+    $$('[data-restart]', s.screen).forEach((b) => { b.hidden = locked; });
+    [s.screen, $('#vitoria')].forEach((root) => {
+      $$('[data-action="novamente"]', root).forEach((b) => { b.hidden = locked; });
+      $$('[data-action="inicio"]', root).forEach((b) => { b.hidden = !locked; });
+    });
+  }
+
   function hostFor(s) {
     return {
       screen: s.screen,
@@ -152,6 +164,7 @@
     JM.screens.paintChrome(def, config);
     hideDone(s);
     setHintButtons(s, true);
+    lockReplay(s, false);
     s.host = hostFor(s);
     def.init({ ...cleanConfig(config), restoring: !!saved }, s.host);
     if (saved) {
@@ -216,7 +229,7 @@
   /** Recomeça a mesma partida (mesma semente), do zero. Com jogadas feitas, confirma antes. */
   async function restart() {
     const s = active;
-    if (!s) return;
+    if (!s || (s.solved && s.config.challengeType === 'diario')) return;
     if (s.touched && !s.solved) {
       const ok = await JM.dialogs.confirm({
         title: 'Recomeçar a partida?',
@@ -289,7 +302,8 @@
     let challenge = '';
     if (config.challengeType === 'diario') {
       JM.dailyLog.complete(config.challengeKey, ms, hints);
-      challenge = `Desafio do dia concluído! Sequência: ${plural(JM.dailyLog.streak(), 'dia', 'dias')} seguidos (recorde: ${plural(JM.dailyLog.best(), 'dia', 'dias')}).`;
+      challenge = `Desafio do dia concluído! Sequência: ${plural(JM.dailyLog.streak(), 'dia seguido', 'dias seguidos')} (recorde: ${plural(JM.dailyLog.best(), 'dia', 'dias')}). Amanhã tem um desafio novo.`;
+      lockReplay(s, true);
     } else if (config.challengeType === 'professor') {
       JM.teacherLog.complete(config.challengeKey, ms, hints);
       challenge = `Desafio ${config.challengeKey} concluído! Mostre seu tempo para a professora.`;
@@ -339,6 +353,10 @@
     } else {
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action === 'novamente') again();
+      else if (action === 'inicio') {
+        JM.dialogs.closeAll();
+        location.hash = '#/';
+      }
       else if (action === 'novo-modo') {
         JM.dialogs.closeAll();
         location.hash = `#/${s.def.slug}`;

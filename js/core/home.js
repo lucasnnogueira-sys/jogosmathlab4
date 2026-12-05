@@ -131,12 +131,30 @@
     const streak = JM.dailyLog.streak();
     const best = JM.dailyLog.best();
     const parts = [];
-    if (result) parts.push(`Concluído em ${formatTime(result.ms)}.`);
+    if (result) parts.push(`Concluído em ${formatTime(result.ms)}${def.hintsLabel === 'Erros' ? `, ${plural(result.hints, 'erro', 'erros')}` : `, ${plural(result.hints, 'dica', 'dicas')}`}.`);
     if (streak) parts.push(`Sequência: ${plural(streak, 'dia', 'dias')}${best > streak ? ` (recorde: ${best})` : ''}.`);
     $('#desafio-status').textContent = parts.join(' ');
-    $('#desafio-botao').textContent = result ? 'Jogar de novo' : saved ? 'Continuar o desafio' : 'Jogar o desafio';
+    // Uma tentativa por dia: concluído, o botão dá lugar ao "Feito por hoje!".
+    $('#desafio-botao').hidden = !!result;
+    $('#desafio-botao').textContent = saved ? 'Continuar o desafio' : 'Jogar o desafio';
+    $('#desafio-trava').hidden = !result;
+    $('#desafio-proximo').textContent = result ? `Próximo em ${untilTomorrow()}` : '';
     $('.daily').classList.toggle('is-done', !!result);
   }
+
+  /** Tempo até a meia-noite (horário do aparelho): "5 h 12 min" ou "8 min". */
+  function untilTomorrow(now = new Date()) {
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const minutes = Math.max(1, Math.ceil((midnight - now) / 60000));
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
+  }
+
+  // Na tela inicial, atualiza a contagem e troca para o desafio novo à meia-noite.
+  setInterval(() => {
+    if (document.body.dataset.screen === 'home' && !document.hidden) refresh();
+  }, 30000);
 
   // "Tenho um código de desafio"
   $('#codigo-form').addEventListener('submit', (event) => {
@@ -157,5 +175,5 @@
     location.hash = `#/desafio/${challenge.code}`;
   });
 
-  JM.home = { refresh, carousel: Carousel };
+  JM.home = { refresh, carousel: Carousel, untilTomorrow };
 })(window.JM);

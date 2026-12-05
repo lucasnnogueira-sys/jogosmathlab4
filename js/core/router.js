@@ -61,6 +61,12 @@
 
     if (route === 'desafio-do-dia') {
       const info = JM.challenges.daily();
+      if (JM.dailyLog.result(info.challengeKey)) {
+        // Já concluído hoje: uma tentativa por dia.
+        home(moveFocus);
+        toast('Você já fez o desafio de hoje. Amanhã tem outro!', 4000);
+        return;
+      }
       play(JM.catalog.byId(info.game), info, moveFocus);
     } else if (route === 'desafio' || route === 'turma') {
       const challenge = JM.challenges.parseCode(rest[0]);

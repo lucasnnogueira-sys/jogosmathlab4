@@ -50,6 +50,7 @@
         <p class="done-summary" data-summary></p>
         <div class="done-actions">
           <button class="btn btn-primary" type="button" data-action="novamente">Jogar novamente</button>
+          <button class="btn btn-primary" type="button" data-action="inicio" hidden>Voltar ao início</button>
           <button class="btn" type="button" data-action="novo-modo">Novo modo</button>
         </div>`;
     });

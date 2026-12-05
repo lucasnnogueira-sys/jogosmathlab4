@@ -2469,8 +2469,14 @@ body.is-dragging * {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .daily .btn {
+  .daily .btn,
+  .daily-lock {
     grid-column: 1 / -1;
+  }
+
+  .daily-lock {
+    justify-items: start;
+    text-align: left;
   }
 
   .segmented span {
@@ -4330,4 +4336,24 @@ select {
 
 .update-bar:not([hidden]) + .app-header {
   padding-top: 10px;
+}
+
+/* ---------------------------------------------------------------------
+   27. DESAFIO DO DIA CONCLUÍDO (uma tentativa por dia)
+   --------------------------------------------------------------------- */
+.daily-lock {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: right;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-lock-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ok);
 }

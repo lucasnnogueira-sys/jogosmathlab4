@@ -303,6 +303,10 @@
           <p class="daily-status" id="desafio-status"></p>
         </div>
         <a class="btn btn-hint" id="desafio-botao" href="#/desafio-do-dia">Jogar o desafio</a>
+        <p class="daily-lock" id="desafio-trava" hidden>
+          <span class="daily-lock-title">Feito por hoje!</span>
+          <span id="desafio-proximo"></span>
+        </p>
       </section>
 
       <!-- Código do Modo Professor e atalho para o professor -->
@@ -901,6 +905,7 @@
       <p class="win-challenge" id="vitoria-desafio" hidden></p>
       <div class="done-actions">
         <button class="btn btn-primary" type="button" data-action="novamente">Jogar novamente</button>
+        <button class="btn btn-primary" type="button" data-action="inicio" hidden>Voltar ao início</button>
         <button class="btn" type="button" data-action="novo-modo">Novo modo</button>
       </div>
     </div>
