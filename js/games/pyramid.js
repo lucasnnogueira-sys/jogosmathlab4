@@ -1,13 +1,15 @@
 /* =====================================================================
    js/games/pyramid.js — JOGO 3: PIRÂMIDE DE NÚMEROS
    ---------------------------------------------------------------------
-   Modos: Pirâmide de Soma (cada tijolo = soma dos dois de baixo) e
-   Pirâmide de Multiplicação (cada tijolo = produto dos dois de baixo).
-   A dificuldade muda o TAMANHO e quantos números já vêm prontos:
-     Soma:           Fácil 4 andares · Médio 5 · Difícil 6
-     Multiplicação:  Fácil 3 andares · Médio 4 · Difícil 4 com menos números
-     (na multiplicação os números crescem muito: o topo passa de 4 algarismos
-      a partir de 5 andares, por isso ela vai até 4)
+   Modos = operação + tamanho, escolhidos separadamente da dificuldade:
+     Soma com 4, 5 ou 6 andares  (cada tijolo = soma dos dois de baixo)
+     Multiplicação com 4 andares (cada tijolo = produto dos dois de baixo)
+     (na multiplicação os números crescem muito: com 5 andares o topo já
+      passa de 65 mil mesmo com a base só de 2, por isso ela fica em 4)
+   A dificuldade muda só QUANTOS números vêm prontos:
+     Fácil: metade das casas que poderiam ficar vazias já vem preenchida
+     Médio: um quarto delas vem preenchida
+     Difícil: só o mínimo para ter uma única resposta
    Toda pirâmide se resolve 100% por dedução, sem chute: a cada passo há
    um trio (tijolo de cima + dois de baixo) com só um número faltando.
    A dica mostra justamente o próximo tijolo dedutível e a conta que leva a ele.
@@ -22,11 +24,17 @@
     soma: { name: 'Soma', sign: '+', inverse: '−', word: 'a soma', combine: (a, b) => a + b, example: [3, 5] },
     multiplicacao: { name: 'Multiplicação', sign: '×', inverse: ':', word: 'o produto', combine: (a, b) => a * b, example: [3, 4] },
   };
-  const ROWS = { soma: { facil: 4, medio: 5, dificil: 6 }, multiplicacao: { facil: 3, medio: 4, dificil: 4 } };
+  // Modo = operação + andares. O id vai nos links e recordes (#/piramide/soma-5/medio).
+  const MODES = {
+    'soma-4': { op: 'soma', rows: 4 },
+    'soma-5': { op: 'soma', rows: 5 },
+    'soma-6': { op: 'soma', rows: 6 },
+    'multiplicacao-4': { op: 'multiplicacao', rows: 4 },
+  };
   // Faixa dos números da base. Na multiplicação começamos do 2 (o 1 não muda nada).
-  const BASE_RANGE = { soma: { 4: [1, 12], 5: [1, 9], 6: [1, 6] }, multiplicacao: { 3: [2, 9], 4: [2, 5] } };
-  // Que parte das casas "possíveis de esvaziar" fica vazia em cada nível.
-  const BLANK_SHARE = { soma: { facil: 0.5, medio: 0.75, dificil: 1 }, multiplicacao: { facil: 0.5, medio: 0.6, dificil: 1 } };
+  const BASE_RANGE = { soma: { 4: [1, 12], 5: [1, 9], 6: [1, 6] }, multiplicacao: { 4: [2, 5] } };
+  // Que parte das casas "possíveis de esvaziar" fica vazia em cada nível (igual para todos os tamanhos).
+  const BLANK_SHARE = { facil: 0.5, medio: 0.75, dificil: 1 };
 
   const id = (r, c) => (r * (r + 1)) / 2 + c;
 
@@ -87,7 +95,7 @@
     }
     const known = best.known.slice();
     const empty = r.shuffle(range(total).filter((i) => !known[i]));
-    const share = empty.length * BLANK_SHARE[op][level];
+    const share = empty.length * BLANK_SHARE[level];
     const target = Math.max(1, level === 'facil' ? Math.floor(share) : Math.round(share));
     while (empty.length > target) known[empty.pop()] = true;
     return known;
@@ -109,8 +117,7 @@
     const screen = h.screen;
     ui = { screen, board: $('#pn-tabuleiro', screen) };
     setStatus = kit.statusLine($('#pn-status', screen));
-    const op = config.mode;
-    const rows = ROWS[op][config.difficulty];
+    const { op, rows } = MODES[config.mode];
     state = { op, rows, solution: [], fixed: [], values: [], hinted: [], clue: null, solved: false };
     paintRule();
     bind();
@@ -341,7 +348,8 @@
     });
   }
 
-  const PYR_ICON = (op) => `<span class="mode-pyramid${op === 'multiplicacao' ? ' mode-pyramid--mul' : ''}" style="--rows: 4" aria-hidden="true"></span>`;
+  const PYR_ICON = (mode) => `<span class="mode-pyramid${MODES[mode].op === 'multiplicacao' ? ' mode-pyramid--mul' : ''}" style="--rows: ${MODES[mode].rows}" aria-hidden="true"></span>`;
+  const sizeText = (mode) => `${OPS[MODES[mode].op].name.toLowerCase()} com ${MODES[mode].rows} andares`;
 
   JM.registerGame({
     id: 'pyr',
@@ -353,24 +361,28 @@
     color: 'var(--pyr)',
     screen: 'jogo-pyr',
     help: 'ajuda-pyr',
-    modesTitle: 'Modos',
+    modesTitle: 'Operação e andares',
+    modeTitle: 'Operação e andares',
     modes: [
-      { id: 'soma', label: 'Soma', token: 'SOM', note: '4, 5 ou 6 andares' },
-      { id: 'multiplicacao', label: 'Multiplicação', token: 'MUL', note: '3 ou 4 andares' },
+      { id: 'soma-4', label: 'Soma', fullLabel: 'Soma, 4 andares', token: 'S4', note: '4 andares' },
+      { id: 'soma-5', label: 'Soma', fullLabel: 'Soma, 5 andares', token: 'S5', note: '5 andares' },
+      { id: 'soma-6', label: 'Soma', fullLabel: 'Soma, 6 andares', token: 'S6', note: '6 andares' },
+      { id: 'multiplicacao-4', label: 'Multiplicação', fullLabel: 'Multiplicação, 4 andares', token: 'M4', note: '4 andares' },
     ],
-    aliases: { 4: 'soma', 5: 'soma', 6: 'soma' },      // links antigos (#/piramide/5)
+    // Links antigos: #/piramide/5, #/piramide/soma, #/piramide/multiplicacao
+    aliases: { 4: 'soma-4', 5: 'soma-5', 6: 'soma-6', soma: 'soma-5', multiplicacao: 'multiplicacao-4' },
     levels: true,
     levelHints: {
-      facil: 'Pirâmide menor e mais tijolos já com o número.',
-      medio: 'Um andar a mais e menos números prontos.',
-      dificil: 'A maior pirâmide, só com o mínimo de números para ter uma única resposta.',
+      facil: 'Muitos tijolos já vêm com o número.',
+      medio: 'Menos números prontos.',
+      dificil: 'Só o mínimo de números para ter uma única resposta.',
     },
     tileClass: 'mode-tile--op',
     tileListClass: 'mode-list--ops',
     restartMessage: 'Tudo limpo! Os números fixos continuam no lugar.',
     tileArt: PYR_ICON,
-    describe: (c) => `Pirâmide de ${OPS[c.mode].name.toLowerCase()} com ${ROWS[c.mode][c.difficulty]} andares, ${JM.LEVELS[c.difficulty].toLowerCase()}`,
-    winText: (c) => `Você completou a pirâmide de ${OPS[c.mode].name.toLowerCase()} com ${ROWS[c.mode][c.difficulty]} andares (${JM.LEVELS[c.difficulty].toLowerCase()}).`,
+    describe: (c) => `Pirâmide de ${sizeText(c.mode)}, ${JM.LEVELS[c.difficulty].toLowerCase()}`,
+    winText: (c) => `Você completou a pirâmide de ${sizeText(c.mode)} (${JM.LEVELS[c.difficulty].toLowerCase()}).`,
 
     init,
     getState,
@@ -381,6 +393,6 @@
       ctrl?.abort();
     },
 
-    internals: { generate, solvable, chooseClues, relations, ROWS, OPS, get state() { return state; } },
+    internals: { generate, solvable, chooseClues, relations, MODES, OPS, get state() { return state; } },
   });
 })(window.JM);

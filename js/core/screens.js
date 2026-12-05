@@ -64,7 +64,7 @@
     const challengeTag = $('[data-tag-challenge]', screen);
     const mode = config.mode ? JM.catalog.findMode(def, config.mode) : null;
     modeTag.hidden = !mode;
-    modeTag.textContent = mode ? mode.label : '';
+    modeTag.textContent = mode ? mode.fullLabel || mode.label : '';
     levelTag.hidden = !config.difficulty;
     levelTag.textContent = config.difficulty ? JM.LEVELS[config.difficulty] : '';
     const special = config.challengeType && config.challengeType !== 'livre';

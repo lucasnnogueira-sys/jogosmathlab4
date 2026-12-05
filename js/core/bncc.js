@@ -89,7 +89,7 @@
     },
     pyr: {
       all: ['EF04MA04', 'EF04MA15'],
-      modes: { soma: ['EF03MA05'], multiplicacao: ['EF03MA03'] },
+      modes: { 'soma-4': ['EF03MA05'], 'soma-5': ['EF03MA05'], 'soma-6': ['EF03MA05'], 'multiplicacao-4': ['EF03MA03'] },
     },
     dom: {
       all: [],
@@ -130,7 +130,7 @@
     const entry = MAP[def.id];
     if (!entry) return [];
     const variants = def.modes.length
-      ? def.modes.map((m) => ({ name: m.label, codes: forConfig(def.id, m.id, null) }))
+      ? def.modes.map((m) => ({ name: m.fullLabel || m.label, codes: forConfig(def.id, m.id, null) }))
       : JM.LEVEL_IDS.map((lv) => ({ name: JM.LEVELS[lv], codes: forConfig(def.id, null, lv) }));
     const codes = order(variants.flatMap((v) => v.codes));
     return codes.map((code) => {

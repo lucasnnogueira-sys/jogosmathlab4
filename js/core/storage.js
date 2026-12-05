@@ -18,7 +18,7 @@
 
   const { dateKey } = JM.util;
   const PREFIX = 'jm:';
-  const SCHEMA = 4;
+  const SCHEMA = 5;
 
   const store = {
     get(key, fallback = null) {
@@ -191,6 +191,10 @@
         if (file.data[key] !== undefined) store.set(key, file.data[key]);
         else store.remove(key);
       });
+      // Cópias antigas: recordes da Pirâmide no formato de antes da v5 não valem mais.
+      const recs = store.get('recordes', {});
+      Object.keys(recs).forEach((key) => { if (/^pyr:(soma|multiplicacao):/.test(key)) delete recs[key]; });
+      store.set('recordes', recs);
       return true;
     },
     /** Zera recordes, estatísticas e desafios (preferências e partidas em andamento ficam). */
@@ -205,6 +209,21 @@
   (function migrate() {
     const version = store.get('schema', 0);
     if (version >= SCHEMA) return;
+    if (version === 4) {
+      // v5: na Pirâmide, os andares viraram escolha própria (modos soma-4, soma-5, soma-6,
+      // multiplicacao-4) e a dificuldade passou a mudar só os números prontos.
+      // Recordes e partidas da Pirâmide no formato antigo saem.
+      const recs = store.get('recordes', {});
+      Object.keys(recs).forEach((key) => { if (/^pyr:(soma|multiplicacao):/.test(key)) delete recs[key]; });
+      store.set('recordes', recs);
+      store.keys().forEach((key) => {
+        if (!key.startsWith('partida:')) return;
+        const saved = store.get(key);
+        if (saved && saved.game === 'pyr') store.remove(key);
+      });
+      store.set('schema', SCHEMA);
+      return;
+    }
     store.keys().forEach((key) => {
       if (key.startsWith('partida:') || ['turmas', 'codigos-professor', 'qm-nivel', 'pyr-nivel', 'dom-nivel',
         'sud-nivel', 'kak-nivel', 'pyr-op'].includes(key)) store.remove(key);

@@ -12,7 +12,7 @@
       name       nome para mostrar
       screen     data-screen da tela do jogo
       help       id da janela "Aprenda a jogar!"
-      modes      [{ id, label, token }]  (vazio se o jogo não tem modos)
+      modes      [{ id, label, token, note?, fullLabel? }]  (vazio se o jogo não tem modos)
       modeTitle  rótulo dos modos ('Tamanho', 'Operação', …)
       levels     true se o jogo tem Fácil / Médio / Difícil
       levelHints texto que explica cada dificuldade
@@ -59,13 +59,19 @@
     return def.modes.find((m) => m.id === real) || null;
   }
 
+  /** Nome do modo para mostrar sozinho (fullLabel quando o label repete, ex.: "Soma, 5 andares"). */
+  function modeName(def, id) {
+    const mode = findMode(def, id);
+    return mode ? mode.fullLabel || mode.label : id;
+  }
+
   /** Chave dos recordes: jogo + modo + dificuldade (ex.: "ms:4x4:medio"). */
   const recordKey = (def, config) => [def.id, config.mode, config.difficulty].filter(Boolean).join(':');
 
   /** "Quadrado mágico 4x4, médio" */
   function describe(def, config) {
     if (def.describe) return def.describe(config);
-    const mode = config.mode ? ` ${findMode(def, config.mode)?.label || config.mode}` : '';
+    const mode = config.mode ? ` ${modeName(def, config.mode)}` : '';
     const level = config.difficulty ? `, ${JM.LEVELS[config.difficulty].toLowerCase()}` : '';
     return `${def.name}${mode}${level}`;
   }
@@ -77,7 +83,7 @@
     if (!def) return null;
     const parts = [];
     let k = 0;
-    if (def.modes.length) parts.push(findMode(def, rest[k++])?.label || rest[k - 1]);
+    if (def.modes.length) parts.push(modeName(def, rest[k++]));
     if (def.levels && rest[k]) parts.push(JM.LEVELS[rest[k]] ? JM.LEVELS[rest[k]].toLowerCase() : rest[k]);
     const label = parts.filter(Boolean).join(', ') || def.name;
     return { def, label: label.charAt(0).toUpperCase() + label.slice(1) };
@@ -101,5 +107,5 @@
   const seedKey = (def, config) => `${config.seed}|${def.id}|${config.mode || '-'}|${config.difficulty || '-'}`;
 
   JM.registerGame = registerGame;
-  JM.catalog = { list, byId, bySlug, byParam, byCode, findMode, recordKey, describe, describeKey, validConfig, routeFor, seedKey };
+  JM.catalog = { list, byId, bySlug, byParam, byCode, findMode, modeName, recordKey, describe, describeKey, validConfig, routeFor, seedKey };
 })(window.JM);

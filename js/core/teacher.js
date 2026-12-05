@@ -44,7 +44,7 @@
   function fillModes() {
     const def = JM.catalog.byId(ui.game.value);
     ui.mode.replaceChildren();
-    def.modes.forEach((m) => ui.mode.add(new Option(m.label, m.id)));
+    def.modes.forEach((m) => ui.mode.add(new Option(m.fullLabel || m.label, m.id)));
     ui.modeField.hidden = !def.modes.length;
     ui.modeLabel.textContent = def.modeTitle || 'Modo';
     ui.levelField.hidden = !def.levels;
