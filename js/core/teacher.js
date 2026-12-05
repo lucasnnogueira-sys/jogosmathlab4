@@ -1,0 +1,125 @@
+/* =====================================================================
+   js/core/teacher.js — tela "Modo Professor"
+   ---------------------------------------------------------------------
+   A professora escolhe jogo, modo e dificuldade e toca em "Gerar
+   desafio". Aparecem o código curto (QM-4X4-MED-8492) e o link direto
+   (…/?game=quadrado&mode=4x4&diff=medio&seed=PROF8492), cada um com o
+   seu botão de copiar. Os últimos desafios gerados ficam listados.
+   ===================================================================== */
+(function (JM) {
+  'use strict';
+
+  const { $, htmlEl, toast } = JM.util;
+  const screen = $('.screen[data-screen="professor"]');
+  const ui = {
+    form: $('#prof-form', screen),
+    game: $('#prof-jogo', screen),
+    modeField: $('#prof-modo-campo', screen),
+    modeLabel: $('#prof-modo-rotulo', screen),
+    mode: $('#prof-modo', screen),
+    levelField: $('#prof-nivel-campo', screen),
+    level: $('#prof-nivel', screen),
+    result: $('#prof-resultado', screen),
+    code: $('#prof-codigo', screen),
+    description: $('#prof-descricao', screen),
+    link: $('#prof-link', screen),
+    open: $('#prof-abrir', screen),
+    share: $('#prof-compartilhar', screen),
+    history: $('#prof-historico', screen),
+  };
+  let filled = false;
+
+  function fillGames() {
+    if (filled) return;
+    filled = true;
+    JM.catalog.list().forEach((def) => ui.game.add(new Option(def.name, def.id)));
+    JM.LEVEL_IDS.forEach((id) => ui.level.add(new Option(JM.LEVELS[id], id)));
+    ui.level.value = 'medio';
+  }
+
+  function fillModes() {
+    const def = JM.catalog.byId(ui.game.value);
+    ui.mode.replaceChildren();
+    def.modes.forEach((m) => ui.mode.add(new Option(m.label, m.id)));
+    ui.modeField.hidden = !def.modes.length;
+    ui.modeLabel.textContent = def.modeTitle || 'Modo';
+    ui.levelField.hidden = !def.levels;
+  }
+
+  async function copy(text, done) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(done);
+    } catch (e) {
+      ui.link.select();
+      toast('Não deu para copiar sozinho. Selecione o texto e copie (Ctrl+C ou tocar e segurar).', 4500);
+    }
+  }
+
+  function showChallenge(challenge) {
+    ui.code.textContent = challenge.code;
+    ui.description.textContent = challenge.label;
+    ui.link.value = challenge.url;
+    ui.open.href = `#/desafio/${challenge.code}`;
+    ui.share.hidden = !navigator.share;
+    ui.result.hidden = false;
+  }
+
+  function renderHistory() {
+    const codes = JM.store.get('codigos-professor', []);
+    ui.history.replaceChildren();
+    const challenges = codes.map((code) => JM.challenges.parseCode(code)).filter(Boolean);
+    ui.history.hidden = !challenges.length;
+    if (!challenges.length) return;
+    ui.history.appendChild(htmlEl('h2', 'progress-subtitle', 'Desafios gerados neste aparelho'));
+    const list = htmlEl('ul', 'code-list');
+    challenges.forEach((challenge) => {
+      const item = htmlEl('li');
+      const button = htmlEl('button', 'code-chip', challenge.code);
+      button.type = 'button';
+      button.setAttribute('aria-label', `Mostrar de novo o desafio ${challenge.code}`);
+      button.addEventListener('click', () => {
+        showChallenge(challenge);
+        JM.util.scrollNear(ui.result);
+      });
+      item.append(button, htmlEl('span', '', challenge.label));
+      list.appendChild(item);
+    });
+    ui.history.appendChild(list);
+  }
+
+  ui.game.addEventListener('change', () => {
+    fillModes();
+    ui.result.hidden = true;
+  });
+
+  ui.form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const def = JM.catalog.byId(ui.game.value);
+    const challenge = JM.challenges.make(def.id, def.modes.length ? ui.mode.value : null, def.levels ? ui.level.value : null);
+    const codes = [challenge.code, ...JM.store.get('codigos-professor', []).filter((c) => c !== challenge.code)].slice(0, 8);
+    JM.store.set('codigos-professor', codes);
+    showChallenge(challenge);
+    renderHistory();
+    JM.sound.play('hint');
+    JM.util.scrollNear(ui.result);
+  });
+
+  $('#prof-copiar-codigo', screen).addEventListener('click', () => copy(ui.code.textContent, 'Código copiado!'));
+  $('#prof-copiar-link', screen).addEventListener('click', () => copy(ui.link.value, 'Link copiado! Agora é só enviar para a turma.'));
+  ui.share.addEventListener('click', () => {
+    navigator.share?.({
+      title: 'Desafio de matemática',
+      text: `${ui.description.textContent}. Código: ${ui.code.textContent}`,
+      url: ui.link.value,
+    }).catch(() => { /* cancelado */ });
+  });
+
+  JM.teacher = {
+    show() {
+      fillGames();
+      fillModes();
+      renderHistory();
+    },
+  };
+})(window.JM);

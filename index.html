@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jogos Matemáticos</title>
+  <meta name="description" content="Jogos matemáticos educativos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro e Trilha da tabuada. Desafio do dia, modo professor e funcionamento sem internet.">
+  <meta name="theme-color" content="#ffffff" id="cor-tema">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- Aplicativo instalável (PWA): tudo com caminho relativo, funciona em usuario.github.io/repositorio/ -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icone-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jogos Matemáticos">
+
+  <!-- Aplica o tema (claro/escuro) antes de desenhar a página, para não "piscar" -->
+  <script>
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem('jm:tema'); } catch (e) {}
+      if (tema !== 'claro' && tema !== 'escuro') {
+        tema = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+      }
+      document.documentElement.dataset.theme = tema === 'escuro' ? 'dark' : 'light';
+    })();
+  </script>
+
+  <!-- Fonte local (./assets/fonts): nenhum arquivo vem de fora do site -->
+  <link rel="preload" href="./assets/fonts/inter-800.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./css/style.css">
+
+  <!-- Scripts na ordem: núcleo compartilhado → jogos → inicialização -->
+  <script src="./js/core/util.js" defer></script>
+  <script src="./js/core/rng.js" defer></script>
+  <script src="./js/core/storage.js" defer></script>
+  <script src="./js/core/sound.js" defer></script>
+  <script src="./js/core/theme.js" defer></script>
+  <script src="./js/core/pwa.js" defer></script>
+  <script src="./js/core/dialogs.js" defer></script>
+  <script src="./js/core/registry.js" defer></script>
+  <script src="./js/core/challenges.js" defer></script>
+  <script src="./js/core/game-kit.js" defer></script>
+  <script src="./js/core/screens.js" defer></script>
+  <script src="./js/core/session.js" defer></script>
+  <script src="./js/core/home.js" defer></script>
+  <script src="./js/core/menu.js" defer></script>
+  <script src="./js/core/teacher.js" defer></script>
+  <script src="./js/core/progress.js" defer></script>
+  <script src="./js/core/router.js" defer></script>
+  <script src="./js/games/magic-square.js" defer></script>
+  <script src="./js/games/triangle.js" defer></script>
+  <script src="./js/games/pyramid.js" defer></script>
+  <script src="./js/games/domino.js" defer></script>
+  <script src="./js/games/number-grid.js" defer></script>
+  <script src="./js/games/sudoku.js" defer></script>
+  <script src="./js/games/kakuro.js" defer></script>
+  <script src="./js/games/times-trail.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <noscript>
+    <p class="noscript">Este site precisa do JavaScript ativado para funcionar.</p>
+  </noscript>
+
+  <!-- =============================================================
+       CABEÇALHO GLOBAL: início, Meu Progresso, som, tema e instalar
+       ============================================================= -->
+  <header class="app-header">
+    <a class="brand" href="#/" aria-label="Jogos Matemáticos: tela inicial">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="3" y="3" width="40" height="40" rx="10" fill="#ff3a3a"/>
+        <path d="M43 20 61 55H25Z" fill="#2f6fe4" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-title">Jogos Matemáticos</span>
+    </a>
+    <nav class="app-actions" aria-label="Opções">
+      <button class="btn btn-small btn-quiet" type="button" id="btn-instalar" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span>Instalar aplicativo</span>
+      </button>
+      <a class="icon-btn icon-btn--label" href="#/progresso" id="btn-progresso" title="Meu progresso">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span class="icon-btn-text">Meu progresso</span>
+      </a>
+      <button class="icon-btn" type="button" id="btn-som" aria-pressed="false">
+        <svg class="icon icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="icon icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <button class="icon-btn" type="button" id="btn-tema">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="app">
+
+    <!-- =============================================================
+         TELA INICIAL: carrossel dos 7 jogos, desafio do dia, código
+         ============================================================= -->
+    <section class="screen screen-home" data-screen="home" aria-labelledby="titulo-inicio">
+      <h1 id="titulo-inicio" class="visually-hidden" tabindex="-1" data-autofocus>Jogos Matemáticos: escolha um jogo</h1>
+
+      <div class="carousel" id="carrossel" role="region" aria-roledescription="carrossel" aria-label="Escolha um jogo">
+        <button class="carousel-arrow" type="button" data-step="-1" aria-label="Jogo anterior">&lt;</button>
+        <div class="carousel-viewport">
+          <div class="carousel-track">
+
+            <!-- Cartão 1: Quadrado mágico -->
+            <article class="slide" data-href="#/quadrado-magico" data-name="Quadrado mágico" aria-roledescription="slide">
+              <h2 class="slide-title">Quadrado mágico</h2>
+              <a class="game-card game-card--magic" href="#/quadrado-magico" draggable="false" aria-label="Jogar Quadrado mágico">
+                <svg class="card-art" viewBox="0 0 400 400" aria-hidden="true">
+                  <g class="card-cells">
+                    <rect x="79" y="51" width="74" height="74" rx="16"/><rect x="163" y="51" width="74" height="74" rx="16"/><rect x="247" y="51" width="74" height="74" rx="16"/>
+                    <rect x="79" y="135" width="74" height="74" rx="16"/><rect x="163" y="135" width="74" height="74" rx="16"/><rect x="247" y="135" width="74" height="74" rx="16"/>
+                    <rect x="79" y="219" width="74" height="74" rx="16"/><rect x="163" y="219" width="74" height="74" rx="16"/><rect x="247" y="219" width="74" height="74" rx="16"/>
+                  </g>
+                  <g class="card-numbers">
+                    <text x="116" y="88">2</text><text x="200" y="88">9</text><text x="284" y="88">4</text>
+                    <text x="116" y="172">7</text><text x="200" y="172">5</text><text x="284" y="172">3</text>
+                    <text x="116" y="256">6</text><text x="200" y="256">1</text><text x="284" y="256">8</text>
+                  </g>
+                  <g class="card-sums">
+                    <text x="354" y="88">15</text><text x="354" y="172">15</text><text x="354" y="256">15</text>
+                    <text x="116" y="326">15</text><text x="200" y="326">15</text><text x="284" y="326">15</text>
+                    <text x="354" y="326">15</text><text x="46" y="326">15</text>
+                  </g>
+                  <g class="card-diagonals"><path d="M327 299 337 309"/><path d="M73 299 63 309"/></g>
+                </svg>
+              </a>
+              <p class="slide-text">Complete as casas para que linhas, colunas e diagonais tenham a mesma soma.</p>
+            </article>
+
+            <!-- Cartão 2: Quebra-cabeça triangular (a arte é desenhada pelo script.js) -->
+            <article class="slide" data-href="#/quebra-cabeca-triangular" data-name="Quebra-cabeça triangular" aria-roledescription="slide">
+              <h2 class="slide-title">Quebra-cabeça triangular</h2>
+              <a class="game-card game-card--tri" href="#/quebra-cabeca-triangular" draggable="false" aria-label="Jogar Quebra-cabeça triangular">
+                <svg class="card-art card-art--tri tri-svg" id="arte-triangulo" aria-hidden="true"></svg>
+              </a>
+              <p class="slide-text">Gire e encaixe as peças para que cada conta encoste no seu resultado.</p>
+            </article>
+
+            <!-- Cartão 3: Pirâmide de números -->
+            <article class="slide" data-href="#/piramide" data-name="Pirâmide de números" aria-roledescription="slide">
+              <h2 class="slide-title">Pirâmide de números</h2>
+              <a class="game-card game-card--pyr" href="#/piramide" draggable="false" aria-label="Jogar Pirâmide de números">
+                <svg class="card-art" viewBox="0 0 400 400" aria-hidden="true">
+                  <g class="card-bricks">
+                    <rect x="162" y="62" width="76" height="52" rx="12"/>
+                    <rect x="120" y="122" width="76" height="52" rx="12"/><rect class="is-empty" x="204" y="122" width="76" height="52" rx="12"/>
+                    <rect x="78" y="182" width="76" height="52" rx="12"/><rect x="162" y="182" width="76" height="52" rx="12"/><rect x="246" y="182" width="76" height="52" rx="12"/>
+                    <rect x="36" y="242" width="76" height="52" rx="12"/><rect x="120" y="242" width="76" height="52" rx="12"/><rect x="204" y="242" width="76" height="52" rx="12"/><rect x="288" y="242" width="76" height="52" rx="12"/>
+                  </g>
+                  <g class="card-numbers card-numbers--small">
+                    <text x="200" y="88">27</text>
+                    <text x="158" y="148">15</text><text class="is-question" x="242" y="148">?</text>
+                    <text x="116" y="208">7</text><text x="200" y="208">8</text><text x="284" y="208">4</text>
+                    <text x="74" y="268">2</text><text x="158" y="268">5</text><text x="242" y="268">3</text><text x="326" y="268">1</text>
+                  </g>
+                  <text class="card-caption" x="200" y="342">8 + 4 = ?</text>
+                </svg>
+              </a>
+              <p class="slide-text">Cada tijolo é a soma (ou o produto) dos dois tijolos logo abaixo dele.</p>
+            </article>
+
+            <!-- Cartão 4: Dominó de frações -->
+            <article class="slide" data-href="#/domino-de-fracoes" data-name="Dominó de frações" aria-roledescription="slide">
+              <h2 class="slide-title">Dominó de frações</h2>
+              <a class="game-card game-card--dom" href="#/domino-de-fracoes" draggable="false" aria-label="Jogar Dominó de frações">
+                <svg class="card-art" viewBox="0 0 400 400" aria-hidden="true">
+                  <g class="card-domino" transform="translate(30 60) rotate(-6)">
+                    <rect width="210" height="100" rx="18"/><path d="M105 14v72"/>
+                    <text class="fn" x="52" y="34">1</text><path class="fl" d="M36 50h32"/><text class="fn" x="52" y="70">4</text>
+                    <text x="157" y="52">0,5</text>
+                  </g>
+                  <g class="card-domino" transform="translate(110 160) rotate(3)">
+                    <rect width="210" height="100" rx="18"/><path d="M105 14v72"/>
+                    <text class="fn" x="52" y="34">2</text><path class="fl" d="M36 50h32"/><text class="fn" x="52" y="70">4</text>
+                    <text x="157" y="52">75%</text>
+                  </g>
+                  <g class="card-domino" transform="translate(150 262) rotate(-4)">
+                    <rect width="210" height="100" rx="18"/><path d="M105 14v72"/>
+                    <text class="fn" x="52" y="34">3</text><path class="fl" d="M36 50h32"/><text class="fn" x="52" y="70">4</text>
+                    <g transform="translate(157 50)"><circle class="pie" r="32"/><path class="pie-fill" d="M0 0V-32A32 32 0 0 1 27.7 16Z"/><path class="pie-line" d="M0 0V-32M0 0 27.7 16M0 0-27.7 16"/></g>
+                  </g>
+                </svg>
+              </a>
+              <p class="slide-text">Encoste cada fração num valor igual: outra fração, decimal, porcentagem ou figura.</p>
+            </article>
+
+            <!-- Cartão 5: Sudoku -->
+            <article class="slide" data-href="#/sudoku" data-name="Sudoku" aria-roledescription="slide">
+              <h2 class="slide-title">Sudoku</h2>
+              <a class="game-card game-card--sud" href="#/sudoku" draggable="false" aria-label="Jogar Sudoku">
+                <svg class="card-art" viewBox="0 0 400 400" aria-hidden="true">
+                  <rect class="card-board" x="80" y="56" width="240" height="240" rx="18"/>
+                  <rect class="card-given" x="80" y="56" width="60" height="60"/><rect class="card-given" x="200" y="56" width="60" height="60"/>
+                  <rect class="card-given" x="140" y="116" width="60" height="60"/><rect class="card-given" x="260" y="116" width="60" height="60"/>
+                  <rect class="card-given" x="80" y="176" width="60" height="60"/><rect class="card-given" x="200" y="176" width="60" height="60"/>
+                  <rect class="card-given" x="140" y="236" width="60" height="60"/><rect class="card-given" x="260" y="236" width="60" height="60"/>
+                  <path class="card-thin" d="M140 56v240M260 56v240M80 116h240M80 236h240"/>
+                  <path class="card-thick" d="M200 56v240M80 176h240"/>
+                  <rect class="card-frame" x="80" y="56" width="240" height="240" rx="18"/>
+                  <g class="card-numbers card-numbers--grid">
+                    <text x="110" y="86">1</text><text x="230" y="86">3</text>
+                    <text x="170" y="146">4</text><text x="290" y="146">2</text>
+                    <text x="110" y="206">2</text><text x="230" y="206">4</text>
+                    <text x="170" y="266">3</text><text x="290" y="266">1</text>
+                    <text class="is-pen" x="170" y="86">2</text><text class="is-question" x="290" y="86">?</text>
+                  </g>
+                  <text class="card-caption card-caption--light" x="200" y="342">1 a 4, sem repetir</text>
+                </svg>
+              </a>
+              <p class="slide-text">Preencha a grade sem repetir números em nenhuma linha, coluna ou bloco.</p>
+            </article>
+
+            <!-- Cartão 6: Kakuro -->
+            <article class="slide" data-href="#/kakuro" data-name="Kakuro" aria-roledescription="slide">
+              <h2 class="slide-title">Kakuro</h2>
+              <a class="game-card game-card--kak" href="#/kakuro" draggable="false" aria-label="Jogar Kakuro">
+                <svg class="card-art" viewBox="0 0 400 400" aria-hidden="true">
+                  <g transform="translate(72 64)">
+                    <g class="card-black">
+                      <rect width="64" height="64"/><rect x="64" width="64" height="64"/><rect x="128" width="64" height="64"/><rect x="192" width="64" height="64"/>
+                      <rect y="64" width="64" height="64"/><rect y="128" width="64" height="64"/><rect y="192" width="64" height="64"/>
+                      <rect x="192" y="64" width="64" height="64"/><rect x="64" y="192" width="64" height="64"/>
+                    </g>
+                    <g class="card-white">
+                      <rect x="64" y="64" width="64" height="64"/><rect x="128" y="64" width="64" height="64"/>
+                      <rect x="64" y="128" width="64" height="64"/><rect x="128" y="128" width="64" height="64"/><rect x="192" y="128" width="64" height="64"/>
+                      <rect x="128" y="192" width="64" height="64"/><rect x="192" y="192" width="64" height="64"/>
+                    </g>
+                    <path class="card-slash" d="M64 0l64 64M128 0l64 64M0 64l64 64M0 128l64 64M192 64l64 64M64 192l64 64"/>
+                    <g class="card-clue">
+                      <text x="82" y="48">4</text><text x="146" y="48">7</text><text x="210" y="112">7</text>
+                      <text x="46" y="82">3</text><text x="46" y="146">9</text><text x="110" y="210">6</text>
+                    </g>
+                    <g class="card-numbers card-numbers--grid">
+                      <text x="96" y="96">1</text><text x="160" y="96">2</text>
+                      <text x="96" y="160">3</text><text class="is-question" x="160" y="160">?</text><text x="224" y="160">2</text>
+                      <text x="160" y="224">1</text><text class="is-pen" x="224" y="224">5</text>
+                    </g>
+                  </g>
+                  <text class="card-caption card-caption--light" x="200" y="356">1 + 2 = 3</text>
+                </svg>
+              </a>
+              <p class="slide-text">Uma cruzadinha de somas: cada trecho soma o número da pista, sem repetir algarismos.</p>
+            </article>
+
+            <!-- Cartão 7: Trilha da tabuada -->
+            <article class="slide" data-href="#/tabuada" data-name="Trilha da tabuada" aria-roledescription="slide">
+              <h2 class="slide-title">Trilha da tabuada</h2>
+              <a class="game-card game-card--tab" href="#/tabuada" draggable="false" aria-label="Jogar Trilha da tabuada">
+                <svg class="card-art" viewBox="0 0 400 400" aria-hidden="true">
+                  <rect class="card-board" x="70" y="58" width="260" height="170" rx="28"/>
+                  <text class="card-question" x="200" y="128">7 × 8</text>
+                  <rect class="card-timer" x="104" y="186" width="192" height="14" rx="7"/>
+                  <rect class="card-timer-fill" x="104" y="186" width="118" height="14" rx="7"/>
+                  <path class="card-trail" d="M60 318C110 268 150 352 200 304S290 266 340 316"/>
+                  <circle class="card-step is-done" cx="60" cy="318" r="17"/>
+                  <circle class="card-step is-done" cx="128" cy="304" r="17"/>
+                  <circle class="card-step is-now" cx="200" cy="304" r="21"/>
+                  <circle class="card-step" cx="270" cy="292" r="17"/>
+                  <circle class="card-step" cx="340" cy="316" r="17"/>
+                </svg>
+              </a>
+              <p class="slide-text">Responda contas rápidas de multiplicação antes que o tempo de cada uma acabe.</p>
+            </article>
+
+          </div>
+        </div>
+        <button class="carousel-arrow" type="button" data-step="1" aria-label="Próximo jogo">&gt;</button>
+      </div>
+
+      <div class="home-actions">
+        <div class="carousel-dots" id="carrossel-pontos"></div>
+        <a class="btn btn-primary btn-lg" id="btn-jogar" href="#/quadrado-magico">Jogar</a>
+      </div>
+
+      <!-- Desafio do Dia: a mesma partida para todo mundo, sorteada a partir da data -->
+      <section class="daily" aria-labelledby="desafio-titulo">
+        <div class="daily-date" aria-hidden="true">
+          <span id="desafio-dia"></span>
+          <span id="desafio-mes"></span>
+        </div>
+        <div class="daily-text">
+          <h2 id="desafio-titulo">Desafio do Dia</h2>
+          <p id="desafio-descricao"></p>
+          <p class="daily-status" id="desafio-status"></p>
+        </div>
+        <a class="btn btn-hint" id="desafio-botao" href="#/desafio-do-dia">Jogar o desafio</a>
+      </section>
+
+      <!-- Código do Modo Professor e atalho para o professor -->
+      <div class="home-extra">
+        <form class="code-form" id="codigo-form" novalidate>
+          <label class="code-label" for="codigo-desafio">Tenho um código de desafio</label>
+          <div class="code-row">
+            <input id="codigo-desafio" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                   maxlength="20" placeholder="Ex.: QM-4X4-MED-8492" aria-describedby="codigo-erro">
+            <button class="btn" type="submit">Abrir</button>
+          </div>
+          <p class="field-error" id="codigo-erro" role="alert" hidden></p>
+        </form>
+        <a class="home-link" href="#/professor">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9h6M7 12h4"/></svg>
+          Modo Professor
+        </a>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         SUBMENU DE CADA JOGO (montado pelo js/core/menu.js)
+         ============================================================= -->
+    <section class="screen screen-menu" data-screen="menu" aria-labelledby="menu-titulo" hidden>
+      <div class="screen-top">
+        <a class="btn-back" href="#/"><span class="chevron" aria-hidden="true">&lt;</span> Início</a>
+      </div>
+      <h1 id="menu-titulo" class="menu-title" tabindex="-1" data-autofocus></h1>
+      <p class="menu-lead" id="menu-descricao" hidden></p>
+      <fieldset class="difficulty" id="menu-nivel" hidden>
+        <legend>Dificuldade</legend>
+        <div class="segmented">
+          <label><input type="radio" name="menu-nivel" value="facil"><span>Fácil</span></label>
+          <label><input type="radio" name="menu-nivel" value="medio"><span>Médio</span></label>
+          <label><input type="radio" name="menu-nivel" value="dificil"><span>Difícil</span></label>
+        </div>
+        <p class="difficulty-hint" id="menu-nivel-dica"></p>
+      </fieldset>
+      <h2 class="menu-subtitle" id="menu-modos-titulo">Modos</h2>
+      <div class="mode-list" id="menu-modos"></div>
+      <button class="learn-link" type="button" id="menu-ajuda" data-dialog="ajuda-ms">Aprenda a jogar!</button>
+    </section>
+
+    <!-- =============================================================
+         JOGO 1: QUADRADO MÁGICO
+         (a barra com voltar, título, pausa, ajuda e cronômetro é
+          colocada pelo js/core/screens.js em todas as telas de jogo)
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-ms" data-game="ms" hidden>
+      <div class="ms-layout">
+        <div class="ms-board-area">
+          <div class="ms-board" id="qm-tabuleiro" aria-label="Quadrado mágico"></div>
+          <p class="game-status" id="qm-status" aria-live="polite"></p>
+          <div class="game-done" data-done hidden></div>
+          <button class="btn btn-quiet" type="button" data-restart>Recomeçar</button>
+        </div>
+        <aside class="ms-panel" aria-label="Número Mágico e dicas">
+          <div class="panel-block">
+            <span class="panel-label" id="qm-numero-rotulo">Número Mágico</span>
+            <output class="magic-value is-hidden" id="qm-numero" aria-labelledby="qm-numero-rotulo">???</output>
+            <button class="btn btn-small" type="button" id="qm-mostrar" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+              <span id="qm-mostrar-texto">Mostrar Número Mágico</span>
+            </button>
+          </div>
+          <div class="panel-block">
+            <span class="panel-label">Dicas</span>
+            <button class="btn btn-hint btn-small" type="button" data-hint><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.6 1.2 2.6V17h5.6v-.3c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5Z"/></svg>
+              Revele um número</button>
+            <p class="hint-count">Dicas usadas: <strong data-hints>0</strong></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         JOGO 2: QUEBRA-CABEÇA TRIANGULAR
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-tri" data-game="tri" data-op="soma" hidden>
+      <div class="tri-toolbar">
+        <div class="tool-group">
+          <button class="btn btn-hint btn-small" type="button" data-hint><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.6 1.2 2.6V17h5.6v-.3c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5Z"/></svg>
+              Onde vai a peça?</button>
+          <span class="hint-count">Dicas usadas: <strong data-hints>0</strong></span>
+        </div>
+        <div class="tool-group">
+          <div class="rotate-control" role="group" aria-label="Girar a peça selecionada">
+            <button class="btn-rotate" type="button" id="qt-girar-esq" aria-label="Girar para a esquerda" title="Girar para a esquerda (Shift + R)">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg>
+            </button>
+            <span class="rotate-label" aria-hidden="true">Girar</span>
+            <button class="btn-rotate" type="button" id="qt-girar-dir" aria-label="Girar para a direita" title="Girar para a direita (R)">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg>
+            </button>
+          </div>
+          <button class="btn btn-small" type="button" id="qt-devolver" aria-label="Devolver à bandeja"><span>Devolver<span class="long-label"> à bandeja</span></span></button>
+          <button class="btn btn-small btn-quiet" type="button" data-restart>Recomeçar</button>
+        </div>
+      </div>
+      <p class="game-status" id="qt-status" aria-live="polite"></p>
+      <div class="tri-layout">
+        <div class="tri-board-area" id="qt-area-tabuleiro">
+          <svg class="tri-board tri-svg" id="qt-tabuleiro" role="group" aria-label="Tabuleiro triangular com 16 encaixes"></svg>
+          <p class="tri-banner" id="qt-banner" hidden>CONCLUÍDO!</p>
+        </div>
+        <div class="tri-side">
+          <div class="tray-area" id="qt-bandeja-area">
+            <p class="tray-title">Bandeja de peças</p>
+            <div class="tray" id="qt-bandeja" aria-label="Peças fora do tabuleiro"></div>
+          </div>
+          <div class="game-done game-done--side" data-done hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         JOGO 3: PIRÂMIDE DE NÚMEROS
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-pyr" data-game="pyr" hidden>
+      <div class="ms-layout">
+        <div class="ms-board-area">
+          <div class="pyr-board" id="pn-tabuleiro" aria-label="Pirâmide de números"></div>
+          <p class="game-status" id="pn-status" aria-live="polite"></p>
+          <div class="game-done" data-done hidden></div>
+          <button class="btn btn-quiet" type="button" data-restart>Recomeçar</button>
+        </div>
+        <aside class="ms-panel" aria-label="Regra e dicas">
+          <div class="panel-block panel-rule">
+            <span class="panel-label">Regra</span>
+            <div class="rule-mini" aria-hidden="true">
+              <span class="rule-brick is-top" id="pn-regra-topo">8</span>
+              <span class="rule-brick" id="pn-regra-a">3</span><span class="rule-brick" id="pn-regra-b">5</span>
+            </div>
+            <p class="rule-text" id="pn-regra-texto"></p>
+          </div>
+          <div class="panel-block">
+            <span class="panel-label">Dicas</span>
+            <button class="btn btn-hint btn-small" type="button" data-hint><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.6 1.2 2.6V17h5.6v-.3c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5Z"/></svg>
+              Próximo tijolo</button>
+            <p class="hint-count">Dicas usadas: <strong data-hints>0</strong></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         JOGO 4: DOMINÓ DE FRAÇÕES
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-dom" data-game="dom" hidden>
+      <div class="tri-toolbar">
+        <div class="tool-group">
+          <button class="btn btn-hint btn-small" type="button" data-hint><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.6 1.2 2.6V17h5.6v-.3c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5Z"/></svg>
+              Onde vai a peça?</button>
+          <span class="hint-count">Dicas usadas: <strong data-hints>0</strong></span>
+        </div>
+        <div class="tool-group">
+          <button class="btn btn-small" type="button" id="dm-virar" title="Virar a peça (R)">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>
+            Virar
+          </button>
+          <button class="btn btn-small" type="button" id="dm-devolver" aria-label="Devolver à mão"><span>Devolver<span class="long-label"> à mão</span></span></button>
+          <button class="btn btn-small btn-quiet" type="button" data-restart>Recomeçar</button>
+        </div>
+      </div>
+      <p class="game-status" id="dm-status" aria-live="polite"></p>
+      <div class="dom-layout">
+        <div class="dom-board-area">
+          <ol class="dom-track" id="dm-trilha" aria-label="Fila de dominós, do início ao fim"></ol>
+          <p class="tri-banner" id="dm-banner" hidden>CONCLUÍDO!</p>
+        </div>
+        <div class="dom-side">
+          <div class="tray-area" id="dm-bandeja-area">
+            <p class="tray-title">Peças na mão</p>
+            <div class="dom-tray" id="dm-bandeja" aria-label="Dominós fora da fila"></div>
+          </div>
+          <div class="game-done game-done--side" data-done hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         JOGO 5: SUDOKU
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-sud" data-game="sud" hidden>
+      <div class="ms-layout ng-layout">
+        <div class="ms-board-area">
+          <div class="ng-board sud-board" id="sd-tabuleiro" aria-label="Sudoku"></div>
+          <div class="keypad keypad--grid" id="sd-teclado" role="group" aria-label="Teclado numérico"></div>
+          <p class="game-status" id="sd-status" aria-live="polite"></p>
+          <div class="game-done" data-done hidden></div>
+          <button class="btn btn-quiet" type="button" data-restart>Recomeçar</button>
+        </div>
+        <aside class="ms-panel" aria-label="Regra e dicas">
+          <div class="panel-block panel-rule">
+            <span class="panel-label">Regra</span>
+            <p class="rule-text rule-text--keep" id="sd-regra"></p>
+          </div>
+          <div class="panel-block">
+            <span class="panel-label">Dicas</span>
+            <button class="btn btn-hint btn-small" type="button" data-hint><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.6 1.2 2.6V17h5.6v-.3c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5Z"/></svg>
+              Revele um número</button>
+            <p class="hint-count">Dicas usadas: <strong data-hints>0</strong></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         JOGO 6: KAKURO
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-kak" data-game="kak" hidden>
+      <div class="ms-layout ng-layout">
+        <div class="ms-board-area">
+          <div class="ng-board kak-board" id="kk-tabuleiro" aria-label="Kakuro"></div>
+          <div class="keypad keypad--grid" id="kk-teclado" role="group" aria-label="Teclado numérico"></div>
+          <p class="game-status" id="kk-status" aria-live="polite"></p>
+          <div class="game-done" data-done hidden></div>
+          <button class="btn btn-quiet" type="button" data-restart>Recomeçar</button>
+        </div>
+        <aside class="ms-panel" aria-label="Combinações e dicas">
+          <div class="panel-block combos-block">
+            <div class="combos-head">
+              <span class="panel-label">Combinações</span>
+              <label class="switch"><input type="checkbox" id="kk-combos-ligado" checked><span>Mostrar</span></label>
+            </div>
+            <div class="combos" id="kk-combos" aria-live="polite"></div>
+          </div>
+          <div class="panel-block">
+            <span class="panel-label">Dicas</span>
+            <button class="btn btn-hint btn-small" type="button" data-hint><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.6 1.2 2.6V17h5.6v-.3c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5Z"/></svg>
+              Revele um número</button>
+            <p class="hint-count">Dicas usadas: <strong data-hints>0</strong></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         JOGO 7: TRILHA DA TABUADA
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-tab" data-game="tab" hidden>
+      <div class="tt-layout">
+        <div class="tt-board-area">
+          <ol class="tt-board" id="tt-trilha" aria-label="Trilha da Largada até a Chegada"></ol>
+          <p class="tt-score">Casa <strong id="tt-casa">0</strong> de <span id="tt-total">15</span> · Acertos: <strong id="tt-acertos">0</strong> · Erros: <strong data-hints>0</strong></p>
+        </div>
+        <div class="tt-play">
+          <div class="tt-start" id="tt-inicio">
+            <p id="tt-inicio-texto"></p>
+            <button class="btn btn-primary btn-lg" type="button" id="tt-comecar">Começar</button>
+          </div>
+          <div class="tt-card" id="tt-cartao" hidden>
+            <div class="tt-timer" aria-hidden="true"><span id="tt-barra"></span></div>
+            <p class="tt-question" id="tt-pergunta" aria-live="assertive"></p>
+            <p class="tt-answer" id="tt-resposta-caixa"><span class="visually-hidden">Sua resposta: </span><span id="tt-resposta">?</span></p>
+            <div class="tt-compare" id="tt-comparar" hidden>
+              <button class="btn tt-choice" type="button" data-choice="esq"></button>
+              <span class="tt-or">ou</span>
+              <button class="btn tt-choice" type="button" data-choice="dir"></button>
+            </div>
+            <p class="tt-feedback" id="tt-retorno" aria-live="polite"></p>
+            <div class="keypad keypad--phone" id="tt-teclado" role="group" aria-label="Teclado numérico">
+              <button class="key" type="button" data-key="1">1</button><button class="key" type="button" data-key="2">2</button><button class="key" type="button" data-key="3">3</button><button class="key" type="button" data-key="4">4</button><button class="key" type="button" data-key="5">5</button><button class="key" type="button" data-key="6">6</button><button class="key" type="button" data-key="7">7</button><button class="key" type="button" data-key="8">8</button><button class="key" type="button" data-key="9">9</button><button class="key key--soft" type="button" data-key="apagar" aria-label="Apagar">⌫</button><button class="key" type="button" data-key="0">0</button><button class="key key--ok" type="button" data-key="ok">OK</button>
+            </div>
+          </div>
+          <p class="game-status" id="tt-status" aria-live="polite"></p>
+          <div class="game-done" data-done hidden></div>
+          <button class="btn btn-quiet" type="button" data-restart>Recomeçar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         MODO PROFESSOR: link e código do mesmo desafio para a turma
+         ============================================================= -->
+    <section class="screen screen-page" data-screen="professor" aria-labelledby="titulo-prof" hidden>
+      <div class="screen-top">
+        <a class="btn-back" href="#/"><span class="chevron" aria-hidden="true">&lt;</span> Início</a>
+      </div>
+      <h1 id="titulo-prof" class="menu-title" tabindex="-1" data-autofocus>Modo Professor</h1>
+      <p class="page-lead">Escolha o jogo, o modo e a dificuldade. Você recebe um link e um código curto, e toda a turma joga exatamente a mesma partida.</p>
+
+      <form class="page-card prof-form" id="prof-form">
+        <label class="field"><span>Jogo</span><select id="prof-jogo"></select></label>
+        <div class="prof-fields">
+          <label class="field" id="prof-modo-campo"><span id="prof-modo-rotulo">Modo</span><select id="prof-modo"></select></label>
+          <label class="field" id="prof-nivel-campo"><span>Dificuldade</span><select id="prof-nivel"></select></label>
+        </div>
+        <button class="btn btn-primary" type="submit">Gerar desafio</button>
+      </form>
+
+      <section class="page-card prof-result" id="prof-resultado" aria-labelledby="prof-codigo-rotulo" hidden>
+        <p class="prof-label" id="prof-codigo-rotulo">Código curto</p>
+        <div class="code-show">
+          <p class="class-code" id="prof-codigo" aria-live="polite"></p>
+          <button class="btn" type="button" id="prof-copiar-codigo">Copiar código</button>
+        </div>
+        <p class="prof-desc" id="prof-descricao"></p>
+        <label class="field field-wide"><span>Link direto</span><input id="prof-link" type="text" readonly></label>
+        <div class="prof-actions">
+          <button class="btn btn-primary" type="button" id="prof-copiar-link">Copiar link</button>
+          <button class="btn" type="button" id="prof-compartilhar" hidden>Compartilhar</button>
+          <a class="btn btn-quiet" id="prof-abrir" href="#/">Testar o desafio</a>
+        </div>
+        <p class="prof-note">Os alunos abrem o link ou digitam o código na tela inicial, em <strong>Tenho um código de desafio</strong>. Cada um vê o próprio tempo no fim; nada é enviado pela internet.</p>
+      </section>
+
+      <div class="page-card prof-history" id="prof-historico" hidden></div>
+    </section>
+
+    <!-- =============================================================
+         MEU PROGRESSO (tudo só neste aparelho)
+         ============================================================= -->
+    <section class="screen screen-page" data-screen="progresso" aria-labelledby="titulo-prog" hidden>
+      <div class="screen-top">
+        <a class="btn-back" href="#/"><span class="chevron" aria-hidden="true">&lt;</span> Início</a>
+      </div>
+      <h1 id="titulo-prog" class="menu-title" tabindex="-1" data-autofocus>Meu Progresso</h1>
+      <p class="page-lead">Tudo fica guardado só neste aparelho.</p>
+
+      <div class="stat-grid" id="progresso-resumo"></div>
+
+      <section class="page-card" aria-labelledby="progresso-dias-titulo">
+        <h2 class="progress-subtitle" id="progresso-dias-titulo">Últimos 28 dias</h2>
+        <div class="day-grid" id="progresso-dias"></div>
+        <p class="day-legend" aria-hidden="true">
+          <span class="lv0"></span>nenhuma <span class="lv1"></span>1 partida <span class="lv2"></span>2 ou 3 <span class="lv3"></span>4 ou mais <span class="lv0 has-daily"></span>desafio do dia
+        </p>
+      </section>
+
+      <h2 class="progress-subtitle progress-subtitle--out">Recordes e partidas por jogo</h2>
+      <div class="game-stats" id="progresso-jogos"></div>
+
+      <section class="page-card backup-card" aria-labelledby="progresso-backup-titulo">
+        <h2 class="progress-subtitle" id="progresso-backup-titulo">Guardar, levar ou zerar</h2>
+        <p class="prof-note">Exporte um arquivo para guardar uma cópia ou levar o progresso para outro aparelho. Importar troca o progresso deste aparelho pelo do arquivo.</p>
+        <div class="prof-actions">
+          <button class="btn" type="button" id="progresso-exportar">Exportar progresso</button>
+          <button class="btn" type="button" id="progresso-importar">Importar arquivo</button>
+          <input type="file" id="progresso-arquivo" accept="application/json,.json" hidden>
+          <button class="btn btn-danger" type="button" id="progresso-zerar">Zerar estatísticas</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- =============================================================
+       JANELA: COMO JOGAR QUADRADO MÁGICO
+       ============================================================= -->
+  <dialog class="dialog" id="ajuda-ms" aria-labelledby="ajuda-ms-titulo">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="ajuda-ms-titulo">Como jogar: Quadrado mágico</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="dialog-body">
+        <figure class="help-figure">
+          <svg class="help-magic" viewBox="0 4 360 262" role="img" aria-label="Exemplo de quadrado mágico 3x3 em que todas as linhas, colunas e diagonais somam 15">
+            <g class="hm-cells">
+              <rect class="is-marked" x="88" y="20" width="64" height="64"/><rect class="is-marked" x="152" y="20" width="64" height="64"/><rect class="is-marked" x="216" y="20" width="64" height="64"/>
+              <rect x="88" y="84" width="64" height="64"/><rect x="152" y="84" width="64" height="64"/><rect x="216" y="84" width="64" height="64"/>
+              <rect x="88" y="148" width="64" height="64"/><rect x="152" y="148" width="64" height="64"/><rect x="216" y="148" width="64" height="64"/>
+            </g>
+            <rect class="hm-frame" x="88" y="20" width="192" height="192" rx="6"/>
+            <g class="hm-diagonals"><path d="M96 28 272 204"/><path d="M272 28 96 204"/></g>
+            <g class="hm-numbers">
+              <text x="120" y="52">2</text><text x="184" y="52">9</text><text x="248" y="52">4</text>
+              <text x="120" y="116">7</text><text x="184" y="116">5</text><text x="248" y="116">3</text>
+              <text x="120" y="180">6</text><text x="184" y="180">1</text><text x="248" y="180">8</text>
+            </g>
+            <g class="hm-sums">
+              <rect class="hm-pill" x="294" y="38" width="40" height="28" rx="14"/>
+              <text class="is-marked" x="314" y="52">15</text><text x="314" y="116">15</text><text x="314" y="180">15</text>
+              <text x="120" y="244">15</text><text x="184" y="244">15</text><text x="248" y="244">15</text>
+              <text x="314" y="244">15 ↘</text><text x="54" y="244">↙ 15</text>
+            </g>
+          </svg>
+          <figcaption>2 + 9 + 4 = 15, e todas as outras linhas, colunas e diagonais também somam 15. Neste quadrado, o Número Mágico é 15.</figcaption>
+        </figure>
+        <ol class="help-steps">
+          <li>Complete as casas vazias com números inteiros, sem repetir nenhum número no quadrado.</li>
+          <li>Cada linha, cada coluna e as duas diagonais precisam ter a mesma soma: o <strong>Número Mágico</strong>.</li>
+          <li>O Número Mágico começa escondido (???). Some uma linha que já veio completa para descobri-lo, ou toque em <strong>Mostrar Número Mágico</strong>. Com ele à mostra, aparecem também as somas de cada linha completa.</li>
+          <li>No menu, a dificuldade muda quantas casas já vêm preenchidas: no <strong>Fácil</strong> mais, no <strong>Difícil</strong> só o mínimo para haver uma única resposta.</li>
+          <li>Travou? Toque em <strong>Revele um número</strong>: a silhueta do número certo pisca na casa onde ele vai.</li>
+        </ol>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+  <!-- =============================================================
+       JANELA: COMO JOGAR QUEBRA-CABEÇA TRIANGULAR
+       ============================================================= -->
+  <dialog class="dialog" id="ajuda-tri" aria-labelledby="ajuda-tri-titulo">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="ajuda-tri-titulo">Como jogar: Quebra-cabeça triangular</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="dialog-body">
+        <figure class="help-figure">
+          <svg class="help-tri tri-svg" id="ajuda-tri-tabuleiro" data-op="multiplicacao" role="img"
+               aria-label="Exemplo pequeno montado: a conta 3×7 encosta no 21 e a conta 2×6 encosta no número 12 da borda"></svg>
+          <figcaption>Cada conta encosta no seu resultado: <strong>3×7</strong> fica junto do <strong>21</strong>, e <strong>2×6</strong> fica junto do <strong>12</strong> impresso na borda.</figcaption>
+        </figure>
+        <ol class="help-steps">
+          <li>Arraste uma peça da bandeja até um encaixe do triângulo. Se preferir, toque na peça e depois no encaixe.</li>
+          <li>Gire a peça com os botões de girar, com dois toques (ou clique duplo), com o clique direito ou com a tecla <kbd>R</kbd>. Cada giro é de 60°: a peça pode apontar para cima ou para baixo.</li>
+          <li>Cada lado com uma conta deve encostar no lado com o resultado dela, inclusive nos números fixos da borda. No modo <strong>Misto</strong>, as quatro operações aparecem juntas.</li>
+          <li>Você pode colocar qualquer peça em qualquer encaixe. Quando os 16 encaixes estiverem cheios, a borda acende: <strong class="txt-bad">vermelha</strong> se houver encaixe errado, <strong class="txt-ok">verde</strong> quando tudo estiver certo.</li>
+          <li>Travou? Toque em <strong>Onde vai a peça?</strong>: uma peça e o encaixe dela piscam juntos.</li>
+        </ol>
+        <figure class="help-figure">
+          <svg class="help-rotate tri-svg" id="ajuda-tri-giro" data-op="multiplicacao" role="img"
+               aria-label="Uma peça apontando para cima, depois de girar 60 graus, passa a apontar para baixo"></svg>
+          <figcaption>Cada giro vira a peça 60°. No tabuleiro, ela gira 120° para continuar encaixada.</figcaption>
+        </figure>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+  <!-- =============================================================
+       JANELA: COMO JOGAR PIRÂMIDE DE NÚMEROS
+       ============================================================= -->
+  <dialog class="dialog" id="ajuda-pyr" aria-labelledby="ajuda-pyr-titulo">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="ajuda-pyr-titulo">Como jogar: Pirâmide de números</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="dialog-body">
+        <figure class="help-figure">
+          <div class="help-pyramid" role="img" aria-label="Pirâmide de exemplo: na base 2, 5, 3 e 1; acima 7, 8 e 4; depois 15 e 12; no topo 27">
+            <div class="hp-row"><span>27</span></div>
+            <div class="hp-row"><span>15</span><span class="is-marked">12</span></div>
+            <div class="hp-row"><span>7</span><span class="is-marked">8</span><span class="is-marked">4</span></div>
+            <div class="hp-row"><span>2</span><span>5</span><span>3</span><span>1</span></div>
+          </div>
+          <figcaption>Os tijolos marcados mostram a regra: <strong>8 + 4 = 12</strong>. Do mesmo jeito, 7 + 8 = 15 e 15 + 12 = 27.</figcaption>
+        </figure>
+        <ol class="help-steps">
+          <li>Na <strong>Pirâmide de Soma</strong>, cada tijolo vale a soma dos dois tijolos logo abaixo dele. Na <strong>Pirâmide de Multiplicação</strong>, vale o produto (3 × 4 = 12).</li>
+          <li>Para subir, faça a conta. Para descer, faça a conta inversa: subtração na soma (12 − 8 = 4) e divisão na multiplicação (12 : 3 = 4).</li>
+          <li>A dificuldade muda o tamanho e os números prontos: o <strong>Fácil</strong> é a pirâmide menor, com mais números; o <strong>Difícil</strong> é a maior, só com o mínimo. Sempre dá para descobrir tudo sem chutar.</li>
+          <li>Se um tijolo não bater com os dois de baixo, ele fica marcado em vermelho.</li>
+          <li>Travou? <strong>Próximo tijolo</strong> mostra um tijolo que já dá para descobrir agora e a conta que leva até ele.</li>
+        </ol>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+  <!-- =============================================================
+       JANELA: COMO JOGAR DOMINÓ DE FRAÇÕES
+       ============================================================= -->
+  <dialog class="dialog" id="ajuda-dom" aria-labelledby="ajuda-dom-titulo">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="ajuda-dom-titulo">Como jogar: Dominó de frações</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="dialog-body">
+        <figure class="help-figure">
+          <div class="help-domino" id="ajuda-dom-exemplo" role="img"
+               aria-label="Exemplo: o início mostra um meio; o primeiro dominó começa com 0,5 e termina com três quartos; o segundo começa com 75%"></div>
+          <figcaption>½ encosta em <strong>0,5</strong>, e ¾ encosta em <strong>75%</strong>: os lados que se tocam têm o mesmo valor.</figcaption>
+        </figure>
+        <ol class="help-steps">
+          <li>Monte a fila do <strong>Início</strong> até o <strong>Fim</strong> colocando os dominós da mão nos espaços numerados.</li>
+          <li>As pontas que se encostam precisam valer o mesmo, escritas de formas diferentes: 1/2 encosta em 2/4, 3/6, 0,5, 50% ou numa figura com metade pintada.</li>
+          <li>Arraste a peça ou toque nela e depois num espaço. Para trocar os lados de um dominó, use <strong>Virar</strong>, dois toques, o clique direito ou a tecla <kbd>R</kbd>.</li>
+          <li>A dificuldade muda a quantidade de peças e os denominadores: <strong>Fácil</strong> 10 peças (meios, quartos, quintos e décimos), <strong>Médio</strong> 16, <strong>Difícil</strong> 24.</li>
+          <li>Com todos os espaços cheios, a fila acende: <strong class="txt-bad">vermelha</strong> se algum encontro estiver errado, <strong class="txt-ok">verde</strong> quando estiver tudo certo.</li>
+          <li>Travou? <strong>Onde vai a peça?</strong> faz uma peça da mão e o seu espaço piscarem juntos.</li>
+        </ol>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+  <!-- =============================================================
+       JANELA: COMO JOGAR SUDOKU
+       ============================================================= -->
+  <dialog class="dialog" id="ajuda-sud" aria-labelledby="ajuda-sud-titulo">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="ajuda-sud-titulo">Como jogar: Sudoku</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="dialog-body">
+        <figure class="help-figure">
+            <div class="hs-grid" role="img" aria-label="Sudoku 4x4 resolvido: 1 2 3 4, 3 4 1 2, 2 1 4 3, 4 3 2 1">
+              <span>1</span><span>2</span><span>3</span><span>4</span>
+              <span class="bb">3</span><span class="bb">4</span><span class="bb is-marked">1</span><span class="bb is-marked">2</span>
+              <span>2</span><span>1</span><span class="is-marked">4</span><span class="is-marked">3</span>
+              <span>4</span><span>3</span><span>2</span><span>1</span>
+            </div>
+          <figcaption>No bloco destacado, e também em cada linha e coluna, aparecem 1, 2, 3 e 4, sem repetir.</figcaption>
+        </figure>
+        <ol class="help-steps">
+          <li>Complete a grade com números de 1 até o tamanho dela: de 1 a 4 no 4x4, de 1 a 6 no 6x6 e de 1 a 9 no 9x9.</li>
+          <li>Cada <strong>linha</strong>, cada <strong>coluna</strong> e cada <strong>bloco</strong> (as áreas com borda grossa) tem todos esses números, sem repetir.</li>
+          <li>Toque numa casa e depois num número do teclado da tela (ou digite no teclado do computador). A linha, a coluna e o bloco da casa ficam destacados, e os números iguais também.</li>
+          <li>Ligue o <strong>Rascunho</strong> (ou tecle <kbd>N</kbd>) para anotar números pequenos numa casa. Ao colocar um número de verdade, ele some do rascunho dos vizinhos.</li>
+          <li>Números repetidos ficam em vermelho. Travou? <strong>Revele um número</strong> faz o número certo piscar numa casa.</li>
+        </ol>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+  <!-- =============================================================
+       JANELA: COMO JOGAR KAKURO
+       ============================================================= -->
+  <dialog class="dialog" id="ajuda-kak" aria-labelledby="ajuda-kak-titulo">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="ajuda-kak-titulo">Como jogar: Kakuro</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="dialog-body">
+        <figure class="help-figure">
+            <div class="hk-grid" role="img" aria-label="Kakuro pequeno resolvido: a pista 3 para a direita vale 1 + 2, a pista 4 para baixo vale 1 + 3">
+              <span class="kak-block"></span><span class="kak-block has-clue"><span class="kak-down">4</span></span><span class="kak-block has-clue"><span class="kak-down">6</span></span>
+              <span class="kak-block has-clue"><span class="kak-across">3</span></span><span class="is-marked">1</span><span class="is-marked">2</span>
+              <span class="kak-block has-clue"><span class="kak-across">7</span></span><span>3</span><span>4</span>
+            </div>
+          <figcaption>O 3 à direita da casa escura pede dois números que somem 3: <strong>1 + 2</strong>. O 4 para baixo pede 1 + 3.</figcaption>
+        </figure>
+        <ol class="help-steps">
+          <li>Cada casa escura com número é uma <strong>pista</strong>, dividida na diagonal: o número de cima é a soma do trecho branco à direita; o de baixo, a soma do trecho branco abaixo.</li>
+          <li>Use só algarismos de <strong>1 a 9</strong>, sem repetir dentro de uma mesma soma.</li>
+          <li>O painel <strong>Combinações</strong> mostra todas as formas de chegar às somas da casa selecionada. As que não servem mais (por causa dos números já colocados) ficam apagadas. Você pode desligar o painel.</li>
+          <li>Comece pelos trechos com poucas opções: duas casas que somam 3 só podem ser 1 e 2; duas que somam 17, só 8 e 9.</li>
+          <li>Números repetidos e somas erradas ficam em vermelho. Travou? <strong>Revele um número</strong> faz o número certo piscar numa casa.</li>
+        </ol>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+  <!-- =============================================================
+       JANELA: COMO JOGAR TRILHA DA TABUADA
+       ============================================================= -->
+  <dialog class="dialog" id="ajuda-tab" aria-labelledby="ajuda-tab-titulo">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="ajuda-tab-titulo">Como jogar: Trilha da tabuada</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="dialog-body">
+        <figure class="help-figure">
+          <ol class="tt-board tt-board--help" aria-hidden="true" style="--cols: 5">
+            <li class="tt-square is-start is-passed" style="grid-row: 1; grid-column: 1" data-next="right"><span class="tt-label">Largada</span></li>
+            <li class="tt-square is-passed" style="grid-row: 1; grid-column: 2" data-next="right"><span class="tt-num">1</span></li>
+            <li class="tt-square is-here" style="grid-row: 1; grid-column: 3" data-next="right"><span class="tt-num">2</span><span class="tt-token"></span></li>
+            <li class="tt-square" style="grid-row: 1; grid-column: 4" data-next="right"><span class="tt-num">3</span></li>
+            <li class="tt-square is-finish" style="grid-row: 1; grid-column: 5"><span class="tt-label">Chegada</span></li>
+          </ol>
+          <figcaption>Cada acerto leva o marcador para a frente. Respondeu rápido? Ele anda 2 casas de uma vez.</figcaption>
+        </figure>
+        <ol class="help-steps">
+          <li>Toque em <strong>Começar</strong>. O marcador sai da <strong>Largada</strong> e precisa chegar à <strong>Chegada</strong>.</li>
+          <li>Responda cada conta antes que a barra de tempo acabe. Acertou: anda 1 casa. Respondeu rápido (antes de 40% do tempo): <strong>anda 2</strong>!</li>
+          <li>Errou ou o tempo acabou? A resposta certa aparece. No Fácil o marcador fica parado; no Médio e no Difícil ele <strong>volta 1 casa</strong>.</li>
+          <li><strong>Fácil</strong>: tabuadas do 1 ao 5, 12 s. <strong>Médio</strong>: do 2 ao 9, 9 s, e o fator escondido (7 × ? = 56). <strong>Difícil</strong>: do 3 ao 12, 7 s, e comparações rápidas (qual é maior: 6 × 7 ou 5 × 8?). Use as setas ou toque na conta maior.</li>
+          <li>Seu recorde é o menor tempo até a Chegada, e também o menor número de erros.</li>
+        </ol>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+
+  <!-- =============================================================
+       JANELA: CONCLUSÃO (todos os jogos)
+       ============================================================= -->
+  <dialog class="dialog dialog-win" id="vitoria" aria-labelledby="vitoria-titulo">
+    <div class="dialog-inner">
+      <p class="done-title" id="vitoria-titulo">CONCLUÍDO!</p>
+      <p class="win-text" id="vitoria-texto"></p>
+      <ul class="win-badges" id="vitoria-selos" hidden></ul>
+      <dl class="win-stats">
+        <div><dt>Tempo</dt><dd id="vitoria-tempo">00:00</dd></div>
+        <div id="vitoria-extra-caixa"><dt id="vitoria-extra-rotulo"></dt><dd id="vitoria-extra"></dd></div>
+        <div><dt id="vitoria-dicas-rotulo">Dicas usadas</dt><dd id="vitoria-dicas">0</dd></div>
+      </dl>
+      <p class="win-challenge" id="vitoria-desafio" hidden></p>
+      <div class="done-actions">
+        <button class="btn btn-primary" type="button" data-action="novamente">Jogar novamente</button>
+        <button class="btn" type="button" data-action="novo-modo">Novo modo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =============================================================
+       JANELA: PAUSA (o cronômetro para enquanto ela estiver aberta)
+       ============================================================= -->
+  <dialog class="dialog dialog-pause" id="pausa" aria-labelledby="pausa-titulo">
+    <div class="dialog-inner">
+      <p class="pause-title" id="pausa-titulo">Jogo pausado</p>
+      <p class="pause-game" id="pausa-jogo"></p>
+      <p class="pause-time">Tempo até agora: <strong id="pausa-tempo">00:00</strong></p>
+      <div class="done-actions">
+        <button class="btn btn-primary" type="button" data-close>Continuar</button>
+        <button class="btn" type="button" data-action="novo-modo">Sair para os modos</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =============================================================
+       JANELA: PERGUNTA (continuar partida, confirmar, importar…)
+       ============================================================= -->
+  <dialog class="dialog dialog-ask" id="pergunta" aria-labelledby="pergunta-titulo" aria-describedby="pergunta-texto" data-sticky>
+    <div class="dialog-inner">
+      <p class="ask-title" id="pergunta-titulo"></p>
+      <p class="ask-text" id="pergunta-texto"></p>
+      <div class="done-actions" id="pergunta-botoes"></div>
+    </div>
+  </dialog>
+
+  <!-- Avisos rápidos -->
+  <div class="toast" id="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>
