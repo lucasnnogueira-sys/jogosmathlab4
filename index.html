@@ -66,6 +66,28 @@
     <p class="noscript">Este site precisa do JavaScript ativado para funcionar.</p>
   </noscript>
 
+  <!-- Gradientes compartilhados pelas peças do Quebra-cabeça triangular
+       (fica fora da tela; display:none quebraria as referências url(#…)) -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="qt-brilho-peca" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".72"/>
+        <stop offset=".45" stop-color="#fff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#5a3c10" stop-opacity=".16"/>
+      </linearGradient>
+      <linearGradient id="qt-sombra-poco" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b2508" stop-opacity=".26"/>
+        <stop offset=".55" stop-color="#3b2508" stop-opacity=".06"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".10"/>
+      </linearGradient>
+      <linearGradient id="qt-brilho-moldura" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".34"/>
+        <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".12"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
   <!-- Aviso de versão nova (aparece só quando o sw.js novo já foi baixado) -->
   <div class="update-bar" id="atualizacao" role="region" aria-label="Atualização do site" hidden>
     <p class="update-text" aria-live="polite"><strong>Tem uma versão nova dos jogos.</strong> <span id="atualizacao-detalhe">Atualize para ver as novidades.</span></p>
@@ -207,13 +229,19 @@
               <h2 class="slide-title">Sudoku</h2>
               <a class="game-card game-card--sud" href="#/sudoku" draggable="false" aria-label="Jogar Sudoku">
                 <svg class="card-art" viewBox="0 0 400 400" aria-hidden="true">
-                  <rect class="card-board" x="80" y="56" width="240" height="240" rx="18"/>
-                  <rect class="card-given" x="80" y="56" width="60" height="60"/><rect class="card-given" x="200" y="56" width="60" height="60"/>
-                  <rect class="card-given" x="140" y="116" width="60" height="60"/><rect class="card-given" x="260" y="116" width="60" height="60"/>
-                  <rect class="card-given" x="80" y="176" width="60" height="60"/><rect class="card-given" x="200" y="176" width="60" height="60"/>
-                  <rect class="card-given" x="140" y="236" width="60" height="60"/><rect class="card-given" x="260" y="236" width="60" height="60"/>
-                  <path class="card-thin" d="M140 56v240M260 56v240M80 116h240M80 236h240"/>
-                  <path class="card-thick" d="M200 56v240M80 176h240"/>
+                  <defs>
+                    <!-- Recorta a grade no formato arredondado: os cantos não escapam da moldura -->
+                    <clipPath id="arte-sud-recorte"><rect x="80" y="56" width="240" height="240" rx="18"/></clipPath>
+                  </defs>
+                  <g clip-path="url(#arte-sud-recorte)">
+                    <rect class="card-board" x="80" y="56" width="240" height="240"/>
+                    <rect class="card-given" x="80" y="56" width="60" height="60"/><rect class="card-given" x="200" y="56" width="60" height="60"/>
+                    <rect class="card-given" x="140" y="116" width="60" height="60"/><rect class="card-given" x="260" y="116" width="60" height="60"/>
+                    <rect class="card-given" x="80" y="176" width="60" height="60"/><rect class="card-given" x="200" y="176" width="60" height="60"/>
+                    <rect class="card-given" x="140" y="236" width="60" height="60"/><rect class="card-given" x="260" y="236" width="60" height="60"/>
+                    <path class="card-thin" d="M140 56v240M260 56v240M80 116h240M80 236h240"/>
+                    <path class="card-thick" d="M200 56v240M80 176h240"/>
+                  </g>
                   <rect class="card-frame" x="80" y="56" width="240" height="240" rx="18"/>
                   <g class="card-numbers card-numbers--grid">
                     <text x="110" y="86">1</text><text x="230" y="86">3</text>
@@ -420,7 +448,7 @@
           <p class="tri-banner" id="qt-banner" hidden>CONCLUÍDO!</p>
         </div>
         <div class="tri-side">
-          <div class="tray-area" id="qt-bandeja-area">
+          <div class="tray-area tray-area--tri" id="qt-bandeja-area">
             <p class="tray-title">Bandeja de peças</p>
             <div class="tray" id="qt-bandeja" aria-label="Peças fora do tabuleiro"></div>
           </div>

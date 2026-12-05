@@ -170,8 +170,11 @@
   function drawPiece(parent, labels, rot) {
     const body = svgEl('g', { class: 'piece-body' }, parent);
     const radius = TRI.R_OUT - 3.2;
-    const points = [0, 1, 2].map((i) => polar(radius, -90 + 120 * i + 60 * rot));
-    svgEl('polygon', { class: 'piece-shape', points: toPoints(points) }, body);
+    const corners = (r) => toPoints([0, 1, 2].map((i) => polar(r, -90 + 120 * i + 60 * rot)));
+    svgEl('polygon', { class: 'piece-shape', points: corners(radius) }, body);
+    // Visual de "ficha": brilho de cima para baixo e um filete claro por dentro.
+    svgEl('polygon', { class: 'piece-gloss', points: corners(radius) }, body);
+    svgEl('polygon', { class: 'piece-bevel', points: corners(radius - 7) }, body);
     labels.forEach((label, i) => {
       const dir = (BASE_DIRS[i] + 60 * rot) % 360;
       const [x, y] = polar(TRI.R_IN - LABEL_INSET, dir);
@@ -210,9 +213,22 @@
     const blur = svgEl('filter', { id: `${idPrefix}-brilho`, x: '-30%', y: '-30%', width: '160%', height: '160%' }, defs);
     svgEl('feGaussianBlur', { stdDeviation: 10 }, blur);
     svgEl('polygon', { class: 'board-glow', points: toPoints(outer), filter: `url(#${idPrefix}-brilho)` }, svgRoot);
+    // Moldura grossa com "espessura": uma cópia mais escura logo abaixo.
+    const LIP = 9;
+    svgEl('polygon', { class: 'board-lip', points: toPoints(outer.map(([x, y]) => [x, y + LIP])), 'stroke-width': ROUND * 2 }, svgRoot);
     svgEl('polygon', { class: 'board-frame', points: toPoints(outer), 'stroke-width': ROUND * 2 }, svgRoot);
+    svgEl('polygon', { class: 'board-frame-gloss', points: toPoints(outer), 'stroke-width': ROUND * 2 }, svgRoot);
+    // Filete claro por dentro da borda da moldura.
+    const cy = (2 * h) / 3;                                   // centro do triângulo externo
+    const rOut = (halfW + Math.sqrt(3) * T) / Math.sqrt(3);   // raio inscrito dele
+    const k = (rOut + 3.5) / rOut;                           // na parte arredondada da moldura, longe dos números
+    svgEl('polygon', { class: 'board-shine', points: toPoints(outer.map(([x, y]) => [x * k, cy + (y - cy) * k])) }, svgRoot);
     svgEl('polygon', { class: 'board-base', points: toPoints(inner) }, svgRoot);
+    svgEl('polygon', { class: 'board-well', points: toPoints(inner) }, svgRoot);
     const slotLayer = svgEl('g', { class: 'slots' }, svgRoot);
+    // Linhas "entalhadas": um traço claro logo abaixo de cada linha escura.
+    const carve = svgEl('g', { class: 'slot-carve', transform: 'translate(0 1.6)', 'aria-hidden': 'true' }, slotLayer);
+    slots.forEach((slot) => svgEl('polygon', { points: toPoints(slot.verts) }, carve));
     const slotEls = slots.map((slot) => svgEl('polygon', { class: 'slot', points: toPoints(slot.verts), 'data-slot': slot.id }, slotLayer));
     const numberLayer = svgEl('g', { class: 'border-numbers', 'aria-hidden': 'true' }, svgRoot);
     const offset = TRI.R_IN + (T + ROUND) / 2;
@@ -225,7 +241,7 @@
       }, numberLayer);
       text.textContent = b.text;
     }
-    const box = { x: outer[2][0] - ROUND, y: outer[0][1] - ROUND, w: 2 * (halfW + Math.sqrt(3) * T + ROUND), h: h + 3 * T + 2 * ROUND };
+    const box = { x: outer[2][0] - ROUND, y: outer[0][1] - ROUND, w: 2 * (halfW + Math.sqrt(3) * T + ROUND), h: h + 3 * T + 2 * ROUND + LIP };
     return { box, slotEls };
   }
 
@@ -722,7 +738,7 @@
     const card = $('#arte-triangulo');
     if (card) {
       const small = buildGeometry(3);
-      const puzzle = createPuzzle(small, 'multiplicacao', JM.rng.fromSeed('cartao-triangulo'));
+      const puzzle = createPuzzle(small, 'soma', JM.rng.fromSeed('cartao-triangulo'));
       const base = drawBoardBase(card, small, puzzle.borders, 'cartao');
       const looseSlot = 8;
       const shadow = svgEl('filter', { id: 'cartao-sombra', x: '-40%', y: '-40%', width: '180%', height: '180%' }, $('defs', card));
