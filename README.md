@@ -21,6 +21,7 @@ js/core/                    sistemas compartilhados por todos os jogos
   dialogs.js                janelas, pausa e confirmações
   registry.js               catálogo dos jogos e contrato de ciclo de vida
   challenges.js             Desafio do Dia e Modo Professor (link + código curto)
+  bncc.js                   habilidades da BNCC de cada jogo, modo e dificuldade
   game-kit.js               peças reutilizadas (arrastar e soltar, dicas, caixas de número)
   screens.js                troca de telas e barra comum dos jogos
   session.js                partida em andamento: cronômetro, auto-save, vitória
@@ -37,7 +38,21 @@ assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
 
 1. Envie todos os arquivos e pastas para o repositório, mantendo a estrutura acima.
 2. Em **Settings → Pages**, escolha a branch (por exemplo, `main`) e a pasta raiz.
-3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v1'` → `'v2'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho.
+3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v2'` → `'v3'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho.
+
+## Habilidades da BNCC
+
+O menu de cada jogo tem um bloco recolhido, **Para professores: habilidades da BNCC**, e o Modo Professor mostra as habilidades da partida escolhida (o código curto também leva a linha `BNCC: …` ao ser compartilhado). Todo o alinhamento fica em `js/core/bncc.js`:
+
+| Jogo | Habilidades |
+| --- | --- |
+| Quadrado mágico | EF03MA05, EF03MA11, EF04MA15 |
+| Quebra-cabeça triangular | Soma: EF03MA03, EF03MA05 · Subtração: EF03MA05, EF04MA04 · Multiplicação e Divisão: EF03MA03, EF04MA04 · Misto: as três |
+| Pirâmide de números | EF04MA04, EF04MA15 + Soma: EF03MA05 · Multiplicação: EF03MA03 |
+| Dominó de frações | Equivalentes: EF05MA04, EF06MA07 · Decimais: EF06MA08 · Porcentagens: EF05MA06 · Figuras: EF05MA03 |
+| Sudoku | Competência específica de Matemática 2 (raciocínio lógico; o jogo não usa contas) |
+| Kakuro | EF03MA03, EF03MA11, EF04MA15 |
+| Trilha da tabuada | EF03MA03 + Médio e Difícil: EF04MA04, EF04MA15 |
 
 ## Fonte e ícones
 

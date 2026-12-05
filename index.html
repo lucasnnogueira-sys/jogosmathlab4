@@ -42,6 +42,7 @@
   <script src="./js/core/dialogs.js" defer></script>
   <script src="./js/core/registry.js" defer></script>
   <script src="./js/core/challenges.js" defer></script>
+  <script src="./js/core/bncc.js" defer></script>
   <script src="./js/core/game-kit.js" defer></script>
   <script src="./js/core/screens.js" defer></script>
   <script src="./js/core/session.js" defer></script>
@@ -334,6 +335,13 @@
       <h2 class="menu-subtitle" id="menu-modos-titulo">Modos</h2>
       <div class="mode-list" id="menu-modos"></div>
       <button class="learn-link" type="button" id="menu-ajuda" data-dialog="ajuda-ms">Aprenda a jogar!</button>
+      <details class="bncc-box" id="menu-bncc">
+        <summary>Para professores: habilidades da BNCC</summary>
+        <div class="bncc-body">
+          <p class="bncc-intro" id="menu-bncc-nota">Habilidades de Matemática do Ensino Fundamental que este jogo trabalha.</p>
+          <div id="menu-bncc-lista"></div>
+        </div>
+      </details>
     </section>
 
     <!-- =============================================================
@@ -581,6 +589,11 @@
           <label class="field" id="prof-modo-campo"><span id="prof-modo-rotulo">Modo</span><select id="prof-modo"></select></label>
           <label class="field" id="prof-nivel-campo"><span>Dificuldade</span><select id="prof-nivel"></select></label>
         </div>
+        <section class="prof-bncc" id="prof-bncc" aria-labelledby="prof-bncc-titulo">
+          <h2 class="prof-bncc-title" id="prof-bncc-titulo">Habilidades da BNCC desta partida</h2>
+          <p class="bncc-intro" id="prof-bncc-nota" hidden></p>
+          <div id="prof-bncc-lista"></div>
+        </section>
         <button class="btn btn-primary" type="submit">Gerar desafio</button>
       </form>
 
@@ -591,6 +604,7 @@
           <button class="btn" type="button" id="prof-copiar-codigo">Copiar código</button>
         </div>
         <p class="prof-desc" id="prof-descricao"></p>
+        <p class="prof-bncc-line" id="prof-bncc-codigos"></p>
         <label class="field field-wide"><span>Link direto</span><input id="prof-link" type="text" readonly></label>
         <div class="prof-actions">
           <button class="btn btn-primary" type="button" id="prof-copiar-link">Copiar link</button>

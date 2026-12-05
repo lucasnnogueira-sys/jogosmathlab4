@@ -2,7 +2,8 @@
    js/core/menu.js — submenu de cada jogo (uma única tela para os 7)
    ---------------------------------------------------------------------
    Título → Dificuldade (Fácil/Médio/Difícil, se o jogo tiver) → Modos
-   → "Aprenda a jogar!". Os modos e as miniaturas vêm do catálogo; cada
+   → "Aprenda a jogar!" → habilidades da BNCC (recolhidas, para quem
+   ensina). Os modos e as miniaturas vêm do catálogo; cada
    modo mostra o recorde (tempo e dicas) ou "Continuar partida".
    A dificuldade escolhida fica guardada por jogo ("jm:nivel:<jogo>").
    ===================================================================== */
@@ -19,6 +20,9 @@
     modesTitle: $('#menu-modos-titulo', screen),
     tiles: $('#menu-modos', screen),
     help: $('#menu-ajuda', screen),
+    bncc: $('#menu-bncc', screen),
+    bnccNote: $('#menu-bncc-nota', screen),
+    bnccList: $('#menu-bncc-lista', screen),
   };
   let current = null;
 
@@ -77,6 +81,17 @@
       })));
     }
     ui.help.dataset.dialog = def.help;
+    renderSkills(def);
+  }
+
+  /** Bloco "Para professores": habilidades da BNCC do jogo. */
+  function renderSkills(def) {
+    const items = JM.bncc.forGame(def);
+    ui.bncc.hidden = !items.length;
+    if (ui.bncc.dataset.game !== def.id) ui.bncc.open = false;
+    ui.bncc.dataset.game = def.id;
+    ui.bnccNote.textContent = JM.bncc.note(def.id) || 'Habilidades de Matemática do Ensino Fundamental que este jogo trabalha.';
+    ui.bnccList.replaceChildren(JM.bncc.list(items));
   }
 
   ui.levels.addEventListener('change', (event) => {

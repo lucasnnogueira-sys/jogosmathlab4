@@ -5,6 +5,7 @@
    desafio". Aparecem o código curto (QM-4X4-MED-8492) e o link direto
    (…/?game=quadrado&mode=4x4&diff=medio&seed=PROF8492), cada um com o
    seu botão de copiar. Os últimos desafios gerados ficam listados.
+   Abaixo das escolhas aparecem as habilidades da BNCC daquela partida.
    ===================================================================== */
 (function (JM) {
   'use strict';
@@ -26,6 +27,9 @@
     open: $('#prof-abrir', screen),
     share: $('#prof-compartilhar', screen),
     history: $('#prof-historico', screen),
+    bnccNote: $('#prof-bncc-nota', screen),
+    bnccList: $('#prof-bncc-lista', screen),
+    bnccLine: $('#prof-bncc-codigos', screen),
   };
   let filled = false;
 
@@ -44,6 +48,21 @@
     ui.modeField.hidden = !def.modes.length;
     ui.modeLabel.textContent = def.modeTitle || 'Modo';
     ui.levelField.hidden = !def.levels;
+    renderSkills();
+  }
+
+  /** Habilidades da BNCC da combinação escolhida no formulário. */
+  function renderSkills() {
+    const def = JM.catalog.byId(ui.game.value);
+    const codes = JM.bncc.forConfig(def.id, def.modes.length ? ui.mode.value : null, def.levels ? ui.level.value : null);
+    const note = JM.bncc.note(def.id);
+    ui.bnccNote.textContent = note;
+    ui.bnccNote.hidden = !note;
+    ui.bnccList.replaceChildren(JM.bncc.list(codes));
+  }
+
+  function skillsOf(challenge) {
+    return JM.bncc.forConfig(challenge.game, challenge.mode, challenge.difficulty);
   }
 
   async function copy(text, done) {
@@ -59,6 +78,9 @@
   function showChallenge(challenge) {
     ui.code.textContent = challenge.code;
     ui.description.textContent = challenge.label;
+    const codes = skillsOf(challenge);
+    ui.bnccLine.textContent = codes.length ? `BNCC: ${JM.bncc.codesLine(codes)}` : '';
+    ui.bnccLine.hidden = !codes.length;
     ui.link.value = challenge.url;
     ui.open.href = `#/desafio/${challenge.code}`;
     ui.share.hidden = !navigator.share;
@@ -93,6 +115,9 @@
     ui.result.hidden = true;
   });
 
+  ui.mode.addEventListener('change', renderSkills);
+  ui.level.addEventListener('change', renderSkills);
+
   ui.form.addEventListener('submit', (event) => {
     event.preventDefault();
     const def = JM.catalog.byId(ui.game.value);
@@ -110,7 +135,7 @@
   ui.share.addEventListener('click', () => {
     navigator.share?.({
       title: 'Desafio de matemática',
-      text: `${ui.description.textContent}. Código: ${ui.code.textContent}`,
+      text: [`${ui.description.textContent}. Código: ${ui.code.textContent}`, ui.bnccLine.textContent].filter(Boolean).join('\n'),
       url: ui.link.value,
     }).catch(() => { /* cancelado */ });
   });
