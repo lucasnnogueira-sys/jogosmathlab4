@@ -242,6 +242,22 @@
     store.set('schema', SCHEMA);
   })();
 
+  /* ---------- Faxina das partidas salvas ----------
+     Cada desafio do professor e cada desafio do dia guarda uma vaga; sem
+     faxina, elas se acumulam e podem encher o armazenamento do aparelho
+     (e aí nada mais fica salvo). Saem: desafios do dia de outros dias
+     (não dá mais para jogá-los) e partidas paradas há mais de 60 dias. */
+  (function prune() {
+    const today = dateKey();
+    const old = Date.now() - 60 * 24 * 60 * 60 * 1000;
+    store.keys().forEach((key) => {
+      if (!key.startsWith('partida:')) return;
+      const saved = store.get(key);
+      const day = /^partida:diario:(\d{4}-\d{2}-\d{2})$/.exec(key);
+      if (!saved || typeof saved !== 'object' || (day && day[1] < today) || (saved.savedAt && saved.savedAt < old)) store.remove(key);
+    });
+  })();
+
   JM.store = store;
   JM.records = records;
   JM.saves = saves;

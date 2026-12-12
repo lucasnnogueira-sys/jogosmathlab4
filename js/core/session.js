@@ -168,7 +168,19 @@
     s.host = hostFor(s);
     def.init({ ...cleanConfig(config), restoring: !!saved }, s.host);
     if (saved) {
-      def.restoreState(saved.state);
+      try {
+        def.restoreState(saved.state);
+      } catch (e) {
+        // Partida salva estragada (versão antiga do jogo, dado cortado): começa uma nova
+        // em vez de travar a tela. Desafios mantêm a semente (mesma partida da turma).
+        JM.saves.remove(s.slot);
+        def.destroy();
+        active = null;
+        const seed = config.challengeType === 'livre' ? JM.rng.randomSeed() : config.seed;
+        const fresh = begin(def, { ...config, seed });
+        fresh.restoreFailed = true;
+        return fresh;
+      }
       s.hints = saved.hints || 0;
       s.clock.reset(saved.ms || 0);
       s.touched = true;
@@ -195,6 +207,11 @@
       return;
     }
     const s = begin(def, { ...base, seed: saved.config.seed }, saved);
+    if (s.restoreFailed) {
+      toast('Não deu para continuar a partida salva. Começamos uma nova.');
+      sync(s);
+      return;
+    }
     s.holds.add('pergunta');
     const word = def.hintsLabel === 'Erros' ? ['erro', 'erros'] : ['dica', 'dicas'];
     const choice = await JM.dialogs.ask({
