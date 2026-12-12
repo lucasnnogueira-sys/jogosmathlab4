@@ -20,7 +20,13 @@
    um subdiretório, como usuario.github.io/repositorio/.
    ===================================================================== */
 const CACHE_VERSION = 'v11';
-const CACHE_NAME = `jogos-matematicos-${CACHE_VERSION}`;
+// No GitHub Pages vários sites dividem o mesmo endereço (usuario.github.io/repositorio/)
+// e os caches são do endereço inteiro. Por isso o nome leva a pasta do site e o
+// service worker só apaga e só lê os caches dele.
+const SITE = new URL(self.registration.scope).pathname.replace(/^\/|\/$/g, '').replace(/[^a-z0-9-]+/gi, '-') || 'raiz';
+const CACHE_PREFIX = `jogos-matematicos-${SITE}-`;
+const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
+const LEGACY = /^jogos-matematicos-v\d+$/;      // nome usado até a v11, sem a pasta
 
 const PRECACHE = [
   './',
@@ -80,14 +86,28 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-// Apaga os caches de versões anteriores.
+// Apaga só os caches antigos DESTE site (outros sites do mesmo endereço ficam).
+// Um cache com o nome antigo é deste site se guarda o index.html desta pasta.
+async function isOldCacheOfThisSite(key) {
+  if (key === CACHE_NAME) return false;
+  if (key.startsWith(CACHE_PREFIX)) return true;
+  if (!LEGACY.test(key)) return false;
+  const cache = await caches.open(key);
+  return !!(await cache.match(new URL('./index.html', self.registration.scope).href));
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.map(async (key) => {
+        if (await isOldCacheOfThisSite(key)) await caches.delete(key);
+      })))
       .then(() => self.clients.claim()),
   );
 });
+
+/** Procura só no cache desta versão (caches.match procuraria em todos). */
+const fromCache = (request, options) => caches.open(CACHE_NAME).then((cache) => cache.match(request, options));
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -98,14 +118,14 @@ self.addEventListener('fetch', (event) => {
   // Abrir uma página (inclusive o link do professor com ?game=…): sempre o index.html guardado.
   if (request.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html').then((cached) => cached || fetch(request)),
+      fromCache('./index.html').then((cached) => cached || fetch(request)),
     );
     return;
   }
 
   // Cache-First: primeiro o cache; se não tiver, busca na rede e guarda.
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => {
+    fromCache(request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((response) => {
         if (response && response.ok && response.type === 'basic') {
