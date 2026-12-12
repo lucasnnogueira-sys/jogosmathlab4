@@ -2,7 +2,7 @@
 
 Site de jogos matemáticos educativos, em HTML, CSS e JavaScript puros (sem bibliotecas e sem nada vindo de fora). Funciona no GitHub Pages, inclusive dentro de uma subpasta (`usuario.github.io/repositorio/`), pode ser instalado como aplicativo e abre sem internet depois do primeiro acesso.
 
-Jogos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada e Dominó dos gráficos. Todos têm Desafio do Dia, Modo Professor (link e código), cronômetro, auto-save, recordes, painel Meu Progresso, tema claro/escuro e sons opcionais.
+Jogos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada, Dominó dos gráficos e Pilhas em equilíbrio. Todos têm Desafio do Dia, Modo Professor (link e código), cronômetro, auto-save, recordes, painel Meu Progresso, tema claro/escuro e sons opcionais.
 
 ## Estrutura
 
@@ -39,7 +39,7 @@ assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
 
 1. Envie todos os arquivos e pastas para o repositório, mantendo a estrutura acima.
 2. Em **Settings → Pages**, escolha a branch (por exemplo, `main`) e a pasta raiz.
-3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v9'` → `'v10'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
+3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v10'` → `'v11'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
 
 ## Habilidades da BNCC
 
@@ -55,6 +55,7 @@ O menu de cada jogo tem um bloco recolhido, **Para professores: habilidades da B
 | Kakuro | EF03MA03, EF03MA11, EF04MA15 |
 | Trilha da tabuada | EF03MA03 + Médio e Difícil: EF04MA04, EF04MA15 |
 | Dominó dos gráficos | EF04MA27 + Mesmos dados: EF03MA27 · Gráfico e tabela: EF03MA27, EF03MA28 · Para que serve: EF07MA37, EF08MA23 · Médio: EF05MA24 · Difícil: EF05MA24, EF06MA32 |
+| Pilhas em equilíbrio | EF08MA25 + Nivele: EF07MA35 |
 
 ## Fonte e ícones
 
@@ -86,3 +87,15 @@ Peças grandes, em que cada ponta é um gráfico, uma tabela ou uma situação:
 | Para que serve | o gráfico e a situação em que ele é o mais indicado |
 
 Fácil: 4 peças, 3 categorias e números até 6. Médio: 6 peças, escala de 2 em 2 e setores sem números. Difícil: 8 peças, escala de 5 em 5 e setores com porcentagem (no Para que serve, histograma, dispersão e colunas empilhadas). Os números de cada partida são sorteados para que só uma fila dê certo. Os temas e as situações ficam no começo de `js/games/graph-domino.js`.
+
+## Pilhas em equilíbrio
+
+Média, mediana e moda com material concreto:
+
+| Modo | O que o jogador faz |
+| --- | --- |
+| Nivele (média) | move blocos até todas as colunas ficarem iguais; o total não muda e a altura final é a média |
+| Ordene (mediana) | troca colunas de lugar até ficarem em ordem e toca na do meio; com quantidade par, nivela as duas do meio |
+| Agrupe (moda) | empilha cada bolinha no seu número da reta (gráfico de pontos); a pilha mais alta é a moda |
+
+Fácil: poucas colunas e números até 9 (no Nivele, a pergunta "qual é a média?" vem depois de nivelar). Médio: mais colunas e valores repetidos (no Nivele, o jogador prevê a média antes; no Agrupe pode haver duas modas). Difícil: um valor bem diferente dos outros, meio bloco (botão ½ Partir bloco) e a pergunta "média ou mediana: qual fica mais perto da maioria?"; no Agrupe, a mediana lida no gráfico. As estrelas contam os movimentos (comparados com o mínimo) e as respostas erradas. Os temas ficam no começo de `js/games/balance-stacks.js`.
