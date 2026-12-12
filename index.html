@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jogos Matemáticos</title>
-  <meta name="description" content="Jogos matemáticos educativos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro e Trilha da tabuada. Desafio do dia, modo professor e funcionamento sem internet.">
+  <meta name="description" content="Jogos matemáticos educativos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada e Dominó dos gráficos. Desafio do dia, modo professor e funcionamento sem internet.">
   <meta name="theme-color" content="#ffffff" id="cor-tema">
   <meta name="color-scheme" content="light dark">
 
@@ -54,11 +54,13 @@
   <script src="./js/games/magic-square.js" defer></script>
   <script src="./js/games/triangle.js" defer></script>
   <script src="./js/games/pyramid.js" defer></script>
+  <script src="./js/games/domino-chain.js" defer></script>
   <script src="./js/games/domino.js" defer></script>
   <script src="./js/games/number-grid.js" defer></script>
   <script src="./js/games/sudoku.js" defer></script>
   <script src="./js/games/kakuro.js" defer></script>
   <script src="./js/games/times-trail.js" defer></script>
+  <script src="./js/games/graph-domino.js" defer></script>
   <script src="./js/main.js" defer></script>
 </head>
 <body>
@@ -307,6 +309,29 @@
                 </svg>
               </a>
               <p class="slide-text">Responda contas rápidas de multiplicação antes que o tempo de cada uma acabe.</p>
+            </article>
+
+            <!-- Cartão 8: Dominó dos gráficos -->
+            <article class="slide" data-href="#/domino-dos-graficos" data-name="Dominó dos gráficos" aria-roledescription="slide">
+              <h2 class="slide-title">Dominó dos gráficos</h2>
+              <a class="game-card game-card--gra" href="#/domino-dos-graficos" draggable="false" aria-label="Jogar Dominó dos gráficos">
+                <svg class="card-art card-art--gra" viewBox="0 0 400 400" aria-hidden="true">
+                  <g class="card-domino" transform="translate(22 52) rotate(-6)">
+                    <rect width="230" height="116" rx="18"/><path d="M115 14v88"/>
+                    <path class="cg-axis" d="M20 20v76h80"/>
+                    <rect class="cg-a" x="30" y="56" width="16" height="40"/><rect class="cg-b" x="54" y="30" width="16" height="66"/><rect class="cg-c" x="78" y="70" width="16" height="26"/>
+                    <g transform="translate(172 58)"><circle class="cg-rim" r="38"/><path class="cg-b" d="M0 0V-38A38 38 0 0 1 36.1 11.7Z"/><path class="cg-a" d="M0 0 36.1 11.7A38 38 0 0 1-22.3 30.7Z"/><path class="cg-c" d="M0 0-22.3 30.7A38 38 0 0 1 0-38Z"/></g>
+                  </g>
+                  <g class="card-domino" transform="translate(150 196) rotate(4)">
+                    <rect width="230" height="116" rx="18"/><path d="M115 14v88"/>
+                    <path class="cg-axis" d="M20 18v78h80"/>
+                    <path class="cg-line" d="M28 80 46 54 64 66 82 34 98 42"/>
+                    <circle class="cg-dot" cx="28" cy="80" r="5"/><circle class="cg-dot" cx="46" cy="54" r="5"/><circle class="cg-dot" cx="64" cy="66" r="5"/><circle class="cg-dot" cx="82" cy="34" r="5"/><circle class="cg-dot" cx="98" cy="42" r="5"/>
+                    <rect class="cg-table" x="132" y="20" width="84" height="76" rx="6"/><path class="cg-axis" d="M132 39h84M132 58h84M132 77h84M174 20v76"/>
+                  </g>
+                </svg>
+              </a>
+              <p class="slide-text">Encoste os gráficos que mostram os mesmos números, a tabela certa ou a situação em que cada gráfico é usado.</p>
             </article>
 
           </div>
@@ -617,6 +642,42 @@
     </section>
 
     <!-- =============================================================
+         JOGO 8: DOMINÓ DOS GRÁFICOS (mesmo motor do Dominó de frações)
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-gra" data-game="gra" hidden>
+      <div class="tri-toolbar">
+        <div class="tool-group">
+          <button class="btn btn-hint btn-small" type="button" data-hint><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.6 1.2 2.6V17h5.6v-.3c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5Z"/></svg>
+              Onde vai a peça?</button>
+          <span class="hint-count">Dicas usadas: <strong data-hints>0</strong></span>
+        </div>
+        <div class="tool-group">
+          <button class="btn btn-small" type="button" id="gd-virar" title="Virar a peça (R)">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>
+            Virar
+          </button>
+          <button class="btn btn-small" type="button" id="gd-devolver" aria-label="Devolver à mão"><span>Devolver<span class="long-label"> à mão</span></span></button>
+          <button class="btn btn-small btn-quiet" type="button" data-restart>Recomeçar</button>
+        </div>
+      </div>
+      <div class="gd-theme" id="gd-tema"></div>
+      <p class="game-status" id="gd-status" aria-live="polite"></p>
+      <div class="dom-layout">
+        <div class="dom-board-area">
+          <ol class="dom-track dom-track--charts" id="gd-trilha" aria-label="Fila de dominós, do início ao fim"></ol>
+          <p class="tri-banner" id="gd-banner" hidden>CONCLUÍDO!</p>
+        </div>
+        <div class="dom-side">
+          <div class="tray-area" id="gd-bandeja-area">
+            <p class="tray-title">Peças na mão</p>
+            <div class="dom-tray dom-tray--charts" id="gd-bandeja" aria-label="Dominós fora da fila"></div>
+          </div>
+          <div class="game-done game-done--side" data-done hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
          MODO PROFESSOR: link e código do mesmo desafio para a turma
          ============================================================= -->
     <section class="screen screen-page" data-screen="professor" aria-labelledby="titulo-prof" hidden>
@@ -913,6 +974,33 @@
           <li>Errou ou o tempo acabou? A resposta certa aparece. No Fácil o marcador fica parado; no Médio e no Difícil ele <strong>volta 1 casa</strong>.</li>
           <li><strong>Fácil</strong>: tabuadas do 1 ao 5, 12 s. <strong>Médio</strong>: do 2 ao 9, 9 s, e o fator escondido (7 × ? = 56). <strong>Difícil</strong>: do 3 ao 12, 7 s, e comparações rápidas (qual é maior: 6 × 7 ou 5 × 8?). Use as setas ou toque na conta maior.</li>
           <li>Seu recorde é o menor tempo até a Chegada, e também o menor número de erros.</li>
+        </ol>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+  <!-- =============================================================
+       JANELA: COMO JOGAR DOMINÓ DOS GRÁFICOS
+       ============================================================= -->
+  <dialog class="dialog" id="ajuda-gra" aria-labelledby="ajuda-gra-titulo">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="ajuda-gra-titulo">Como jogar: Dominó dos gráficos</h2>
+        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
+      </div>
+      <div class="dialog-body">
+        <figure class="help-figure">
+          <div class="help-domino help-domino--charts" id="ajuda-gra-exemplo" role="img"
+               aria-label="Exemplo: o início mostra um gráfico de colunas com 3 votos para maçã, 5 para banana e 2 para uva; o dominó seguinte começa com um gráfico pictórico com os mesmos números"></div>
+          <figcaption>As colunas do Início e o gráfico pictórico mostram os mesmos números: <strong>3, 5 e 2</strong>. Por isso eles se encostam.</figcaption>
+        </figure>
+        <ol class="help-steps">
+          <li>Monte a fila do <strong>Início</strong> até o <strong>Fim</strong> colocando os dominós da mão nos espaços numerados.</li>
+          <li>As pontas que se encostam precisam combinar. Em <strong>Mesmos dados</strong>, dois gráficos diferentes com os mesmos números. Em <strong>Gráfico e tabela</strong>, o gráfico e a tabela dos seus números. Em <strong>Para que serve</strong>, o gráfico e a situação em que ele é o mais indicado.</li>
+          <li>As cores mostram as categorias (a legenda fica acima da fila). No gráfico pictórico, olhe quanto vale cada figura; meia figura vale a metade.</li>
+          <li>Arraste a peça ou toque nela e depois num espaço. Para trocar os lados de um dominó, use <strong>Virar</strong>, dois toques, o clique direito ou a tecla <kbd>R</kbd>.</li>
+          <li><strong>Fácil</strong>: 4 peças e números até 6. <strong>Médio</strong>: 6 peças, escala de 2 em 2 e gráfico de setores. <strong>Difícil</strong>: 8 peças, escala de 5 em 5 e porcentagens (no <strong>Para que serve</strong>, histograma, dispersão e colunas empilhadas).</li>
+          <li>Com todos os espaços cheios, a fila acende: <strong class="txt-bad">vermelha</strong> se algum encontro não combinar, <strong class="txt-ok">verde</strong> quando estiver tudo certo. Travou? <strong>Onde vai a peça?</strong> faz uma peça e o seu espaço piscarem juntos.</li>
         </ol>
       </div>
       <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>

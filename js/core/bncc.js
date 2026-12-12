@@ -8,6 +8,7 @@
 
    O Sudoku não usa contas (os números são só símbolos), então ele é
    ligado à Competência específica 2, e não a uma habilidade.
+   O Dominó dos gráficos é da unidade Probabilidade e estatística.
 
    Para revisar o alinhamento, mexa só neste arquivo.
    ===================================================================== */
@@ -27,6 +28,16 @@
       short: 'Cálculo mental e escrito com adição e subtração',
       text: 'Utilizar diferentes procedimentos de cálculo mental e escrito para resolver problemas significativos envolvendo adição e subtração com números naturais.',
     },
+    EF03MA27: {
+      year: '3º ano',
+      short: 'Ler e comparar dados em tabelas e gráficos de colunas',
+      text: 'Ler, interpretar e comparar dados apresentados em tabelas de dupla entrada, gráficos de barras ou de colunas, envolvendo resultados de pesquisas significativas, utilizando termos como maior e menor frequência, apropriando-se desse tipo de gráfico para compreender aspectos da realidade sociocultural significativos.',
+    },
+    EF03MA28: {
+      year: '3º ano',
+      short: 'Organizar dados em tabelas e gráficos de colunas',
+      text: 'Realizar pesquisa envolvendo variáveis categóricas em um universo de até 50 elementos, organizar os dados coletados utilizando listas, tabelas simples ou de dupla entrada e representá-los em gráficos de colunas simples, com e sem uso de tecnologias digitais.',
+    },
     EF03MA11: {
       year: '3º ano',
       short: 'Contas diferentes com o mesmo resultado',
@@ -41,6 +52,11 @@
       year: '4º ano',
       short: 'Descobrir o número que falta numa igualdade',
       text: 'Determinar o número desconhecido que torna verdadeira uma igualdade que envolve as operações fundamentais com números naturais.',
+    },
+    EF04MA27: {
+      year: '4º ano',
+      short: 'Analisar tabelas, gráficos de colunas e pictóricos',
+      text: 'Analisar dados apresentados em tabelas simples ou de dupla entrada e em gráficos de colunas ou pictóricos, com base em informações das diferentes áreas do conhecimento, e produzir texto com a síntese de sua análise.',
     },
     EF05MA03: {
       year: '5º ano',
@@ -57,6 +73,11 @@
       short: 'Porcentagens e suas frações',
       text: 'Associar as representações 10%, 25%, 50%, 75% e 100% respectivamente à décima parte, quarta parte, metade, três quartos e um inteiro, para calcular porcentagens, utilizando estratégias pessoais, cálculo mental e calculadora, em contextos de educação financeira, entre outros.',
     },
+    EF05MA24: {
+      year: '5º ano',
+      short: 'Interpretar tabelas e gráficos de colunas ou de linhas',
+      text: 'Interpretar dados estatísticos apresentados em textos, tabelas e gráficos (colunas ou linhas), referentes a outras áreas do conhecimento ou a outros contextos, como saúde e trânsito, e produzir textos com o objetivo de sintetizar conclusões.',
+    },
     EF06MA07: {
       year: '6º ano',
       short: 'Comparar frações e achar as equivalentes',
@@ -66,6 +87,21 @@
       year: '6º ano',
       short: 'A mesma quantidade em fração e em decimal',
       text: 'Reconhecer que os números racionais positivos podem ser expressos nas formas fracionária e decimal, estabelecer relações entre essas representações, passando de uma representação para outra, e relacioná-los a pontos na reta numérica.',
+    },
+    EF06MA32: {
+      year: '6º ano',
+      short: 'Interpretar dados em diferentes tipos de gráfico',
+      text: 'Interpretar e resolver situações que envolvam dados de pesquisas sobre contextos ambientais, sustentabilidade, trânsito, consumo responsável, entre outros, apresentadas pela mídia em tabelas e em diferentes tipos de gráficos e redigir textos escritos com o objetivo de sintetizar conclusões.',
+    },
+    EF07MA37: {
+      year: '7º ano',
+      short: 'Gráfico de setores: ler e saber quando usar',
+      text: 'Interpretar e analisar dados apresentados em gráfico de setores divulgados pela mídia e compreender quando é possível ou conveniente sua utilização.',
+    },
+    EF08MA23: {
+      year: '8º ano',
+      short: 'Escolher o gráfico adequado para os dados',
+      text: 'Avaliar a adequação de diferentes tipos de gráficos para representar um conjunto de dados de uma pesquisa.',
     },
     CE2: {
       label: 'Competência 2',
@@ -112,6 +148,16 @@
       all: ['EF03MA03'],
       levels: { medio: ['EF04MA04', 'EF04MA15'], dificil: ['EF04MA04', 'EF04MA15'] },
     },
+    gra: {
+      all: ['EF04MA27'],
+      modes: {
+        dados: ['EF03MA27'],
+        tabela: ['EF03MA27', 'EF03MA28'],
+        uso: ['EF07MA37', 'EF08MA23'],
+      },
+      levels: { medio: ['EF05MA24'], dificil: ['EF05MA24', 'EF06MA32'] },
+      note: 'Estatística: ler e comparar dados em tabelas e gráficos. No modo Para que serve, o jogo antecipa de forma simples a escolha do gráfico adequado (EF07MA37 e EF08MA23, dos anos finais).',
+    },
   };
 
   const label = (code) => SKILLS[code]?.label || code;
@@ -145,12 +191,22 @@
       variants = JM.LEVEL_IDS.map((lv) => ({ name: JM.LEVELS[lv], codes: forConfig(def.id, null, lv) }));
     }
     const codes = order(variants.flatMap((v) => v.codes));
-    return codes.map((code) => {
+    const items = codes.map((code) => {
       const inside = variants.filter((v) => v.codes.includes(code)).map((v) => v.name);
       if (inside.length === variants.length) return { code, where: null };
       const [one, many] = def.modes.length ? ['No modo', 'Nos modos'] : ['No nível', 'Nos níveis'];
       return { code, where: `${inside.length > 1 ? many : one} ${joinNames(inside)}` };
     });
+    // Jogo com modos e também habilidades por dificuldade (Dominó dos gráficos).
+    if (def.modes.length && entry.levels) {
+      order(Object.values(entry.levels).flat()).filter((code) => !codes.includes(code)).forEach((code) => {
+        const names = JM.LEVEL_IDS.filter((lv) => entry.levels[lv]?.includes(code)).map((lv) => JM.LEVELS[lv]);
+        items.push({ code, where: `${names.length > 1 ? 'Nos níveis' : 'No nível'} ${joinNames(names)}` });
+      });
+      const rank = order(items.map((i) => i.code));
+      items.sort((a, b) => rank.indexOf(a.code) - rank.indexOf(b.code));
+    }
+    return items;
   }
 
   /** Lista acessível: código, ano, resumo e texto oficial. */

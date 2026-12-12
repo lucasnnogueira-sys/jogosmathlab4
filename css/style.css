@@ -8,7 +8,7 @@
    Cores em variáveis (tema claro e escuro): --bg (fundo), --surface-2
    (cartões e casas), --surface-2 (fundos suaves), --text, --text-soft,
    --border, --border-strong, --accent (caneta azul e foco) e uma cor
-   por jogo (--magic, --pyr, --dom, --sud, --kak, --tab, --op-*).
+   por jogo (--magic, --pyr, --dom, --sud, --kak, --tab, --gra, --op-*).
 
    Sumário
      1. Fonte local (../assets/fonts)       13. Avisos e confete
@@ -82,6 +82,7 @@
   --sud: #6f4bd8;          /* roxo do Sudoku */
   --kak: #f2782a;          /* laranja do Kakuro */
   --tab: #e0457b;          /* rosa da Trilha da tabuada */
+  --gra: #2f9e44;          /* verde do Dominó dos gráficos */
   --clue: #262b36;         /* casas escuras do Kakuro */
   --peer: rgba(47, 111, 228, .1);   /* Sudoku/Kakuro: linha, coluna e bloco da casa selecionada */
   --same: rgba(47, 111, 228, .24);  /* Sudoku/Kakuro: números iguais ao da casa selecionada */
@@ -2912,6 +2913,7 @@ select {
 .game-card--sud { background: var(--sud); }
 .game-card--kak { background: var(--kak); }
 .game-card--tab { background: var(--tab); }
+.game-card--gra { background: var(--gra); }
 
 .card-board { fill: #fff; }
 .card-given { fill: #ece6ff; }
@@ -4498,4 +4500,190 @@ button.mode-tile {
 
 #menu-sub .mode-name {
   font-size: clamp(.9375rem, .75rem + 1vw, 1.5rem);
+}
+
+
+/* ---------------------------------------------------------------------
+   30. DOMINÓ DOS GRÁFICOS
+   Mesmo visual do Dominó de frações, com peças grandes: cada ponta é um
+   gráfico, uma tabela ou uma situação. Os gráficos são SVG (150 × 120)
+   desenhados pelo js/games/graph-domino.js e ficam claros também no
+   tema escuro, como as outras peças.
+   --------------------------------------------------------------------- */
+.dom-track--charts,
+.dom-tray--charts {
+  --dw: 372px;
+  --dh: 168px;
+}
+
+.dom-track--charts {
+  border-color: var(--gra);
+}
+
+.dom-track--charts .dom-end,
+.help-domino--charts .dom-end {
+  width: calc(var(--dw) / 2 + 6px);
+  padding: 6px;
+  border: 4px solid var(--gra);
+  background: var(--domino);
+  color: var(--piece-ink);
+}
+
+.dom-track--charts .dom-half,
+.dom-tray--charts .dom-half,
+.help-domino--charts .dom-half {
+  padding: 6px 4px;
+}
+
+.help-domino--charts {
+  --dw: 296px;
+  --dh: 136px;
+}
+
+.gd-theme {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: .9375rem;
+}
+
+.gd-theme-text {
+  color: var(--text-soft);
+}
+
+.gd-theme-text strong {
+  color: var(--text);
+}
+
+.gd-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-weight: 700;
+}
+
+.gd-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gd-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, .3);
+}
+
+/* Gráficos e tabelas */
+.gd-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gd-grid { stroke: #d9dfea; stroke-width: 1; }
+.gd-axis { fill: none; stroke: #2a3142; stroke-width: 1.6; stroke-linecap: round; }
+.gd-tick { fill: #4a5160; font-size: 8.5px; font-weight: 600; }
+.gd-label,
+.gd-pct { fill: #1b1f2a; font-size: 9.5px; font-weight: 700; }
+.gd-pct { font-weight: 800; }
+.gd-bar { stroke: rgba(0, 0, 0, .35); stroke-width: .8; }
+.gd-line { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.gd-dot { fill: #fff; stroke-width: 2; }
+.gd-slice { stroke: #fff; stroke-width: 1.4; }
+.gd-pie-rim { fill: none; stroke: #2a3142; stroke-width: 1.2; }
+.gd-leader { fill: none; stroke: #8c95a8; stroke-width: .9; }
+.gd-icon .gd-icon-line { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 1.1; }
+.gd-icon-ghost { fill: none; stroke: #8c95a8; stroke-width: .9; }
+.gd-point { fill: #0072b2; fill-opacity: .85; stroke: #fff; stroke-width: 1; }
+.gd-table-head { fill: #e6ecf7; }
+.gd-table-total { fill: #f1f4f9; }
+.gd-table-line { stroke: #c3cbd9; stroke-width: 1; }
+.gd-table-frame { fill: none; stroke: #2a3142; stroke-width: 1.4; }
+.gd-th,
+.gd-td { fill: #1b1f2a; font-size: 9.5px; font-weight: 800; }
+.gd-td { font-weight: 600; }
+.gd-td.gd-num { font-size: 10.5px; font-weight: 800; }
+.gd-tally { stroke: #1b1f2a; stroke-width: 1.8; stroke-linecap: round; }
+
+/* Situação (modo "Para que serve") */
+.gd-use {
+  display: block;
+  padding: 4px 8px;
+  color: var(--piece-ink);
+  font-size: .9375rem;
+  font-weight: 700;
+  line-height: 1.28;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Miniaturas dos modos no menu */
+.mode-sample.gd-sample {
+  padding: .25em .5em;
+  background: var(--gra);
+}
+
+.gd-sample svg {
+  display: block;
+  width: 3.6em;
+  height: 1.7em;
+}
+
+.gd-sample rect { fill: #fff; }
+.gd-sample .ms-axis,
+.gd-sample .ms-arrow,
+.gd-sample .ms-line { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gd-sample .ms-line { stroke-width: 2.6; }
+.gd-sample circle { fill: rgba(255, 255, 255, .35); stroke: #fff; stroke-width: 2; }
+.gd-sample .ms-cut { fill: #fff; }
+.gd-sample .ms-table { fill: rgba(255, 255, 255, .25); stroke: #fff; stroke-width: 2; }
+.gd-sample text { fill: #fff; font-size: 20px; font-weight: 800; }
+
+/* Arte do cartão na tela inicial */
+.card-art--gra .card-domino rect { stroke-opacity: .25; }
+.card-art--gra .cg-axis { fill: none; stroke: #2a3142; stroke-opacity: 1; stroke-width: 3; stroke-linecap: round; }
+.card-art--gra .cg-a { fill: #0072b2; }
+.card-art--gra .cg-b { fill: #e69f00; }
+.card-art--gra .cg-c { fill: #009e73; }
+.card-art--gra rect.cg-a,
+.card-art--gra rect.cg-b,
+.card-art--gra rect.cg-c { stroke: none; }
+.card-art--gra .cg-rim { fill: #fff; stroke: #2a3142; stroke-width: 3; }
+.card-art--gra .cg-line { fill: none; stroke: #2347d9; stroke-opacity: 1; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.card-art--gra .cg-dot { fill: #fff; stroke: #2347d9; stroke-width: 3.5; }
+.card-art--gra .cg-table { fill: #e6ecf7; stroke: #2a3142; stroke-width: 3; }
+
+@media (max-width: 600px) {
+  .dom-track--charts,
+  .dom-tray--charts {
+    --dw: min(340px, calc(100vw - 64px));
+    --dh: 152px;
+  }
+
+  .dom-track--charts .dom-half,
+  .dom-tray--charts .dom-half {
+    padding: 4px 2px;
+  }
+
+  .gd-use {
+    padding: 2px 4px;
+    font-size: .8125rem;
+  }
+
+  .help-domino--charts {
+    --dw: min(280px, calc(100vw - 108px));
+    --dh: 128px;
+  }
+
+  .gd-theme {
+    font-size: .875rem;
+  }
 }

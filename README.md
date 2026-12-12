@@ -2,7 +2,7 @@
 
 Site de jogos matemáticos educativos, em HTML, CSS e JavaScript puros (sem bibliotecas e sem nada vindo de fora). Funciona no GitHub Pages, inclusive dentro de uma subpasta (`usuario.github.io/repositorio/`), pode ser instalado como aplicativo e abre sem internet depois do primeiro acesso.
 
-Jogos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro e Trilha da tabuada. Todos têm Desafio do Dia, Modo Professor (link e código), cronômetro, auto-save, recordes, painel Meu Progresso, tema claro/escuro e sons opcionais.
+Jogos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada e Dominó dos gráficos. Todos têm Desafio do Dia, Modo Professor (link e código), cronômetro, auto-save, recordes, painel Meu Progresso, tema claro/escuro e sons opcionais.
 
 ## Estrutura
 
@@ -28,7 +28,8 @@ js/core/                    sistemas compartilhados por todos os jogos
   home.js, menu.js          tela inicial e submenu de cada jogo
   teacher.js, progress.js   Modo Professor e Meu Progresso
   router.js                 rotas com # (#/sudoku/9x9/medio…)
-js/games/                   um arquivo por jogo (number-grid.js é o motor do Sudoku e do Kakuro)
+js/games/                   um arquivo por jogo (number-grid.js é o motor do Sudoku e do Kakuro;
+                            domino-chain.js, o dos dois dominós)
 js/main.js                  inicialização
 assets/fonts/               fonte Inter (.woff) e a licença
 assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
@@ -38,7 +39,7 @@ assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
 
 1. Envie todos os arquivos e pastas para o repositório, mantendo a estrutura acima.
 2. Em **Settings → Pages**, escolha a branch (por exemplo, `main`) e a pasta raiz.
-3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v7'` → `'v8'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
+3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v8'` → `'v9'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
 
 ## Habilidades da BNCC
 
@@ -53,6 +54,7 @@ O menu de cada jogo tem um bloco recolhido, **Para professores: habilidades da B
 | Sudoku | Competência específica de Matemática 2 (raciocínio lógico; o jogo não usa contas) |
 | Kakuro | EF03MA03, EF03MA11, EF04MA15 |
 | Trilha da tabuada | EF03MA03 + Médio e Difícil: EF04MA04, EF04MA15 |
+| Dominó dos gráficos | EF04MA27 + Mesmos dados: EF03MA27 · Gráfico e tabela: EF03MA27, EF03MA28 · Para que serve: EF07MA37, EF08MA23 · Médio: EF05MA24 · Difícil: EF05MA24, EF06MA32 |
 
 ## Fonte e ícones
 
@@ -72,3 +74,15 @@ Cada arquivo de `js/games/` chama `JM.registerGame({...})` com as informações 
 | `destroy()` | remove ouvintes, timers e animações ao sair |
 
 Para criar um jogo novo: um arquivo em `js/games/`, uma `<section class="screen screen-game">` no `index.html`, o `<script>` na lista do `index.html` e o arquivo na lista `PRECACHE` do `sw.js`.
+
+## Dominó dos gráficos
+
+Peças grandes, em que cada ponta é um gráfico, uma tabela ou uma situação:
+
+| Modo | O que se encosta |
+| --- | --- |
+| Mesmos dados | dois gráficos diferentes com os mesmos números (colunas, barras, linhas, setores, pictórico) |
+| Gráfico e tabela | o gráfico e a tabela com os seus números (tracinhos de contagem no Fácil) |
+| Para que serve | o gráfico e a situação em que ele é o mais indicado |
+
+Fácil: 4 peças, 3 categorias e números até 6. Médio: 6 peças, escala de 2 em 2 e setores sem números. Difícil: 8 peças, escala de 5 em 5 e setores com porcentagem (no Para que serve, histograma, dispersão e colunas empilhadas). Os números de cada partida são sorteados para que só uma fila dê certo. Os temas e as situações ficam no começo de `js/games/graph-domino.js`.

@@ -19,7 +19,7 @@
    Todos os caminhos são relativos (./), então funciona também dentro de
    um subdiretório, como usuario.github.io/repositorio/.
    ===================================================================== */
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const CACHE_NAME = `jogos-matematicos-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -48,11 +48,13 @@ const PRECACHE = [
   './js/games/magic-square.js',
   './js/games/triangle.js',
   './js/games/pyramid.js',
+  './js/games/domino-chain.js',
   './js/games/domino.js',
   './js/games/number-grid.js',
   './js/games/sudoku.js',
   './js/games/kakuro.js',
   './js/games/times-trail.js',
+  './js/games/graph-domino.js',
   './js/main.js',
   './assets/fonts/inter-400.woff',
   './assets/fonts/inter-600.woff',
