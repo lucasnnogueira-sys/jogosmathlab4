@@ -358,7 +358,7 @@
     pessoa: '<circle cx="0" cy="-3.7" r="2.9"/><path d="M-4.6 6.2v-3.4a4.6 4.1 0 0 1 9.2 0v3.4z"/>',
     livro: '<path d="M-5 -6h8.5a1.5 1.5 0 0 1 1.5 1.5V6h-8.5A1.5 1.5 0 0 1-5 4.5z"/><path d="M-3.2 -6V6" class="gd-icon-line"/>',
     garrafa: '<path d="M-1.6 -6.5h3.2v2.2l2 2.3V6.5h-7.2V-2l2-2.3z"/>',
-    sorvete: '<circle cx="0" cy="-2.6" r="4"/><path d="M-3.6 -0.8h7.2L0 7z"/>',
+    sorvete: '<path class="gd-cone" d="M-3.8 -1.2h7.6L0 7.2z"/><path class="gd-cone-line" d="M-2.2 1.6 1.6 -1M-1 4.2l2.6-2"/><circle cx="0" cy="-2.8" r="4.1"/>',
   };
 
   function iconEl(svg, x, y, kind, color, half) {

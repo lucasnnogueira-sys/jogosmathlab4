@@ -4602,6 +4602,9 @@ button.mode-tile {
 .gd-leader { fill: none; stroke: #8c95a8; stroke-width: .9; }
 .gd-icon .gd-icon-line { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 1.1; }
 .gd-icon-ghost { fill: none; stroke: #8c95a8; stroke-width: .9; }
+.gd-cone { fill: #d9a05b; }
+.gd-cone-line { fill: none; stroke: #a86f2c; stroke-width: .7; }
+.gd-icon-ghost .gd-cone { fill: none; }
 .gd-point { fill: #0072b2; fill-opacity: .85; stroke: #fff; stroke-width: 1; }
 .gd-table-head { fill: #e6ecf7; }
 .gd-table-total { fill: #f1f4f9; }
