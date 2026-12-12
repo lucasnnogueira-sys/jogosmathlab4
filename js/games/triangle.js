@@ -818,6 +818,7 @@
     param: 'triangulo',
     code: 'QT',
     name: 'Quebra-cabeça triangular',
+    short: 'Triângulo',
     color: 'var(--op-sub)',
     screen: 'jogo-tri',
     help: 'ajuda-tri',

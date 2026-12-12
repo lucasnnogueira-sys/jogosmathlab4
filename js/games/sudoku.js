@@ -198,6 +198,7 @@
     param: 'sudoku',
     code: 'SD',
     name: 'Sudoku',
+    short: 'Sudoku',
     color: 'var(--sud)',
     screen: 'jogo-sud',
     help: 'ajuda-sud',

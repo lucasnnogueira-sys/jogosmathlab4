@@ -349,6 +349,8 @@
     } else if (event.target.closest('[data-pause]')) {
       $('#pausa-tempo').textContent = formatTime(s.clock.ms);
       $('#pausa-jogo').textContent = JM.catalog.describe(s.def, s.config);
+      $('#pausa-recorde').textContent = $('[data-best]', s.screen)?.textContent || 'ainda não tem';
+      $('[data-action="recomecar"]', $('#pausa')).hidden = s.config.challengeType === 'diario' && s.solved;
       JM.dialogs.open('pausa');
     } else {
       const action = event.target.closest('[data-action]')?.dataset.action;
@@ -356,6 +358,10 @@
       else if (action === 'inicio') {
         JM.dialogs.closeAll();
         location.hash = '#/';
+      }
+      else if (action === 'recomecar') {
+        JM.dialogs.closeAll();
+        restart();
       }
       else if (action === 'novo-modo') {
         JM.dialogs.closeAll();

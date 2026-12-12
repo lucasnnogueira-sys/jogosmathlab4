@@ -315,7 +315,7 @@
     state.clue = { target, from: trio.filter((i) => i !== target) };
     check();
     scrollNear(bricks[target]);
-    if (window.matchMedia('(pointer: fine)').matches) inputs[target].focus({ preventScroll: true });
+    inputs[target].focus({ preventScroll: true });
     toast(`${text} O resultado está piscando no tijolo.`, 4500);
     return true;
   }
@@ -337,6 +337,7 @@
     }, { signal });
 
     // ← → andam na fileira, ↑ ↓ trocam de andar, Enter vai para o próximo vazio.
+    kit.inputKeypad({ keypad: $('#pn-teclado'), board: ui.board, signal });
     kit.gridArrows(ui.board, {
       signal,
       count: () => state.values.length,
@@ -368,6 +369,7 @@
     param: 'piramide',
     code: 'PN',
     name: 'Pirâmide de números',
+    short: 'Pirâmide',
     color: 'var(--pyr)',
     screen: 'jogo-pyr',
     help: 'ajuda-pyr',

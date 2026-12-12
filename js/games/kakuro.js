@@ -375,6 +375,7 @@
     param: 'kakuro',
     code: 'KK',
     name: 'Kakuro',
+    short: 'Kakuro',
     color: 'var(--kak)',
     screen: 'jogo-kak',
     help: 'ajuda-kak',

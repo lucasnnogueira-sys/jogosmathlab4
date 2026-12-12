@@ -39,7 +39,7 @@ assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
 
 1. Envie todos os arquivos e pastas para o repositório, mantendo a estrutura acima.
 2. Em **Settings → Pages**, escolha a branch (por exemplo, `main`) e a pasta raiz.
-3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v10'` → `'v11'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
+3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v11'` → `'v12'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
 
 ## Habilidades da BNCC
 
@@ -61,6 +61,22 @@ O menu de cada jogo tem um bloco recolhido, **Para professores: habilidades da B
 
 - A fonte fica em `assets/fonts/` e é ligada no começo do `css/style.css` (`@font-face`). Para trocar por outra (por exemplo, Nunito em `.woff2`), coloque os arquivos nessa pasta, ajuste o `@font-face` e a lista `PRECACHE` do `sw.js`. Se o arquivo faltar, o site usa a fonte do sistema.
 - Os ícones ficam em `assets/icons/` e são listados no `manifest.json` e no `sw.js`.
+
+## Celular primeiro
+
+A maioria dos alunos joga no celular. O `js/core/util.js` marca o tipo de tela em `<html data-layout="…" data-touch="…">`:
+
+| `data-layout` | Quando | O que muda |
+| --- | --- | --- |
+| `phone` | celular em pé (ou janela com até 700 px) | cabeçalho do jogo numa linha (voltar, nome curto, cronômetro, pausa, ajuda), barra fixa embaixo com Dica, ações do jogo e Recomeçar, bandejas de peças fixas acima dela, janelas que sobem da base |
+| `phone-land` | celular deitado (tela de toque baixa) | a barra vira uma coluna à direita e os tabuleiros cabem na altura; teclado e painéis ficam ao lado do tabuleiro |
+| `wide` | computador e tablet | nada muda |
+
+- Botões marcados com `data-dock` no `index.html` (Virar, Girar, Devolver, ½ Partir) vão para a barra de baixo no celular e voltam ao lugar no computador (`syncDock` em `js/core/screens.js`).
+- Com `data-touch="1"`, o Quadrado mágico e a Pirâmide usam o teclado do jogo (`JM.kit.inputKeypad`) e o teclado do celular não abre (`inputmode="none"`).
+- A barra do site (Meu progresso, som, tema) some dentro dos jogos no celular; o recorde e o som ficam na janela de pausa.
+- Efeitos de passar o mouse ficam dentro de `@media (hover: hover)` para não "grudarem" no toque.
+- Os estilos ficam na seção 32 do `css/style.css`.
 
 ## Contrato dos jogos
 

@@ -402,6 +402,7 @@
     param: 'tabuada',
     code: 'TT',
     name: 'Trilha da tabuada',
+    short: 'Tabuada',
     color: 'var(--tab)',
     screen: 'jogo-tab',
     help: 'ajuda-tab',

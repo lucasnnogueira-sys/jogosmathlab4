@@ -1250,6 +1250,7 @@
     param: 'pilhas',
     code: 'PE',
     name: 'Pilhas em equilíbrio',
+    short: 'Pilhas',
     color: 'var(--pil)',
     screen: 'jogo-pil',
     help: 'ajuda-pil',

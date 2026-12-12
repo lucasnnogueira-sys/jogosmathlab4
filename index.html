@@ -440,6 +440,7 @@
       <div class="ms-layout">
         <div class="ms-board-area">
           <div class="ms-board" id="qm-tabuleiro" aria-label="Quadrado mágico"></div>
+          <div class="keypad keypad--input" id="qm-teclado" role="group" aria-label="Teclado numérico"></div>
           <p class="game-status" id="qm-status" aria-live="polite"></p>
           <div class="game-done" data-done hidden></div>
           <button class="btn btn-quiet" type="button" data-restart>Recomeçar</button>
@@ -474,7 +475,7 @@
           <span class="hint-count">Dicas usadas: <strong data-hints>0</strong></span>
         </div>
         <div class="tool-group">
-          <div class="rotate-control" role="group" aria-label="Girar a peça selecionada">
+          <div class="rotate-control" data-dock role="group" aria-label="Girar a peça selecionada">
             <button class="btn-rotate" type="button" id="qt-girar-esq" aria-label="Girar para a esquerda" title="Girar para a esquerda (Shift + R)">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg>
             </button>
@@ -483,7 +484,7 @@
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg>
             </button>
           </div>
-          <button class="btn btn-small" type="button" id="qt-devolver" aria-label="Devolver à bandeja"><span>Devolver<span class="long-label"> à bandeja</span></span></button>
+          <button class="btn btn-small" data-dock type="button" id="qt-devolver" aria-label="Devolver à bandeja"><span>Devolver<span class="long-label"> à bandeja</span></span></button>
           <button class="btn btn-small btn-quiet" type="button" data-restart>Recomeçar</button>
         </div>
       </div>
@@ -510,6 +511,7 @@
       <div class="ms-layout">
         <div class="ms-board-area">
           <div class="pyr-board" id="pn-tabuleiro" aria-label="Pirâmide de números"></div>
+          <div class="keypad keypad--input" id="pn-teclado" role="group" aria-label="Teclado numérico"></div>
           <p class="game-status" id="pn-status" aria-live="polite"></p>
           <div class="game-done" data-done hidden></div>
           <button class="btn btn-quiet" type="button" data-restart>Recomeçar</button>
@@ -544,11 +546,11 @@
           <span class="hint-count">Dicas usadas: <strong data-hints>0</strong></span>
         </div>
         <div class="tool-group">
-          <button class="btn btn-small" type="button" id="dm-virar" title="Virar a peça (R)">
+          <button class="btn btn-small" data-dock type="button" id="dm-virar" title="Virar a peça (R)">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>
             Virar
           </button>
-          <button class="btn btn-small" type="button" id="dm-devolver" aria-label="Devolver à mão"><span>Devolver<span class="long-label"> à mão</span></span></button>
+          <button class="btn btn-small" data-dock type="button" id="dm-devolver" aria-label="Devolver à mão"><span>Devolver<span class="long-label"> à mão</span></span></button>
           <button class="btn btn-small btn-quiet" type="button" data-restart>Recomeçar</button>
         </div>
       </div>
@@ -671,11 +673,11 @@
           <span class="hint-count">Dicas usadas: <strong data-hints>0</strong></span>
         </div>
         <div class="tool-group">
-          <button class="btn btn-small" type="button" id="gd-virar" title="Virar a peça (R)">
+          <button class="btn btn-small" data-dock type="button" id="gd-virar" title="Virar a peça (R)">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>
             Virar
           </button>
-          <button class="btn btn-small" type="button" id="gd-devolver" aria-label="Devolver à mão"><span>Devolver<span class="long-label"> à mão</span></span></button>
+          <button class="btn btn-small" data-dock type="button" id="gd-devolver" aria-label="Devolver à mão"><span>Devolver<span class="long-label"> à mão</span></span></button>
           <button class="btn btn-small btn-quiet" type="button" data-restart>Recomeçar</button>
         </div>
       </div>
@@ -707,7 +709,7 @@
           <span class="hint-count">Dicas usadas: <strong data-hints>0</strong></span>
         </div>
         <div class="tool-group">
-          <button class="btn btn-small pe-half" type="button" id="pe-partir" aria-pressed="false" hidden><span class="pe-half-mark" aria-hidden="true">½</span> Partir bloco</button>
+          <button class="btn btn-small pe-half" data-dock type="button" id="pe-partir" aria-pressed="false" hidden><span class="pe-half-mark" aria-hidden="true">½</span> Partir bloco</button>
           <button class="btn btn-small btn-quiet" type="button" data-restart>Recomeçar</button>
         </div>
       </div>
@@ -1115,9 +1117,14 @@
       <p class="pause-title" id="pausa-titulo">Jogo pausado</p>
       <p class="pause-game" id="pausa-jogo"></p>
       <p class="pause-time">Tempo até agora: <strong id="pausa-tempo">00:00</strong></p>
+      <p class="pause-record">Recorde: <strong id="pausa-recorde">ainda não tem</strong></p>
       <div class="done-actions">
         <button class="btn btn-primary" type="button" data-close>Continuar</button>
         <button class="btn" type="button" data-action="novo-modo">Sair para os modos</button>
+      </div>
+      <div class="pause-extras">
+        <button class="btn btn-small btn-quiet" type="button" id="pausa-som" aria-pressed="true">Som: ligado</button>
+        <button class="btn btn-small btn-quiet" type="button" data-action="recomecar">Recomeçar a partida</button>
       </div>
     </div>
   </dialog>

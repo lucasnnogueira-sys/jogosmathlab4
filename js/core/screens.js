@@ -12,6 +12,8 @@
   const { $, $$, formatTime, plural } = JM.util;
 
   const ICON_PAUSE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13M15 5.5v13"/></svg>';
+  const ICON_HINT = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.6 1.2 2.6V17h5.6v-.3c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5Z"/></svg>';
+  const ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg>';
   const ICON_CLOCK = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>';
 
   function show(name, moveFocus = false) {
@@ -31,9 +33,10 @@
       <div class="game-bar">
         <a class="btn-back" data-back href="#/${def.slug}"><span class="chevron" aria-hidden="true">&lt;</span> <span data-back-label>Modos</span></a>
         <h1 class="game-title" id="titulo-${def.screen}" tabindex="-1" data-autofocus>
-          <span class="game-name">${def.name}</span>
+          <span class="game-name"><span class="name-long">${def.name}</span><span class="name-short" aria-hidden="true">${def.short || def.name}</span></span>
           <span class="game-tags"><span class="game-tag" data-tag-mode hidden></span><span class="game-tag game-tag--soft" data-tag-level hidden></span><span class="game-tag game-tag--challenge" data-tag-challenge hidden></span></span>
         </h1>
+        <span class="bar-clock" aria-hidden="true">${ICON_CLOCK}<span data-clock>00:00</span></span>
         <div class="bar-actions">
           <button class="btn-icon" type="button" data-pause aria-label="Pausar" title="Pausar">${ICON_PAUSE}</button>
           <button class="btn-icon" type="button" data-dialog="${def.help}" aria-label="Aprenda a jogar" title="Aprenda a jogar">?</button>
@@ -43,6 +46,15 @@
         <span class="clock">${ICON_CLOCK}<span class="visually-hidden">Tempo:</span> <span data-clock>00:00</span></span>
         <span class="record-line">Recorde: <strong data-best>ainda não tem</strong></span>
       </div>`);
+    // Barra de baixo (celular): Dica, ações do jogo e Recomeçar, ao alcance do polegar.
+    const noHint = def.hintsLabel === 'Erros';
+    screen.insertAdjacentHTML('beforeend', `
+      <div class="game-dock" role="toolbar" aria-label="Ferramentas do jogo">
+        ${noHint ? '' : `<button class="dock-btn dock-hint" type="button" data-hint>${ICON_HINT}<span class="dock-label">Dica</span><span class="dock-badge" data-hints>0</span></button>`}
+        <div class="dock-slot"></div>
+        <button class="dock-btn" type="button" data-restart>${ICON_RESTART}<span class="dock-label">Recomeçar</span></button>
+      </div>`);
+    syncDock(screen);
     screen.setAttribute('aria-labelledby', `titulo-${def.screen}`);
     $$('[data-done]', screen).forEach((box) => {
       box.innerHTML = `
@@ -55,6 +67,27 @@
         </div>`;
     });
   }
+
+  /**
+   * No celular, os botões marcados com data-dock (Virar, Girar, Devolver,
+   * Partir…) vão para a barra de baixo; no computador, voltam para o lugar
+   * deles. Mover o elemento mantém os ouvintes e o id.
+   */
+  function syncDock(screen) {
+    const slot = $('.dock-slot', screen);
+    if (!slot) return;
+    const phone = JM.layout.phone;
+    $$('[data-dock]', screen).forEach((el) => {
+      if (phone && !slot.contains(el)) {
+        if (!el._dockHome) el._dockHome = document.createComment('dock');
+        el.before(el._dockHome);
+        slot.appendChild(el);
+      } else if (!phone && slot.contains(el) && el._dockHome) {
+        el._dockHome.replaceWith(el);
+      }
+    });
+  }
+  JM.events.on('layout', () => $$('.screen-game').forEach(syncDock));
 
   /** Etiquetas do título, botão voltar e recorde para a partida atual. */
   function paintChrome(def, config) {

@@ -175,6 +175,7 @@
     param: 'domino',
     code: 'DF',
     name: 'Dominó de frações',
+    short: 'Dominó',
     color: 'var(--dom)',
     screen: 'jogo-dom',
     help: 'ajuda-dom',

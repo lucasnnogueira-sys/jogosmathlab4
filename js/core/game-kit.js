@@ -18,7 +18,9 @@
   function numberInput(label, index, maxLength = 3) {
     const input = document.createElement('input');
     input.type = 'text';
-    input.inputMode = 'numeric';
+    // Em tela de toque, o jogo mostra o próprio teclado (inputKeypad) e o do
+    // celular não abre: ele cobria metade da tela e fazia a página pular.
+    input.inputMode = JM.layout?.touch ? 'none' : 'numeric';
     input.maxLength = maxLength;
     input.autocomplete = 'off';
     input.spellcheck = false;
@@ -102,6 +104,70 @@
         clearTimeout(timer);
       },
     };
+  }
+
+  /**
+   * Teclado numérico do jogo para caixas de texto (Quadrado mágico, Pirâmide).
+   * Aparece só em tela de toque (CSS). Os botões não tiram o foco da caixa;
+   * sem caixa escolhida, o primeiro toque vai para a primeira casa vazia.
+   * Cada tecla dispara o mesmo evento "input" que o teclado do celular.
+   */
+  function inputKeypad({ keypad, board, signal }) {
+    const DEL = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>';
+    const NEXT = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+    const digits = document.createElement('div');
+    digits.className = 'keypad-digits';
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].forEach((d) => {
+      const key = document.createElement('button');
+      key.type = 'button';
+      key.className = 'key';
+      key.dataset.key = String(d);
+      key.textContent = String(d);
+      digits.appendChild(key);
+    });
+    const tools = document.createElement('div');
+    tools.className = 'keypad-tools';
+    tools.innerHTML = `<button class="key key--tool" type="button" data-key="apagar">${DEL}<span>Apagar</span></button>`
+      + `<button class="key key--tool" type="button" data-key="proxima">${NEXT}<span>Próxima casa</span></button>`;
+    keypad.replaceChildren(digits, tools);
+
+    let last = null;
+    const editable = () => Array.from(board.querySelectorAll('input')).filter((el) => !el.readOnly && !el.disabled);
+    board.addEventListener('focusin', (event) => {
+      if (event.target instanceof HTMLInputElement) last = event.target;
+    }, { signal });
+    // Tocar no teclado não tira o foco da casa.
+    keypad.addEventListener('pointerdown', (event) => event.preventDefault(), { signal });
+    keypad.addEventListener('mousedown', (event) => event.preventDefault(), { signal });
+
+    function target() {
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && board.contains(active)) return active;
+      if (last && last.isConnected && board.contains(last) && !last.readOnly) return last;
+      const empty = editable().find((el) => el.value === '') || editable()[0];
+      return empty || null;
+    }
+
+    keypad.addEventListener('click', (event) => {
+      const key = event.target.closest('[data-key]')?.dataset.key;
+      if (!key) return;
+      const input = target();
+      if (!input) return;
+      if (document.activeElement !== input) input.focus({ preventScroll: true });
+      if (key === 'proxima') {
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        const now = document.activeElement;
+        if (now instanceof HTMLInputElement && board.contains(now)) JM.util.scrollNear(now);
+        return;
+      }
+      const all = input.value.length > 0 && input.selectionStart === 0 && input.selectionEnd === input.value.length;
+      const max = input.maxLength > 0 ? input.maxLength : 3;
+      const before = input.value;
+      if (key === 'apagar') input.value = all ? '' : before.slice(0, -1);
+      else input.value = onlyDigits(all ? key : before + key, max);
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) { /* sem seleção */ }
+      if (input.value !== before) input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, { signal });
   }
 
   /** Rola a página quando o que está sendo arrastado chega perto da borda. */
@@ -254,5 +320,5 @@
     return el.animate(keyframes, options);
   }
 
-  JM.kit = { numberInput, onlyDigits, gridArrows, pickReveal, statusLine, banner, createAutoScroll, createPointerDrag, animate };
+  JM.kit = { numberInput, onlyDigits, gridArrows, inputKeypad, pickReveal, statusLine, banner, createAutoScroll, createPointerDrag, animate };
 })(window.JM);

@@ -117,6 +117,32 @@
     },
   };
 
+  /* ---------- Tipo de tela ----------
+     <html data-layout="phone | phone-land | wide" data-touch="1 | 0">
+     phone       celular em pé (ou janela estreita)
+     phone-land  celular deitado (tela de toque baixa)
+     wide        computador e tablet
+     O CSS usa esses atributos para a moldura dos jogos; os módulos
+     ouvem o evento "layout" para mover botões (barra de baixo). */
+  const mqPhone = window.matchMedia('(max-width: 700px)');
+  const mqLand = window.matchMedia('(pointer: coarse) and (orientation: landscape) and (max-height: 520px)');
+  const mqTouch = window.matchMedia('(pointer: coarse)');
+  const layout = {
+    get name() { return mqLand.matches ? 'phone-land' : mqPhone.matches ? 'phone' : 'wide'; },
+    get phone() { return this.name !== 'wide'; },
+    get touch() { return mqTouch.matches; },
+  };
+  function applyLayout() {
+    const root = document.documentElement;
+    const before = root.dataset.layout;
+    root.dataset.layout = layout.name;
+    root.dataset.touch = layout.touch ? '1' : '0';
+    if (before && before !== root.dataset.layout) events.emit('layout', layout.name);
+  }
+  [mqPhone, mqLand, mqTouch].forEach((mq) => mq.addEventListener('change', applyLayout));
+  applyLayout();
+
+  JM.layout = layout;
   JM.util = {
     $, $$, range, has, reducedMotion, svgEl, htmlEl, toPoints, formatTime, dateKey,
     decimal, plural, scrollNear, toast, hideToast, confetti,

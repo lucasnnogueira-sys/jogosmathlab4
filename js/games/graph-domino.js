@@ -588,6 +588,7 @@
     param: 'graficos',
     code: 'DG',
     name: 'Dominó dos gráficos',
+    short: 'Gráficos',
     color: 'var(--gra)',
     screen: 'jogo-gra',
     help: 'ajuda-gra',

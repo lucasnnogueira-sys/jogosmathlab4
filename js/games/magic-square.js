@@ -347,7 +347,7 @@
     paint();
     check();
     scrollNear(cells[i]);
-    if (window.matchMedia('(pointer: fine)').matches) inputs[i].focus({ preventScroll: true });
+    inputs[i].focus({ preventScroll: true });
     toast(pick.fromWrong
       ? 'Essa casa estava com um número errado. O certo está piscando nela.'
       : 'O número certo está piscando na casa destacada.');
@@ -369,6 +369,7 @@
       check();
       host.changed();
     }, { signal });
+    kit.inputKeypad({ keypad: $('#qm-teclado'), board: ui.board, signal });
     kit.gridArrows(ui.board, {
       signal,
       count: () => state.n * state.n,
@@ -401,6 +402,7 @@
     param: 'quadrado',
     code: 'QM',
     name: 'Quadrado mágico',
+    short: 'Quadrado mágico',
     color: 'var(--magic)',
     screen: 'jogo-ms',
     help: 'ajuda-ms',

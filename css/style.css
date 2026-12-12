@@ -274,9 +274,11 @@ kbd {
   transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease, opacity .15s ease;
 }
 
-.btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 3px 0 var(--border);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 var(--border);
+  }
 }
 
 .btn:active:not(:disabled) {
@@ -329,8 +331,10 @@ kbd {
   transition: border-color .15s ease;
 }
 
-.btn-back:hover {
-  border-color: var(--border);
+@media (hover: hover) {
+  .btn-back:hover {
+    border-color: var(--border);
+  }
 }
 
 .chevron {
@@ -356,8 +360,10 @@ kbd {
   transition: border-color .15s ease, background-color .15s ease;
 }
 
-.btn-icon:hover {
-  border-color: var(--text);
+@media (hover: hover) {
+  .btn-icon:hover {
+    border-color: var(--text);
+  }
 }
 
 /* No escuro, as pistas fixas ficam mais claras que as casas vazias */
@@ -428,9 +434,11 @@ kbd {
   transition: transform .2s ease, border-color .2s ease;
 }
 
-.game-card:hover {
-  border-color: var(--text);
-  transform: translateY(-4px) rotate(-1deg);
+@media (hover: hover) {
+  .game-card:hover {
+    border-color: var(--text);
+    transform: translateY(-4px) rotate(-1deg);
+  }
 }
 
 .game-card:focus-visible {
@@ -577,8 +585,10 @@ kbd {
   transition: background-color .15s ease;
 }
 
-.carousel-arrow:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .carousel-arrow:hover {
+    background: var(--surface-2);
+  }
 }
 
 .home-actions {
@@ -733,9 +743,11 @@ kbd {
   transition: transform .15s ease, border-color .15s ease;
 }
 
-.mode-tile:hover {
-  border-color: var(--text);
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .mode-tile:hover {
+    border-color: var(--text);
+    transform: translateY(-3px);
+  }
 }
 
 .mode-name {
@@ -914,8 +926,10 @@ kbd {
   transition: text-decoration-color .15s ease;
 }
 
-.learn-link:hover {
-  text-decoration-color: var(--text);
+@media (hover: hover) {
+  .learn-link:hover {
+    text-decoration-color: var(--text);
+  }
 }
 
 /* ---------------------------------------------------------------------
@@ -1510,8 +1524,10 @@ kbd {
   transition: background-color .15s ease, opacity .15s ease;
 }
 
-.btn-rotate:hover:not(:disabled) {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .btn-rotate:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
 }
 
 .btn-rotate:disabled {
@@ -1682,8 +1698,10 @@ kbd {
   touch-action: none;
 }
 
-.tri-board .piece:hover .piece-shape {
-  stroke: #000;
+@media (hover: hover) {
+  .tri-board .piece:hover .piece-shape {
+    stroke: #000;
+  }
 }
 
 .tri-board .piece:focus-visible .piece-shape {
@@ -1883,8 +1901,10 @@ kbd {
   pointer-events: none;
 }
 
-.tray-piece:hover .piece-shape {
-  stroke: #000;
+@media (hover: hover) {
+  .tray-piece:hover .piece-shape {
+    stroke: #000;
+  }
 }
 
 .tray-piece.is-selected {
@@ -2233,8 +2253,10 @@ body.is-dragging * {
   line-height: 1;
 }
 
-.dialog-close:hover {
-  border-color: var(--text);
+@media (hover: hover) {
+  .dialog-close:hover {
+    border-color: var(--text);
+  }
 }
 
 .dialog-body {
@@ -2856,8 +2878,10 @@ body.is-dragging * {
   transition: border-color .15s ease, background-color .15s ease;
 }
 
-.icon-btn:hover {
-  border-color: var(--text);
+@media (hover: hover) {
+  .icon-btn:hover {
+    border-color: var(--text);
+  }
 }
 
 .icon-btn--label {
@@ -2898,9 +2922,11 @@ body[data-screen="progresso"] #btn-progresso {
   color: var(--bad);
 }
 
-.btn-danger:hover:not(:disabled) {
-  background: var(--bad);
-  color: #fff;
+@media (hover: hover) {
+  .btn-danger:hover:not(:disabled) {
+    background: var(--bad);
+    color: #fff;
+  }
 }
 
 select {
@@ -3038,8 +3064,10 @@ select {
   transition: border-color .15s ease;
 }
 
-.home-link:hover {
-  border-color: var(--text);
+@media (hover: hover) {
+  .home-link:hover {
+    border-color: var(--text);
+  }
 }
 
 /* ---------------------------------------------------------------------
@@ -3320,8 +3348,10 @@ select {
   transition: background-color .1s ease, border-color .1s ease, opacity .15s ease;
 }
 
-.key:hover {
-  border-color: var(--text);
+@media (hover: hover) {
+  .key:hover {
+    border-color: var(--text);
+  }
 }
 
 .key:active {
@@ -3859,8 +3889,10 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-.code-chip:hover {
-  border-color: var(--text);
+@media (hover: hover) {
+  .code-chip:hover {
+    border-color: var(--text);
+  }
 }
 
 .stat-grid {
@@ -4266,8 +4298,10 @@ select {
   transform: rotate(45deg);
 }
 
-.bncc-box > summary:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .bncc-box > summary:hover {
+    color: var(--text);
+  }
 }
 
 .bncc-body {
@@ -5249,5 +5283,681 @@ button.mode-tile {
   .pe-chip.is-hint {
     animation: none;
     background: var(--hint);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   32. CELULAR: MOLDURA DOS JOGOS, BARRA DE BAIXO, TECLADO E JANELAS
+   O util.js marca <html data-layout="phone | phone-land | wide"> e
+   data-touch="1" em tela de toque. No computador ("wide") nada muda.
+     • cabeçalho de uma linha: voltar, nome curto, cronômetro, pausa, ajuda
+       (a barra do site some dentro dos jogos; recorde e som vão para a pausa)
+     • barra fixa embaixo (.game-dock): Dica, ações do jogo e Recomeçar
+       (em pé fica na base; deitado vira uma coluna à direita)
+     • bandejas de peças fixas logo acima da barra (Triângulo e Dominós)
+     • teclado do jogo no Quadrado mágico e na Pirâmide (tela de toque)
+     • janelas sobem da base da tela
+   --------------------------------------------------------------------- */
+.bar-clock,
+.game-dock,
+.keypad--input,
+.name-short {
+  display: none;
+}
+
+/* Teclado do jogo para caixas de número (só em tela de toque) */
+:root[data-touch="1"] .keypad--input {
+  width: min(100%, 470px);
+  display: grid;
+  gap: 6px;
+}
+
+.keypad--input .keypad-digits {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.key--tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  font-size: 1rem;
+}
+
+/* Alvos de toque maiores em qualquer tela de toque */
+:root[data-touch="1"] .carousel-dot {
+  width: 32px;
+  height: 44px;
+}
+
+:root[data-touch="1"] .switch {
+  min-height: 44px;
+  padding-inline: 4px;
+}
+
+:root[data-touch="1"] .switch input {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Celular (em pé e deitado) ---------- */
+:root[data-layout^="phone"] {
+  --dock-h: calc(66px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(var(--dock-h) + 24px);
+}
+
+:root[data-layout^="phone"] body[data-screen^="jogo-"] .app-header {
+  display: none;
+}
+
+:root[data-layout^="phone"] .screen-game {
+  --page-pad: 10px;
+  padding-top: max(4px, env(safe-area-inset-top));
+  padding-bottom: calc(var(--dock-h) + var(--tray-h, 0px) + 20px);
+}
+
+/* Cabeçalho do jogo em uma linha */
+:root[data-layout^="phone"] .game-bar {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 4px;
+  min-height: 52px;
+}
+
+:root[data-layout^="phone"] .game-bar .btn-back {
+  width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+:root[data-layout^="phone"] [data-back-label],
+:root[data-layout^="phone"] .name-long {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-layout^="phone"] .name-short {
+  display: inline;
+}
+
+:root[data-layout^="phone"] .game-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+}
+
+:root[data-layout^="phone"] .game-name {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-layout^="phone"] .game-tags {
+  display: flex;
+  gap: 3px;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+:root[data-layout^="phone"] .game-tag {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: .6875rem;
+}
+
+:root[data-layout^="phone"] .game-tag:not([hidden]) {
+  flex: 0 1 auto;
+}
+
+:root[data-layout^="phone"] .bar-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: .875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-layout^="phone"] .bar-clock .icon {
+  width: 15px;
+  height: 15px;
+}
+
+:root[data-layout^="phone"] .bar-actions {
+  gap: 4px;
+}
+
+:root[data-layout^="phone"] .bar-actions .btn-icon {
+  width: 44px;
+  height: 44px;
+}
+
+:root[data-layout^="phone"] .game-meta {
+  display: none;
+}
+
+/* Barra de baixo */
+:root[data-layout^="phone"] .game-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 7px max(8px, env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right));
+  border-top: 2px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, .08);
+}
+
+:root[data-layout^="phone"] .screen-game[hidden] .game-dock {
+  display: none;
+}
+
+.dock-slot {
+  display: contents;
+}
+
+.game-dock .dock-btn,
+.game-dock .btn,
+.game-dock .rotate-control {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+}
+
+.dock-btn,
+.game-dock .btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: normal;
+  text-align: center;
+  box-shadow: none;
+  transform: none;
+}
+
+.dock-btn .icon,
+.game-dock .btn .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.dock-btn:active:not(:disabled),
+.game-dock .btn:active:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.dock-btn:disabled,
+.game-dock .btn:disabled {
+  opacity: .45;
+}
+
+.dock-hint {
+  border-color: #000;
+  background: var(--hint);
+  color: #000;
+}
+
+.dock-badge {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font-size: .6875rem;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-dock .rotate-control {
+  flex: 1.8 1 0;
+  justify-content: space-between;
+  border-radius: 14px;
+}
+
+.game-dock .btn-rotate {
+  flex: 1;
+  width: auto;
+  height: 100%;
+}
+
+.game-dock .rotate-label {
+  display: none;
+}
+
+.game-dock .pe-half-mark {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* O que foi para a barra de baixo some do lugar antigo */
+:root[data-layout^="phone"] .screen-game:not([data-game="tab"]) :is([data-hint], [data-restart]):not(.dock-btn),
+:root[data-layout^="phone"] .screen-game .hint-count,
+:root[data-layout^="phone"] .ms-panel .panel-block:has([data-hint]),
+:root[data-layout^="phone"] .tri-toolbar {
+  display: none;
+}
+
+:root[data-layout^="phone"] .ms-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Trilha da tabuada: sem dicas; o Recomeçar continua no lugar */
+:root[data-layout^="phone"] [data-game="tab"] .game-dock {
+  display: none;
+}
+
+:root[data-layout^="phone"] [data-screen="jogo-tab"] {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+:root[data-layout^="phone"] .tt-layout {
+  margin-top: 6px;
+  gap: 12px;
+}
+
+:root[data-layout^="phone"] .tt-layout .tt-board-area {
+  order: 0;
+}
+
+:root[data-layout^="phone"] .tt-play {
+  order: 1;
+}
+
+:root[data-layout^="phone"] .tt-card {
+  padding: 12px 14px 14px;
+  gap: 6px;
+}
+
+:root[data-layout^="phone"] .keypad--phone .key {
+  min-height: 54px;
+}
+
+/* Bandejas de peças fixas acima da barra de baixo */
+:root[data-layout^="phone"] [data-game="tri"] { --tray-h: 118px; }
+:root[data-layout^="phone"] [data-game="dom"] { --tray-h: 112px; }
+:root[data-layout^="phone"] [data-game="gra"] { --tray-h: 150px; }
+
+:root[data-layout^="phone"] :is(#qt-bandeja-area, #dm-bandeja-area, #gd-bandeja-area) {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--dock-h);
+  z-index: 25;
+  padding: 4px 8px 2px;
+  border: 0;
+  border-top: 2px solid var(--border);
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, .1);
+}
+
+:root[data-layout^="phone"] .screen-game[hidden] :is(#qt-bandeja-area, #dm-bandeja-area, #gd-bandeja-area),
+:root[data-layout^="phone"] :is(#qt-bandeja-area, #dm-bandeja-area, #gd-bandeja-area):has(.is-empty) {
+  display: none;
+}
+
+:root[data-layout^="phone"] :is(#qt-bandeja-area, #dm-bandeja-area, #gd-bandeja-area) .tray-title {
+  margin: 0 0 2px 4px;
+  font-size: .75rem;
+}
+
+:root[data-layout^="phone"] #qt-bandeja {
+  grid-template-rows: auto;
+  grid-auto-columns: 80px;
+}
+
+:root[data-layout^="phone"] .tray-piece {
+  width: 80px;
+}
+
+:root[data-layout^="phone"] .dom-tray--charts {
+  --dw: 236px;
+  --dh: 106px;
+}
+
+:root[data-layout^="phone"] .dom-tray--charts .gd-use {
+  font-size: .6875rem;
+}
+
+/* Faixas que deslizam para o lado (também com o celular deitado, que é largo) */
+:root[data-layout^="phone"] .tray {
+  grid-template-columns: none;
+  grid-template-rows: auto;
+  grid-auto-flow: column;
+  grid-auto-columns: 80px;
+  gap: 2px 4px;
+  min-height: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+:root[data-layout^="phone"] .tray-piece {
+  touch-action: pan-x;
+}
+
+:root[data-layout^="phone"] .dom-track:not(.dom-track--charts),
+:root[data-layout^="phone"] .dom-tray:not(.dom-tray--charts) {
+  --dw: 140px;
+  --dh: 66px;
+}
+
+:root[data-layout^="phone"] .dom-tray {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+
+:root[data-layout^="phone"] .dom-tray .domino {
+  flex: none;
+  touch-action: pan-x;
+}
+
+:root[data-layout^="phone"] .dom-slot .domino {
+  touch-action: pan-y;
+}
+
+/* Painéis do Quadrado mágico e da Pirâmide numa linha só */
+:root[data-layout^="phone"] .panel-block {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 12px 8px 16px;
+}
+
+:root[data-layout^="phone"] .panel-label {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+
+:root[data-layout^="phone"] .magic-value {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 1.5rem;
+}
+
+:root[data-layout^="phone"] .panel-block .btn-small {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  max-width: 100%;
+  padding-inline: .9em;
+  font-size: .875rem;
+}
+
+:root[data-layout^="phone"] .panel-block .icon {
+  display: none;
+}
+
+:root[data-layout^="phone"] .panel-rule .rule-mini {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+:root[data-layout^="phone"] .panel-rule .rule-text:not(.rule-text--keep) {
+  display: none;
+}
+
+/* Quadrado mágico e Pirâmide: painel numa linha; teclado embaixo do tabuleiro */
+:root[data-layout^="phone"] .ms-board-area {
+  gap: 10px;
+}
+
+:root[data-layout^="phone"] .ms-layout {
+  gap: 10px;
+}
+
+/* Arrastar com o dedo começa no bloco ou na bolinha; o resto do quadro rola a página */
+.pe-block,
+.pe-chip {
+  touch-action: none;
+}
+
+/* Pilhas em equilíbrio: cabeçalho enxuto (o texto completo está na ajuda) */
+:root[data-layout^="phone"] .pe-text,
+:root[data-layout^="phone"] .pe-data {
+  display: none;
+}
+
+:root[data-layout^="phone"] .pe-head {
+  margin-top: 4px;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+:root[data-layout^="phone"] .pe-title {
+  font-size: 1rem;
+}
+
+:root[data-layout^="phone"] .pe-fact {
+  padding: 2px 9px;
+  font-size: .8125rem;
+}
+
+:root[data-layout^="phone"] .pe-task {
+  margin: 6px auto 0;
+  font-size: .9375rem;
+  line-height: 1.35;
+}
+
+:root[data-layout^="phone"] .pe-board {
+  --plot-h: min(260px, 38dvh);
+}
+
+:root[data-layout^="phone"] .gd-theme {
+  margin-top: 4px;
+}
+
+:root[data-layout^="phone"] .screen-game > .game-status {
+  margin-top: 4px;
+}
+
+/* Janelas: folhas que sobem da base (celular em pé) */
+:root[data-layout="phone"] .dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - 28px);
+  margin: auto 0 0;
+  border-radius: 24px 24px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+:root[data-layout="phone"] .dialog[open] {
+  animation: sheet-in .28s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+:root[data-layout="phone"] .dialog-pause .dialog-inner,
+:root[data-layout="phone"] .dialog-ask .dialog-inner,
+:root[data-layout="phone"] .dialog-win .dialog-inner {
+  max-width: none;
+}
+
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(48px); }
+  to { opacity: 1; transform: none; }
+}
+
+.pause-record {
+  margin-top: -6px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.pause-record strong {
+  color: var(--text);
+}
+
+.pause-extras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ---------- Celular deitado: barra vira coluna à direita ---------- */
+:root[data-layout="phone-land"] {
+  --dock-h: 0px;
+  --rail-w: calc(112px + env(safe-area-inset-right));
+}
+
+:root[data-layout="phone-land"] .screen-game {
+  max-width: none;
+  padding-right: calc(var(--rail-w) + 10px);
+  padding-left: max(10px, env(safe-area-inset-left));
+  padding-bottom: calc(var(--tray-h, 0px) + 16px);
+}
+
+:root[data-layout="phone-land"] .game-dock {
+  top: 0;
+  left: auto;
+  width: var(--rail-w);
+  flex-direction: column;
+  justify-content: center;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px 8px;
+  border-top: 0;
+  border-left: 2px solid var(--border);
+}
+
+:root[data-layout="phone-land"] .game-dock .dock-btn,
+:root[data-layout="phone-land"] .game-dock .btn,
+:root[data-layout="phone-land"] .game-dock .rotate-control {
+  flex: 0 0 auto;
+  min-height: 50px;
+}
+
+:root[data-layout="phone-land"] :is(#qt-bandeja-area, #dm-bandeja-area, #gd-bandeja-area) {
+  right: var(--rail-w);
+  bottom: 0;
+  padding-bottom: max(2px, env(safe-area-inset-bottom));
+}
+
+:root[data-layout="phone-land"] [data-game="tab"] .game-dock {
+  display: none;
+}
+
+:root[data-layout="phone-land"] [data-screen="jogo-tab"] {
+  padding-right: max(10px, env(safe-area-inset-right));
+}
+
+/* Tabuleiros cabem na altura da tela: tabuleiro à esquerda; painel e teclado à direita */
+:root[data-layout="phone-land"] .tri-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-layout="phone-land"] .ms-layout {
+  display: grid;
+  grid-template-columns: auto minmax(220px, 1fr);
+  align-items: start;
+  justify-items: center;
+  gap: 8px 16px;
+}
+
+:root[data-layout="phone-land"] .ms-board-area {
+  display: contents;
+}
+
+:root[data-layout="phone-land"] .ms-board-area > :first-child {
+  grid-column: 1;
+  grid-row: 1 / span 8;
+}
+
+:root[data-layout="phone-land"] .ms-board-area > :not(:first-child),
+:root[data-layout="phone-land"] .ms-layout > .ms-panel {
+  grid-column: 2;
+  width: 100%;
+}
+
+:root[data-layout="phone-land"] .ms-board {
+  --cell: min(var(--cell-max), calc((100dvh - 90px - 2 * var(--mk)) / var(--n)));
+}
+
+:root[data-layout="phone-land"] .ng-board {
+  --cell: min(var(--cell-max), calc((100dvh - 96px) / var(--n)));
+}
+
+:root[data-layout="phone-land"] [data-game="gra"] { --tray-h: 118px; }
+
+:root[data-layout="phone-land"] .dom-tray--charts {
+  --dw: 196px;
+  --dh: 88px;
+}
+
+:root[data-layout="phone-land"] .pyr-board {
+  --brick: min(var(--brick-max), calc((100dvh - 100px) / var(--rows) / .7), calc((100vw - var(--rail-w) - 300px) / var(--rows)));
+}
+
+:root[data-layout="phone-land"] .tri-board {
+  max-height: calc(100dvh - var(--tray-h) - 70px);
+}
+
+:root[data-layout="phone-land"] .tt-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  align-items: start;
+}
+
+:root[data-layout="phone-land"] .keypad--phone .key {
+  min-height: 44px;
+}
+
+:root[data-layout="phone-land"] .pe-board {
+  --plot-h: calc(100dvh - 190px);
+}
+
+:root[data-layout="phone-land"] .dialog {
+  max-height: calc(100dvh - 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-layout="phone"] .dialog[open] {
+    animation: none;
   }
 }

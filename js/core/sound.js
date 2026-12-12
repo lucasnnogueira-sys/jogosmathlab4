@@ -52,6 +52,11 @@
   }
 
   function paint() {
+    const inPause = $('#pausa-som');
+    if (inPause) {
+      inPause.textContent = on ? 'Som: ligado' : 'Som: desligado';
+      inPause.setAttribute('aria-pressed', String(on));
+    }
     const button = $('#btn-som');
     if (!button) return;
     button.classList.toggle('is-muted', !on);
@@ -68,6 +73,7 @@
   }
 
   $('#btn-som')?.addEventListener('click', toggle);
+  $('#pausa-som')?.addEventListener('click', toggle);
   paint();
 
   JM.sound = { play, toggle, isOn: () => on };
