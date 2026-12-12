@@ -39,7 +39,8 @@ assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
 
 1. Envie todos os arquivos e pastas para o repositório, mantendo a estrutura acima.
 2. Em **Settings → Pages**, escolha a branch (por exemplo, `main`) e a pasta raiz.
-3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v11'` → `'v12'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
+3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v12'` → `'v13'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
+   Os caches levam a pasta do site no nome (`jogos-matematicos-<pasta>-<versão>`): no GitHub Pages, jogoslabmath, jogosmathlab4 e jogos-de-matematica dividem o mesmo endereço, e cada service worker só apaga e só lê os caches do próprio site.
 
 ## Habilidades da BNCC
 

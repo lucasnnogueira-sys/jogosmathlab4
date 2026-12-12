@@ -5952,6 +5952,21 @@ button.mode-tile {
   --plot-h: calc(100dvh - 190px);
 }
 
+:root[data-layout="phone-land"] .gd-theme {
+  font-size: .8125rem;
+}
+
+:root[data-layout="phone-land"] .gd-theme-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+:root[data-layout="phone-land"] .screen-game > .game-status {
+  font-size: .875rem;
+}
+
 :root[data-layout="phone-land"] .dialog {
   max-height: calc(100dvh - 16px);
 }
