@@ -86,7 +86,7 @@
   --c-lime: #8fd13a;   --on-lime: #1d2b53;
   --c-mint: #26c295;   --on-mint: #1d2b53;
   --c-teal: #17b3c4;   --on-teal: #1d2b53;
-  --c-sky: #4aa8ff;    --on-sky: #1d2b53;
+  --c-sky: #2272c8;    --on-sky: #ffffff;   /* 4,9:1 com branco */
   --c-grape: #7752e6;  --on-grape: #ffffff;
   --c-pink: #ff8fb8;   --on-pink: #1d2b53;
 
@@ -5007,8 +5007,10 @@ select {
   transform: rotate(-90deg);
 }
 
-body[data-screen^="jogo-"] .mat-ruler {
-  display: none;
+body[data-screen^="jogo-"] .mat-ruler,
+:root[data-layout="phone"] .mat-ruler,
+:root[data-layout="phone-land"] .mat-ruler {
+  display: none;               /* no celular os números batiam no título e nos cartões */
 }
 
 .app {
@@ -5568,6 +5570,7 @@ body[data-screen^="jogo-"] .topbar {
   color: var(--ink);
   text-decoration: none;
   box-shadow: 0 0 0 3px var(--c-sun), 0 0 0 8px rgba(255, 200, 61, .3), 0 12px 18px var(--shadow);
+  margin-right: 8px;           /* o brilho (8 px) termina na mesma linha que o tabuleiro */
 }
 
 .daily-art {

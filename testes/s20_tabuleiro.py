@@ -2,7 +2,7 @@
 contraste, rolagem lateral, celular deitado, computador, tema escuro, offline com a fonte nova e partida salva."""
 import sys, re
 from playwright.sync_api import sync_playwright
-from base import BASE, new_page, launch, ready
+from base import BASE, new_page, launch, ready, CACHE_VERSION
 fails = []
 def check(ok, msg):
     print(("OK   " if ok else "FALHA ") + msg, flush=True)
@@ -181,7 +181,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(2500)
     cached = page.evaluate("""(async () => { const keys = await caches.keys(); const mine = keys.filter((k) => k.startsWith('jogos-matematicos-'));
       for (const k of mine) { const c = await caches.open(k); if (await c.match('./assets/fonts/archivo-black-400.woff') && await c.match('./js/core/drawer.js') && await c.match('./js/core/categories.js')) return k; } return null; })()""")
-    check(bool(cached) and cached.endswith('v13'), f"offline: fonte e scripts novos no cache ({cached})")
+    check(bool(cached) and cached.endswith(CACHE_VERSION), f"offline: fonte e scripts novos no cache ({cached})")
     page.reload(); ready(page)
     ctx.set_offline(True)
     page.reload(); ready(page); page.wait_for_timeout(400)

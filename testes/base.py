@@ -16,6 +16,8 @@ BASE = os.environ.get("JM_BASE", "http://127.0.0.1:8766/")          # o site
 SIM_BASE = os.environ.get("JM_SIM_BASE", "http://127.0.0.1:8767/")  # cópia que os testes de atualização alteram
 SIM = Path(os.environ.get("JM_SIM", "/tmp/jm-sim"))
 SUB_BASE = os.environ.get("JM_SUB_BASE", "http://127.0.0.1:8768/jogos-matematicos/")  # site numa subpasta, como no GitHub Pages
+import re as _re
+CACHE_VERSION = _re.search(r"CACHE_VERSION = '([^']+)'", (ROOT / "sw.js").read_text()).group(1)  # versão atual do cache
 CHROME = os.environ.get("JM_CHROME", "/usr/bin/google-chrome")
 
 

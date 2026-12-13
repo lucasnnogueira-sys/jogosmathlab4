@@ -1,6 +1,6 @@
 """PWA: Service Worker guarda tudo (cache-first) e o site abre sem internet, inclusive pelo link do professor."""
 from playwright.sync_api import sync_playwright
-from base import BASE, new_page, launch, ready
+from base import BASE, new_page, launch, ready, CACHE_VERSION
 fails = []
 def check(c, msg):
     print(("OK   " if c else "FALHA ") + msg)
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500)
     info = page.evaluate("""(async () => { const keys = await caches.keys(); const c = await caches.open(keys[0]); const reqs = await c.keys();
         return { keys, count: reqs.length, urls: reqs.map(r => new URL(r.url).pathname) }; })()""")
-    check(info["keys"] == ["jogos-matematicos-raiz-v13"], f"Cache com o nome da versão ({info['keys']})")
+    check(info["keys"] == [f"jogos-matematicos-raiz-{CACHE_VERSION}"], f"Cache com o nome da versão ({info['keys']})")
     check(info["count"] >= 38, f"Pré-cache com todos os arquivos ({info['count']})")
     manifest = page.evaluate("fetch('./manifest.json').then(r => r.json())")
     check(manifest["start_url"] == "./" and manifest["scope"] == "./" and manifest["display"] == "standalone" and manifest["orientation"] == "any"
