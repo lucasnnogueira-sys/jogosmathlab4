@@ -1,0 +1,46 @@
+# Testes automáticos
+
+Rode da raiz do repositório:
+
+```
+python3 testes/rodar.py            # todos (uns 7 minutos)
+python3 testes/rodar.py s20 s4     # só alguns (s4 roda s4a a s4d)
+python3 testes/rodar.py -v s20     # com a saída inteira
+```
+
+Precisa de Python 3 e Playwright (`pip install playwright` e `playwright install chromium`). Se existir um Google Chrome em `/usr/bin/google-chrome`, ele é usado; para outro caminho, defina `JM_CHROME`.
+
+O `rodar.py` sobe três servidores em portas livres:
+
+- o site;
+- uma cópia temporária que os testes de atualização alteram;
+- o site dentro de uma subpasta, como no GitHub Pages.
+
+Depois ele roda cada arquivo e termina com código 1 se algum falhar. Um arquivo passa quando termina sem erro e a última linha diz `FALHAS: nenhuma` (ou `PROBLEMAS: nenhum`, `MIGRAÇÃO OK []`, `sem erros`).
+
+| Arquivo | O que confere |
+|---|---|
+| `s1_fumaca` | Todas as rotas abrem, sem erros no console |
+| `s3_geradores` | Geradores e regras de todos os jogos (pela lógica, sem a tela) |
+| `s4a_sessao` | Tema, som, pausa, ajuda, aba escondida, salvar sozinho, continuar ou começar nova, recomeçar |
+| `s4b_jogos` | Cada jogo: jogada, salvar, recarregar, continuar igual, resolver, vitória e recorde |
+| `s4c_desafios` | Desafio do dia, Modo professor (link e código) e Meu progresso |
+| `s4d_mecanicas` | Regras próprias de Sudoku, Kakuro, Pirâmide e outros |
+| `s5_layout` | Sem rolagem para o lado em 320, 390, 768 e 1366 px, temas claro e escuro |
+| `s7_offline` | O site abre sem internet, inclusive pelo link do professor |
+| `s8_caminhos` | Site numa subpasta do GitHub Pages e aberto com duplo clique no `index.html` |
+| `s10_migracao` | Dados salvos de versões antigas são convertidos |
+| `s11_bncc` | Habilidades da BNCC na carta de cada jogo e no Modo professor |
+| `s12_atualizacao` | Faixa "Tem uma versão nova" quando o `CACHE_VERSION` muda |
+| `s13_diario_unico` | Desafio do dia: uma tentativa por dia |
+| `s14_piramide_andares` | Pirâmide: andares separados do nível |
+| `s15_graficos` | Dominó dos gráficos completo |
+| `s16_pilhas` | Pilhas em equilíbrio completo |
+| `s17_celular` | Barra de baixo, toque (44 px), celular deitado e computador |
+| `s18_sw_vizinhos` | O service worker não apaga nem lê caches dos outros sites do mesmo domínio |
+| `s19_salvos` | Partida salva estragada não trava o jogo |
+| `s20_tabuleiro` | Visual tabuleiro: as seis telas, os dois menus, nomes completos, relógio e contraste |
+
+**Ao criar um teste novo:** chame o arquivo de `sNN_assunto.py`, importe de `base` (`BASE`, `new_page`, `launch`, `ready`), termine imprimindo `FALHAS: nenhuma` quando tudo passar e acrescente o prefixo à lista `ORDER` do `rodar.py`.
+
+**Observação:** no `s8_caminhos`, ao abrir pelo arquivo (`file://`), o Chrome recusa as duas pré-cargas de fonte (`<link rel="preload">`) por segurança. As fontes carregam normalmente pelo CSS, e o teste confere isso.

@@ -35,6 +35,7 @@ js/games/                   um arquivo por jogo (number-grid.js é o motor do Su
 js/main.js                  inicialização
 assets/fonts/               fontes Inter e Archivo Black (.woff) e as licenças
 assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
+testes/                     testes automáticos (não fazem parte do site; veja "Testes")
 ```
 
 ## Publicar no GitHub Pages
@@ -43,6 +44,19 @@ assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
 2. Em **Settings → Pages**, escolha a branch (por exemplo, `main`) e a pasta raiz.
 3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v13'` → `'v14'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
    Os caches levam a pasta do site no nome (`jogos-matematicos-<pasta>-<versão>`): no GitHub Pages, jogoslabmath, jogosmathlab4 e jogos-de-matematica dividem o mesmo endereço, e cada service worker só apaga e só lê os caches do próprio site.
+
+## Testes
+
+Os testes abrem o site num Chrome sem janela (Playwright) e jogam de verdade: todas as telas, os nove jogos, celular em pé e deitado, temas claro e escuro, contraste, partida salva, sem internet, atualização de versão e subpasta do GitHub Pages.
+
+```
+pip install playwright && playwright install chromium   # uma vez
+python3 testes/rodar.py            # todos (uns 7 minutos)
+python3 testes/rodar.py s20 s17    # só alguns
+python3 testes/rodar.py -v s20     # com a saída inteira
+```
+
+O `rodar.py` sobe os servidores sozinho em portas livres, mostra **OK** ou **FALHA** para cada arquivo e termina com o total. Rode antes de cada envio ao GitHub. As fotos que alguns testes tiram ficam em `testes/shots/`, que o Git ignora. A lista do que cada arquivo confere está em `testes/LEIA-ME.md`.
 
 ## Habilidades da BNCC
 
