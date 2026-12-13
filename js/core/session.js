@@ -4,7 +4,7 @@
    Um único lugar cuida do que é igual em todos os jogos:
      • cronômetro: começa com a partida, pausa sozinho quando a aba fica
        escondida ou quando uma janela (ajuda, pausa) abre, e para no fim;
-     • contador de dicas e botões "Recomeçar", "Jogar novamente", "Novo modo";
+     • contador de dicas e botões "Recomeçar", "Jogar novamente", "Trocar modo";
      • auto-save: depois de cada jogada (e a cada 5 s, para o tempo);
        ao voltar, pergunta se quer continuar ou começar uma nova;
      • vitória: recordes (tempo e dicas), estatísticas, desafio do dia,

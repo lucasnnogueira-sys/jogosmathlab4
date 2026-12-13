@@ -18,12 +18,9 @@
 
   function apply(dark) {
     root.dataset.theme = dark ? 'dark' : 'light';
-    $('#cor-tema')?.setAttribute('content', dark ? '#11151d' : '#ffffff');
-    const button = $('#btn-tema');
-    if (button) {
-      button.setAttribute('aria-label', dark ? 'Modo escuro. Tocar para o modo claro' : 'Modo claro. Tocar para o modo escuro');
-      button.title = dark ? 'Modo claro' : 'Modo escuro';
-    }
+    $('#cor-tema')?.setAttribute('content', dark ? '#12302a' : '#bfe8d8');
+    const value = $('#tema-valor');   // item "Tema" do menu
+    if (value) value.textContent = dark ? 'Escuro' : 'Claro';
   }
 
   function toggle() {

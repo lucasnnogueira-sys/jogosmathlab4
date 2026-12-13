@@ -57,12 +57,9 @@
       inPause.textContent = on ? 'Som: ligado' : 'Som: desligado';
       inPause.setAttribute('aria-pressed', String(on));
     }
-    const button = $('#btn-som');
+    const button = $('#btn-som');   // item "Som" do menu (interruptor)
     if (!button) return;
-    button.classList.toggle('is-muted', !on);
-    button.setAttribute('aria-pressed', String(!on));
-    button.setAttribute('aria-label', on ? 'Som ativado. Tocar para deixar mudo' : 'Mudo. Tocar para ativar o som');
-    button.title = on ? 'Som ativado' : 'Mudo';
+    button.setAttribute('aria-checked', String(on));
   }
 
   function toggle() {
