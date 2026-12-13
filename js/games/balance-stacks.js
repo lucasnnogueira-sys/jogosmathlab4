@@ -1250,7 +1250,9 @@
     param: 'pilhas',
     code: 'PE',
     name: 'Pilhas em equilíbrio',
-    short: 'Pilhas',
+    category: 'estatistica',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'mint',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Equilibre colunas de blocos e descubra a média, a mediana e a moda.',
     color: 'var(--pil)',
     screen: 'jogo-pil',
     help: 'ajuda-pil',
@@ -1266,8 +1268,6 @@
       medio: 'Mais colunas e valores repetidos. No Nivele, você prevê a média antes.',
       dificil: 'Um valor bem diferente dos outros, meio bloco e a pergunta: média ou mediana?',
     },
-    tileClass: 'mode-tile--op',
-    tileListClass: 'mode-list--ops',
     restartMessage: 'Os blocos voltaram para o começo.',
     tileArt: (mode) => `<span class="mode-sample pe-sample" aria-hidden="true">${SAMPLES[mode]}</span>`,
     describe: (c) => `Pilhas em equilíbrio: ${MODES[c.mode].name} (${MODES[c.mode].measure}), ${JM.LEVELS[c.difficulty].toLowerCase()}`,

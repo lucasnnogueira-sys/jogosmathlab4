@@ -193,12 +193,14 @@
 
   JM.registerGame({
     id: 'sud',
+    category: 'logica',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'lime',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Preencha a grade sem repetir números em nenhuma linha, coluna ou bloco.',
     order: 5,
     slug: 'sudoku',
     param: 'sudoku',
     code: 'SD',
     name: 'Sudoku',
-    short: 'Sudoku',
     color: 'var(--sud)',
     screen: 'jogo-sud',
     help: 'ajuda-sud',

@@ -397,12 +397,14 @@
 
   JM.registerGame({
     id: 'tab',
+    category: 'operacoes',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'orange',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Responda contas rápidas de multiplicação e leve o marcador da Largada até a Chegada.',
     order: 7,
     slug: 'tabuada',
     param: 'tabuada',
     code: 'TT',
     name: 'Trilha da tabuada',
-    short: 'Tabuada',
     color: 'var(--tab)',
     screen: 'jogo-tab',
     help: 'ajuda-tab',
@@ -416,8 +418,6 @@
       medio: '2–9, 9 s, fator escondido',
       dificil: '3–12, 7 s, comparações',
     },
-    tileClass: 'mode-tile--op',
-    tileListClass: 'mode-list--ops',
     restartMessage: 'De volta à Largada!',
     tileArt: (level) => `<span class="mode-sample mode-sample--tab" aria-hidden="true">${{ facil: '3 × 4', medio: '7 × ?', dificil: '6×7 ou 5×8' }[level]}</span>`,
     describe: (c) => `Trilha da tabuada, ${JM.LEVELS[c.difficulty].toLowerCase()}`,

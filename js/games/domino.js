@@ -170,12 +170,14 @@
 
   JM.registerGame({
     id: 'dom',
+    category: 'operacoes',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'pink',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Encoste cada fração num valor igual: outra fração, decimal, porcentagem ou figura.',
     order: 4,
     slug: 'domino-de-fracoes',
     param: 'domino',
     code: 'DF',
     name: 'Dominó de frações',
-    short: 'Dominó',
     color: 'var(--dom)',
     screen: 'jogo-dom',
     help: 'ajuda-dom',
@@ -192,8 +194,6 @@
       medio: '16 peças e denominadores maiores.',
       dificil: '24 peças e os denominadores mais difíceis.',
     },
-    tileClass: 'mode-tile--op',
-    tileListClass: 'mode-list--ops',
     restartMessage: 'Todos os dominós voltaram para a bandeja.',
     tileArt: (mode) => `<span class="mode-sample" aria-hidden="true">${SAMPLES[mode]}</span>`,
     describe: (c) => `Dominó de frações: ${MODES[c.mode].name.toLowerCase()}, ${COUNTS[c.difficulty]} peças (${JM.LEVELS[c.difficulty].toLowerCase()})`,

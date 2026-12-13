@@ -364,12 +364,14 @@
 
   JM.registerGame({
     id: 'pyr',
+    category: 'operacoes',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'coral',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Cada tijolo é a soma (ou o produto) dos dois tijolos logo abaixo dele.',
     order: 3,
     slug: 'piramide',
     param: 'piramide',
     code: 'PN',
     name: 'Pirâmide de números',
-    short: 'Pirâmide',
     color: 'var(--pyr)',
     screen: 'jogo-pyr',
     help: 'ajuda-pyr',
@@ -391,8 +393,6 @@
       medio: 'Menos números prontos.',
       dificil: 'Só o mínimo de números para ter uma única resposta.',
     },
-    tileClass: 'mode-tile--op',
-    tileListClass: 'mode-list--ops',
     restartMessage: 'Tudo limpo! Os números fixos continuam no lugar.',
     tileArt: PYR_ICON,
     describe: (c) => `Pirâmide de ${sizeText(c.mode)}, ${JM.LEVELS[c.difficulty].toLowerCase()}`,

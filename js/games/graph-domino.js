@@ -583,12 +583,14 @@
 
   JM.registerGame({
     id: 'gra',
+    category: 'estatistica',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'sky',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Encoste os gráficos que mostram os mesmos números, a tabela certa ou a situação em que cada gráfico é usado.',
     order: 8,
     slug: 'domino-dos-graficos',
     param: 'graficos',
     code: 'DG',
     name: 'Dominó dos gráficos',
-    short: 'Gráficos',
     color: 'var(--gra)',
     screen: 'jogo-gra',
     help: 'ajuda-gra',
@@ -604,8 +606,6 @@
       medio: '6 peças, escala de 2 em 2, gráfico de setores e mais tipos de gráfico.',
       dificil: '8 peças, escala de 5 em 5, porcentagens e gráficos mais avançados.',
     },
-    tileClass: 'mode-tile--op',
-    tileListClass: 'mode-list--ops',
     restartMessage: 'Todos os dominós voltaram para a bandeja.',
     tileArt: (mode) => `<span class="mode-sample gd-sample" aria-hidden="true">${SAMPLES[mode]}</span>`,
     describe: (c) => `Dominó dos gráficos: ${MODES[c.mode].name.toLowerCase()}, ${COUNTS[c.difficulty]} peças (${JM.LEVELS[c.difficulty].toLowerCase()})`,

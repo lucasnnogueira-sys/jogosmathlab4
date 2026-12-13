@@ -1,12 +1,13 @@
 /* =====================================================================
    js/core/router.js — navegação por rotas com "#"
    ---------------------------------------------------------------------
-     #/                                tela inicial
+     #/                                tela inicial (categorias)
+     #/categoria/<id>                  tabuleiro de uma categoria
      #/desafio-do-dia                  partida do dia
      #/desafio/QM-4X4-MED-8492         desafio do professor
      #/professor                       gerar desafio para a turma
-     #/progresso                       painel "Meu Progresso"
-     #/<jogo>                          submenu de modos e dificuldade
+     #/progresso[/estatisticas]        painel "Meu Progresso" (ou direto nos recordes)
+     #/<jogo>                          carta do jogo (modo, nível e Jogar)
      #/<jogo>/<modo>/<dificuldade>     partida (ex.: #/sudoku/6x6/facil)
    O "#" mantém tudo funcionando no GitHub Pages (sem servidor) e faz o
    botão voltar do navegador e do celular funcionar.
@@ -42,7 +43,6 @@
   }
 
   function play(def, config, moveFocus, forceNew = false) {
-    JM.home.carousel.showGame(def);
     JM.screens.show(def.screen, moveFocus);
     JM.session.open(def, config, { forceNew });
   }
@@ -80,8 +80,16 @@
       JM.screens.show('professor', moveFocus);
       JM.teacher.show();
     } else if (route === 'progresso') {
-      JM.screens.show('progresso', moveFocus);
+      JM.screens.show('progresso', moveFocus && rest[0] !== 'estatisticas');
       JM.progress.render();
+      if (rest[0] === 'estatisticas') {
+        const target = document.getElementById('progresso-jogos-titulo');
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'start' });
+      }
+    } else if (route === 'categoria') {
+      if (JM.home.renderCategory(rest[0])) JM.screens.show('categoria', moveFocus);
+      else home(moveFocus);
     } else {
       const def = JM.catalog.bySlug(route);
       if (!def) {
@@ -92,7 +100,6 @@
       if (parsed) {
         play(def, { ...parsed, challengeType: 'livre', challengeKey: null }, moveFocus, forceNew);
       } else {
-        JM.home.carousel.showGame(def);
         JM.screens.show('menu', false);
         JM.menu.render(def);
         if (moveFocus) document.getElementById('menu-titulo').focus({ preventScroll: true });

@@ -370,12 +370,14 @@
 
   JM.registerGame({
     id: 'kak',
+    category: 'logica',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'pink',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Uma cruzadinha de somas: cada trecho soma o número da pista, sem repetir algarismos.',
     order: 6,
     slug: 'kakuro',
     param: 'kakuro',
     code: 'KK',
     name: 'Kakuro',
-    short: 'Kakuro',
     color: 'var(--kak)',
     screen: 'jogo-kak',
     help: 'ajuda-kak',

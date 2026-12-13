@@ -1,123 +1,100 @@
 /* =====================================================================
-   js/core/home.js — tela inicial
+   js/core/home.js — tela inicial e tabuleiro de cada categoria
    ---------------------------------------------------------------------
-   • Carrossel com um cartão por jogo (setas "<" ">", bolinhas, deslizar
-     com o dedo e setas do teclado).
-   • Desafio do Dia: data, jogo do dia, situação e sequência de dias.
-   • "Tenho um código de desafio": o aluno digita o código do professor.
+   • Tabuleiro: as categorias (início) ou os jogos de uma categoria são
+     casas de um tabuleiro com coordenadas (A1, B1…). Casas que sobram
+     na última fileira ficam vazias, afundadas na madeira.
+   • Desafio do Dia: jogo do dia, situação e sequência de dias.
+   • "Tenho um código de desafio": janela aberta pelo menu.
    ===================================================================== */
 (function (JM) {
   'use strict';
 
-  const { $, $$, htmlEl, formatTime, plural, reducedMotion } = JM.util;
+  const { $, htmlEl, formatTime, plural } = JM.util;
+  const C = JM.categories;
 
-  const Carousel = (() => {
-    const root = $('#carrossel');
-    const viewport = $('.carousel-viewport', root);
-    const track = $('.carousel-track', root);
-    const slides = $$('.slide', root);
-    const dotsBox = $('#carrossel-pontos');
-    const playButton = $('#btn-jogar');
-    let index = 0;
-
-    // Uma bolinha por cartão (geradas aqui para não repetir no HTML).
-    const dots = slides.map((slide, i) => {
-      const dot = htmlEl('button', 'carousel-dot');
-      dot.type = 'button';
-      dot.setAttribute('aria-label', `Ver ${slide.dataset.name}`);
-      dot.addEventListener('click', () => show(i));
-      dotsBox.appendChild(dot);
-      return dot;
-    });
-
-    function show(newIndex, animate = true) {
-      index = (newIndex + slides.length) % slides.length;
-      track.style.transition = animate && !reducedMotion.matches ? '' : 'none';
-      track.style.transform = `translateX(${-100 * index}%)`;
-      slides.forEach((slide, i) => {
-        const current = i === index;
-        slide.inert = !current;
-        slide.setAttribute('aria-hidden', String(!current));
-        slide.setAttribute('aria-label', `${i + 1} de ${slides.length}: ${slide.dataset.name}`);
-      });
-      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
-      playButton.href = slides[index].dataset.href;
-      playButton.setAttribute('aria-label', `Jogar ${slides[index].dataset.name}`);
-      if (!animate) {
-        void track.offsetWidth;
-        track.style.transition = '';
+  /**
+   * Monta um tabuleiro. items: { href, name, note, tone, art, empty, label }.
+   * Lista de links (role list) para o leitor de tela; letras e números das
+   * coordenadas são só decoração.
+   */
+  function board(root, items, cols = 2) {
+    const rows = Math.max(1, Math.ceil(items.length / cols));
+    const filled = items.concat(Array.from({ length: rows * cols - items.length }, () => ({ filler: true })));
+    root.replaceChildren();
+    const frame = htmlEl('div', 'board-frame');
+    frame.style.setProperty('--cols', cols);
+    frame.style.setProperty('--rows', rows);
+    const letters = htmlEl('span', 'board-cols');
+    const numbers = htmlEl('span', 'board-rows');
+    letters.setAttribute('aria-hidden', 'true');
+    numbers.setAttribute('aria-hidden', 'true');
+    for (let c = 0; c < cols; c += 1) letters.appendChild(htmlEl('span', '', String.fromCharCode(65 + c)));
+    for (let r = 0; r < rows; r += 1) numbers.appendChild(htmlEl('span', '', String(r + 1)));
+    const tray = htmlEl('ul', 'board-tray');
+    tray.setAttribute('role', 'list');
+    filled.forEach((item, i) => {
+      const li = htmlEl('li', 'board-slot');
+      if (item.filler) {
+        li.setAttribute('aria-hidden', 'true');
+        li.appendChild(htmlEl('span', 'tile tile--empty'));
+      } else if (item.empty) {
+        const tile = htmlEl('p', 'tile tile--empty');
+        tile.append(htmlEl('span', 'tile-name', item.name), htmlEl('span', 'tile-meta', item.note || ''));
+        tile.appendChild(htmlEl('span', 'visually-hidden', ': ainda não tem jogos'));
+        li.appendChild(tile);
+      } else {
+        const tile = htmlEl('a', `tile${item.art ? ' tile--game' : ''}`);
+        tile.href = item.href;
+        tile.setAttribute('style', C.toneStyle(item.tone));
+        tile.dataset.coord = C.coord(i, cols);
+        if (item.art) tile.insertAdjacentHTML('beforeend', `<span class="tile-art" aria-hidden="true">${item.art}</span>`);
+        tile.appendChild(htmlEl('span', 'tile-name', item.name));
+        if (item.label) tile.appendChild(htmlEl('span', 'visually-hidden', item.label));
+        if (item.badge) {
+          tile.insertAdjacentHTML('beforeend', `<span class="tile-badge" aria-hidden="true">${item.badge}</span>`);
+          tile.appendChild(htmlEl('span', 'visually-hidden', ' (tem o desafio de hoje)'));
+        }
+        li.appendChild(tile);
       }
-    }
-
-    /** Mostra o cartão do jogo (pela rota), sem animação. */
-    const showGame = (def) => {
-      const i = slides.findIndex((slide) => slide.dataset.href === `#/${def.slug}`);
-      if (i >= 0) show(i, false);
-    };
-
-    $$('.carousel-arrow', root).forEach((button) => {
-      button.addEventListener('click', () => show(index + Number(button.dataset.step)));
+      tray.appendChild(li);
     });
+    frame.append(letters, numbers, tray);
+    root.appendChild(frame);
+  }
 
-    document.addEventListener('keydown', (event) => {
-      if (document.body.dataset.screen !== 'home' || JM.dialogs.anyOpen()) return;
-      if (event.target.closest?.('input, select, textarea')) return;
-      if (event.key === 'ArrowLeft') show(index - 1);
-      if (event.key === 'ArrowRight') show(index + 1);
-    });
+  /** Início: as categorias, só com o nome. */
+  function renderCategories() {
+    const daily = JM.challenges.daily();
+    board($('#inicio-tabuleiro'), C.list().map((cat) => {
+      const games = C.gamesOf(cat.id);
+      if (!games.length) return { name: cat.name, note: 'em breve', empty: true };
+      return {
+        href: `#/categoria/${cat.id}`,
+        name: cat.name,
+        tone: cat.tone,
+        label: `, ${plural(games.length, 'jogo', 'jogos')}`,
+        badge: games.some((g) => g.id === daily.game) ? '<span class="pawn" title="Desafio do dia"></span>' : '',
+      };
+    }));
+  }
 
-    // Deslizar com o dedo (ou arrastar com o mouse)
-    let startX = null;
-    let startY = 0;
-    let deltaX = 0;
-    let swiping = false;
-    let swiped = false;
-    viewport.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      startX = event.clientX;
-      startY = event.clientY;
-      deltaX = 0;
-      swiping = false;
-      swiped = false;
-    });
-    viewport.addEventListener('pointermove', (event) => {
-      if (startX === null) return;
-      const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-      if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
-        swiping = true;
-        viewport.setPointerCapture(event.pointerId);
-        track.style.transition = 'none';
-      }
-      if (swiping) {
-        deltaX = dx;
-        swiped = true;
-        track.style.transform = `translateX(calc(${-100 * index}% + ${dx}px))`;
-      }
-    });
-    const endSwipe = () => {
-      if (startX === null) return;
-      if (swiping) {
-        track.style.transition = '';
-        show(Math.abs(deltaX) > 60 ? index + (deltaX < 0 ? 1 : -1) : index);
-      }
-      startX = null;
-      swiping = false;
-    };
-    viewport.addEventListener('pointerup', endSwipe);
-    viewport.addEventListener('pointercancel', endSwipe);
-    // Depois de deslizar, o "clique" no cartão não abre o jogo.
-    viewport.addEventListener('click', (event) => {
-      if (swiped) {
-        event.preventDefault();
-        event.stopPropagation();
-        swiped = false;
-      }
-    }, true);
-
-    show(0, false);
-    return { show, showGame };
-  })();
+  /** Tabuleiro de uma categoria: os jogos dela, com nome completo e desenho. */
+  function renderCategory(id) {
+    const cat = C.byId(id);
+    const games = cat ? C.gamesOf(id) : [];
+    if (!games.length) return false;
+    $('#cat-titulo').textContent = cat.name;
+    const daily = JM.challenges.daily();
+    board($('#cat-tabuleiro'), games.map((def) => ({
+      href: `#/${def.slug}`,
+      name: def.name,
+      tone: def.tone,
+      art: C.icon(def),
+      badge: def.id === daily.game ? '<span class="pawn" title="Desafio do dia"></span>' : '',
+    })));
+    return true;
+  }
 
   /** Cartão do Desafio do Dia. */
   function refresh() {
@@ -135,8 +112,12 @@
     if (streak) parts.push(`Sequência: ${plural(streak, 'dia', 'dias')}${best > streak ? ` (recorde: ${best})` : ''}.`);
     $('#desafio-status').textContent = parts.join(' ');
     // Uma tentativa por dia: concluído, o botão dá lugar ao "Feito por hoje!".
-    $('#desafio-botao').hidden = !!result;
-    $('#desafio-botao').textContent = saved ? 'Continuar o desafio' : 'Jogar o desafio';
+    const button = $('#desafio-botao');
+    button.hidden = !!result;
+    button.setAttribute('style', C.toneStyle(def.tone));
+    $('#desafio-arte').innerHTML = C.icon(def);
+    $('#desafio-botao-texto').textContent = saved ? 'Continuar' : 'Jogar';
+    button.setAttribute('aria-label', `${saved ? 'Continuar' : 'Jogar'} o desafio do dia: ${def.name}`);
     $('#desafio-trava').hidden = !result;
     $('#desafio-proximo').textContent = result ? `Próximo em ${untilTomorrow()}` : '';
     $('.daily').classList.toggle('is-done', !!result);
@@ -156,6 +137,11 @@
     if (document.body.dataset.screen === 'home' && !document.hidden) refresh();
   }, 30000);
 
+  function refreshAll() {
+    renderCategories();
+    refresh();
+  }
+
   // "Tenho um código de desafio"
   $('#codigo-form').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -172,8 +158,9 @@
     error.hidden = true;
     input.removeAttribute('aria-invalid');
     input.value = '';
+    JM.dialogs.close('codigo-dialog');
     location.hash = `#/desafio/${challenge.code}`;
   });
 
-  JM.home = { refresh, carousel: Carousel, untilTomorrow };
+  JM.home = { refresh: refreshAll, renderCategory, board, untilTomorrow };
 })(window.JM);

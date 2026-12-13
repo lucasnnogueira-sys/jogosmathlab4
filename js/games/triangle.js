@@ -813,12 +813,14 @@
 
   JM.registerGame({
     id: 'tri',
+    category: 'operacoes',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'teal',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Gire e encaixe as peças para que cada conta encoste no seu resultado.',
     order: 2,
     slug: 'quebra-cabeca-triangular',
     param: 'triangulo',
     code: 'QT',
     name: 'Quebra-cabeça triangular',
-    short: 'Triângulo',
     color: 'var(--op-sub)',
     screen: 'jogo-tri',
     help: 'ajuda-tri',
@@ -831,8 +833,6 @@
       { id: 'misto', label: 'Misto', token: 'MIS', note: 'as quatro operações' },
     ],
     levels: false,
-    tileClass: 'mode-tile--op',
-    tileListClass: 'mode-list--ops',
     restartMessage: 'Todas as peças voltaram para a bandeja.',
     tileArt: (mode) => (mode === 'misto'
       ? '<span class="op-symbol op-symbol--mix" aria-hidden="true"><i>+</i><i>−</i><i>×</i><i>:</i></span>'

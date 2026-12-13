@@ -397,12 +397,14 @@
 
   JM.registerGame({
     id: 'ms',
+    category: 'logica',      // casa no tabuleiro da categoria (js/core/categories.js)
+    tone: 'coral',          // cor da casa e da carta (par --c-*/--on-*)
+    blurb: 'Complete as casas para que linhas, colunas e diagonais tenham a mesma soma.',
     order: 1,
     slug: 'quadrado-magico',
     param: 'quadrado',
     code: 'QM',
     name: 'Quadrado mágico',
-    short: 'Quadrado mágico',
     color: 'var(--magic)',
     screen: 'jogo-ms',
     help: 'ajuda-ms',

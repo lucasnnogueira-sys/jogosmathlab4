@@ -1,136 +1,144 @@
 /* =====================================================================
-   js/core/menu.js — submenu de cada jogo (uma única tela para os 7)
+   js/core/menu.js — carta do jogo (uma tela só para os 9 jogos)
    ---------------------------------------------------------------------
-   Título → Dificuldade (Fácil/Médio/Difícil, se o jogo tiver) → Modos
-   → "Aprenda a jogar!" → habilidades da BNCC (recolhidas, para quem
-   ensina). Os modos e as miniaturas vêm do catálogo; cada
-   modo mostra o recorde (tempo e dicas) ou "Continuar partida".
-   A dificuldade escolhida fica guardada por jogo ("jm:nivel:<jogo>").
+   A casa tocada no tabuleiro "levanta" como uma carta: faixa na cor do
+   jogo com o desenho, descrição, habilidades da BNCC da escolha atual,
+   as escolhas (operação, modo/tamanho, andares, nível), o recorde e o
+   botão Jogar. Nada abre sozinho: o aluno escolhe e toca em Jogar.
+   O botão vira "Continuar partida" quando há partida salva na escolha.
+   • O nível fica guardado por jogo ("jm:nivel:<jogo>"), como antes.
+   • O modo escolhido também ("jm:modo:<jogo>").
+   As regras de modo e nível continuam no catálogo (js/core/registry.js).
    ===================================================================== */
 (function (JM) {
   'use strict';
 
-  const { $, $$, htmlEl, formatTime, plural } = JM.util;
+  const { $, htmlEl, formatTime, plural } = JM.util;
   const screen = $('.screen[data-screen="menu"]');
   const ui = {
+    card: $('#carta', screen),
     title: $('#menu-titulo', screen),
+    art: $('#carta-arte', screen),
     lead: $('#menu-descricao', screen),
-    levels: $('#menu-nivel', screen),
-    levelHint: $('#menu-nivel-dica', screen),
-    modesTitle: $('#menu-modos-titulo', screen),
-    tiles: $('#menu-modos', screen),
-    subTitle: $('#menu-sub-titulo', screen),
-    sub: $('#menu-sub', screen),
+    tags: $('#carta-bncc', screen),
+    choices: $('#carta-opcoes', screen),
+    hint: $('#menu-nivel-dica', screen),
+    record: $('#carta-recorde', screen),
+    play: $('#carta-jogar', screen),
+    back: $('#menu-voltar', screen),
+    backText: $('#menu-voltar-texto', screen),
     help: $('#menu-ajuda', screen),
     bncc: $('#menu-bncc', screen),
     bnccNote: $('#menu-bncc-nota', screen),
     bnccList: $('#menu-bncc-lista', screen),
   };
   let current = null;
-  const chosenGroup = {};   // jogo → grupo escolhido (Pirâmide: Soma ou Multiplicação), só nesta visita
 
   function level(def) {
     const value = JM.store.get(`nivel:${def.id}`, 'medio');
     return JM.LEVELS[value] ? value : 'medio';
   }
 
-  function recordText(def, config) {
-    const saved = JM.saves.get(JM.catalog.recordKey(def, config));
-    if (saved) return { text: 'Continuar partida', saved: true };
-    const best = JM.records.get(JM.catalog.recordKey(def, config));
-    if (!best) return { text: '', saved: false };
-    const word = def.hintsLabel === 'Erros' ? ['erro', 'erros'] : ['dica', 'dicas'];
-    return { text: `Recorde ${formatTime(best.ms)} · ${plural(best.hints, ...word)}`, saved: false };
+  function mode(def) {
+    if (!def.modes.length) return null;
+    const value = JM.store.get(`modo:${def.id}`, null);
+    return JM.catalog.findMode(def, value)?.id || def.modes[0].id;
   }
 
-  function tile(def, config, { label, note, art }) {
-    const a = htmlEl('a', `mode-tile ${def.tileClass || ''}`.trim());
-    a.href = JM.catalog.routeFor(def, config);
-    a.setAttribute('aria-label', JM.catalog.describe(def, config));
-    if (config.mode) a.dataset.mode = config.mode;
-    a.insertAdjacentHTML('beforeend', art || '');
-    a.appendChild(htmlEl('span', 'mode-name', label));
-    if (note) a.appendChild(htmlEl('span', 'mode-note', note));
-    const rec = recordText(def, config);
-    const record = htmlEl('span', `mode-record${rec.saved ? ' is-saved' : ''}`, rec.text);
-    record.dataset.record = '';
-    a.appendChild(record);
-    return a;
+  /** Escolha atual da carta: { mode, difficulty }. */
+  const config = (def) => ({ mode: mode(def), difficulty: def.levels ? level(def) : null });
+
+  function recordText(def, cfg) {
+    const best = JM.records.get(JM.catalog.recordKey(def, cfg));
+    if (!best) return 'ainda não tem';
+    const word = def.hintsLabel === 'Erros' ? ['erro', 'erros'] : ['dica', 'dicas'];
+    return `${formatTime(best.ms)} · ${plural(best.hints, ...word)}`;
+  }
+
+  /** Um grupo de escolha (radio): fieldset + legenda + fichas. */
+  function choice(name, legend, options, checked) {
+    const set = htmlEl('fieldset', 'choice');
+    set.appendChild(htmlEl('legend', 'choice-legend', legend));
+    const chips = htmlEl('div', `chips${options.length > 3 ? ' chips--many' : ''}`);
+    chips.style.setProperty('--n', Math.min(options.length, 3));
+    options.forEach((opt) => {
+      const label = htmlEl('label', 'chip');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = `carta-${name}`;
+      input.value = opt.value;
+      input.checked = opt.value === checked;
+      const face = htmlEl('span', 'chip-face');
+      face.appendChild(htmlEl('span', 'chip-label', opt.label));
+      if (opt.note) face.appendChild(htmlEl('span', 'chip-note', opt.note));
+      label.append(input, face);
+      chips.appendChild(label);
+    });
+    set.appendChild(chips);
+    return set;
   }
 
   function render(def) {
     current = def;
+    const cfg = config(def);
     screen.dataset.game = def.id;
+    ui.card.setAttribute('style', JM.categories.toneStyle(def.tone));
     ui.title.textContent = def.name;
-    ui.lead.textContent = def.menuText || '';
-    ui.lead.hidden = !def.menuText;
-    const withLevels = def.levels && def.modes.length > 0;
-    ui.levels.hidden = !withLevels;
-    const lv = def.levels ? level(def) : null;
-    if (withLevels) {
-      $$('input[name="menu-nivel"]', ui.levels).forEach((radio) => { radio.checked = radio.value === lv; });
-      ui.levelHint.textContent = def.levelHints?.[lv] || '';
-    }
-    ui.modesTitle.textContent = def.modesTitle || 'Modos';
-    ui.tiles.className = `mode-list${def.tileListClass ? ` ${def.tileListClass}` : ''}`;
-    ui.tiles.replaceChildren();
-    ui.sub.hidden = true;
-    ui.subTitle.hidden = true;
+    ui.art.innerHTML = JM.categories.icon(def);
+    ui.lead.textContent = def.blurb || def.menuText || '';
+    const cat = JM.categories.ofGame(def);
+    ui.back.href = cat ? `#/categoria/${cat.id}` : '#/';
+    ui.backText.textContent = cat ? cat.name : 'Categorias';
+
+    const groups = [];
     if (def.modeGroups) {
-      renderGroups(def, lv);
+      const chosen = def.modes.find((m) => m.id === cfg.mode)?.group || def.modeGroups[0].id;
+      groups.push(choice('grupo', 'Operação', def.modeGroups.map((g) => ({ value: g.id, label: g.label })), chosen));
+      groups.push(choice('modo', def.groupTitle || 'Modo', def.modes.filter((m) => m.group === chosen)
+        .map((m) => ({ value: m.id, label: m.label, note: m.note })), cfg.mode));
     } else if (def.modes.length) {
-      def.modes.forEach((mode) => ui.tiles.appendChild(tile(def, { mode: mode.id, difficulty: lv }, {
-        label: mode.label, note: mode.note, art: def.tileArt?.(mode.id),
-      })));
-    } else {
-      JM.LEVEL_IDS.forEach((id) => ui.tiles.appendChild(tile(def, { difficulty: id }, {
-        label: JM.LEVELS[id], note: def.levelHints?.[id], art: def.tileArt?.(id),
-      })));
+      groups.push(choice('modo', def.modesTitle || 'Modo', def.modes.map((m) => ({ value: m.id, label: m.label, note: m.note })), cfg.mode));
     }
+    if (def.levels) {
+      groups.push(choice('nivel', 'Nível', JM.LEVEL_IDS.map((id) => ({ value: id, label: JM.LEVELS[id] })), cfg.difficulty));
+    }
+    ui.choices.replaceChildren(...groups);
+    paintSelection(def, cfg);
     ui.help.dataset.dialog = def.help;
     renderSkills(def);
   }
 
-  /**
-   * Menu em duas etapas (Pirâmide): os grupos (Soma, Multiplicação) são botões;
-   * escolhido um, aparecem os modos dele (4, 5 ou 6 andares), que abrem o jogo.
-   */
-  function renderGroups(def, lv) {
-    const chosen = chosenGroup[def.id] || null;
-    def.modeGroups.forEach((group) => {
-      const button = htmlEl('button', `mode-tile mode-tile--group ${def.tileClass || ''}`.trim());
-      button.type = 'button';
-      button.dataset.group = group.id;
-      button.setAttribute('aria-pressed', String(chosen === group.id));
-      button.setAttribute('aria-controls', 'menu-sub');
-      if (chosen === group.id) button.classList.add('is-chosen');
-      button.insertAdjacentHTML('beforeend', group.art?.() || '');
-      button.appendChild(htmlEl('span', 'mode-name', group.label));
-      const playing = def.modes.some((m) => m.group === group.id && JM.saves.get(JM.catalog.recordKey(def, { mode: m.id, difficulty: lv })));
-      button.appendChild(htmlEl('span', `mode-record${playing ? ' is-saved' : ''}`, playing ? 'Partida em andamento' : ''));
-      ui.tiles.appendChild(button);
-    });
-    if (!chosen) return;
-    const group = def.modeGroups.find((g) => g.id === chosen);
-    ui.subTitle.textContent = `${def.groupTitle || 'Escolha'}: ${group.label}`;
-    ui.subTitle.hidden = false;
-    ui.sub.hidden = false;
-    ui.sub.className = `mode-list${def.tileListClass ? ` ${def.tileListClass}` : ''}`;
-    ui.sub.replaceChildren(...def.modes.filter((m) => m.group === chosen).map((mode) => tile(def, { mode: mode.id, difficulty: lv }, {
-      label: mode.label, note: mode.note, art: def.tileArt?.(mode.id),
-    })));
+  /** Partes que dependem da escolha: BNCC, dica do nível, recorde e Jogar. */
+  function paintSelection(def, cfg) {
+    const codes = JM.bncc.forConfig(def.id, cfg.mode, cfg.difficulty).filter((c) => c !== 'CE2');
+    ui.tags.replaceChildren(...codes.map((code) => htmlEl('span', 'tag', code)));
+    ui.tags.hidden = !codes.length;
+    ui.hint.textContent = cfg.difficulty ? def.levelHints?.[cfg.difficulty] || '' : '';
+    ui.hint.hidden = !ui.hint.textContent;
+    ui.record.textContent = recordText(def, cfg);
+    const saved = JM.saves.get(JM.catalog.recordKey(def, cfg));
+    ui.play.href = JM.catalog.routeFor(def, cfg);
+    ui.play.textContent = saved ? 'Continuar partida' : 'Jogar';
+    ui.play.setAttribute('aria-label', `${saved ? 'Continuar' : 'Jogar'}: ${JM.catalog.describe(def, cfg)}`);
   }
 
-  ui.tiles.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-group]');
-    if (!button || !current) return;
-    const again = chosenGroup[current.id] === button.dataset.group;
-    chosenGroup[current.id] = button.dataset.group;
-    render(current);
-    if (!again) JM.sound.play('place');
-    // Leva o foco (e a tela, no celular) para a escolha dos andares.
-    ui.subTitle.focus({ preventScroll: true });
-    JM.util.scrollNear(ui.sub);
+  ui.choices.addEventListener('change', (event) => {
+    const def = current;
+    if (!def || event.target.type !== 'radio') return;
+    const { name, value } = event.target;
+    if (name === 'carta-nivel') JM.store.set(`nivel:${def.id}`, value);
+    if (name === 'carta-modo') JM.store.set(`modo:${def.id}`, value);
+    if (name === 'carta-grupo') {
+      // Trocou a operação (Pirâmide): mantém os andares, se existirem na outra.
+      const rows = (def.modes.find((m) => m.id === mode(def))?.id || '').split('-').pop();
+      const next = def.modes.find((m) => m.group === value && m.id.endsWith(`-${rows}`)) || def.modes.find((m) => m.group === value);
+      JM.store.set(`modo:${def.id}`, next.id);
+      render(def);
+      $(`input[name="carta-grupo"][value="${value}"]`, screen)?.focus({ preventScroll: true });
+    } else {
+      paintSelection(def, config(def));
+    }
+    JM.sound.play('place');
   });
 
   /** Bloco "Para professores": habilidades da BNCC do jogo. */
@@ -143,11 +151,5 @@
     ui.bnccList.replaceChildren(JM.bncc.list(items));
   }
 
-  ui.levels.addEventListener('change', (event) => {
-    if (!current || event.target.name !== 'menu-nivel') return;
-    JM.store.set(`nivel:${current.id}`, event.target.value);
-    render(current);
-  });
-
-  JM.menu = { render, level };
+  JM.menu = { render, level, mode, config };
 })(window.JM);
