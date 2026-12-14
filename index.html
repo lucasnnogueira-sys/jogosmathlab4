@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jogos de matemática</title>
   <meta name="description" content="Jogos matemáticos educativos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada, Dominó dos gráficos e Pilhas em equilíbrio. Desafio do dia, modo professor e funcionamento sem internet.">
-  <meta name="theme-color" content="#bfe8d8" id="cor-tema">
+  <meta name="theme-color" content="#ffffff" id="cor-tema">
   <meta name="color-scheme" content="light dark">
 
   <!-- Aplicativo instalável (PWA): tudo com caminho relativo, funciona em usuario.github.io/repositorio/ -->
@@ -29,8 +29,8 @@
   </script>
 
   <!-- Fonte local (./assets/fonts): nenhum arquivo vem de fora do site -->
-  <link rel="preload" href="./assets/fonts/archivo-black-400.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="./assets/fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./assets/fonts/inter-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/inter-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/style.css">
 
   <!-- Scripts na ordem: núcleo compartilhado → jogos → inicialização -->
@@ -42,7 +42,7 @@
   <script src="./js/core/pwa.js" defer></script>
   <script src="./js/core/dialogs.js" defer></script>
   <script src="./js/core/registry.js" defer></script>
-  <script src="./js/core/categories.js" defer></script>
+  <script src="./js/core/icons.js" defer></script>
   <script src="./js/core/challenges.js" defer></script>
   <script src="./js/core/bncc.js" defer></script>
   <script src="./js/core/game-kit.js" defer></script>
@@ -72,28 +72,6 @@
     <p class="noscript">Este site precisa do JavaScript ativado para funcionar.</p>
   </noscript>
 
-  <!-- Gradientes compartilhados pelas peças do Quebra-cabeça triangular
-       (fica fora da tela; display:none quebraria as referências url(#…)) -->
-  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="qt-brilho-peca" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity=".72"/>
-        <stop offset=".45" stop-color="#fff" stop-opacity=".12"/>
-        <stop offset="1" stop-color="#5a3c10" stop-opacity=".16"/>
-      </linearGradient>
-      <linearGradient id="qt-sombra-poco" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#3b2508" stop-opacity=".26"/>
-        <stop offset=".55" stop-color="#3b2508" stop-opacity=".06"/>
-        <stop offset="1" stop-color="#fff" stop-opacity=".10"/>
-      </linearGradient>
-      <linearGradient id="qt-brilho-moldura" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity=".34"/>
-        <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
-        <stop offset="1" stop-color="#000" stop-opacity=".12"/>
-      </linearGradient>
-    </defs>
-  </svg>
-
   <!-- Aviso de versão nova (aparece só quando o sw.js novo já foi baixado) -->
   <div class="update-bar" id="atualizacao" role="region" aria-label="Atualização do site" hidden>
     <p class="update-text" aria-live="polite"><strong>Tem uma versão nova dos jogos.</strong> <span id="atualizacao-detalhe">Atualize para ver as novidades.</span></p>
@@ -104,84 +82,78 @@
   </div>
 
   <!-- =============================================================
-       BARRA DO TOPO (fora dos jogos): menu e relógio
-       Dentro dos jogos, a barra é montada pelo js/core/screens.js.
+       MARCADOR DE PÁGINA (botão do menu), pendurado no topo de todas
+       as telas. Aberto, a gaveta mostra o mesmo marcador em amarelo com X.
        ============================================================= -->
-  <div class="mat-ruler" aria-hidden="true"><span>150</span><span>120</span><span>90</span><span>60</span><span>30</span><span>0</span></div>
-  <header class="topbar">
-    <button class="peg peg-round" type="button" data-open-menu aria-haspopup="dialog" aria-controls="menu-gaveta" aria-label="Abrir menu"><svg class="icon icon-burger" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M10 17h10"/></svg></button>
-    <p class="clock-pill"><span class="clock-dot" aria-hidden="true"></span><time id="relogio"></time></p>
-  </header>
+  <button class="bookmark" id="marcador" type="button" data-open-menu aria-haspopup="dialog" aria-controls="menu-gaveta" aria-label="Abrir menu"><span class="bookmark-ribbon" aria-hidden="true"><i></i><b></b></span></button>
 
   <main class="app">
 
     <!-- =============================================================
-         TELA INICIAL: título, categorias no tabuleiro e desafio do dia
+         TELA INICIAL: carrossel dos 9 jogos e Desafio do dia
+         (o carrossel é montado pelo js/core/home.js)
          ============================================================= -->
     <section class="screen screen-home" data-screen="home" aria-labelledby="titulo-inicio">
-      <h1 class="hero-title" id="titulo-inicio" tabindex="-1" data-autofocus><span class="hero-line">Jogos de</span> <span class="hero-line hero-line--light">matemática</span></h1>
-      <h2 class="board-question" id="pergunta-jogar">O que vamos jogar?</h2>
-      <nav class="board" id="inicio-tabuleiro" aria-labelledby="pergunta-jogar"></nav>
+      <h1 class="visually-hidden" id="titulo-inicio" tabindex="-1" data-autofocus>Jogos de matemática</h1>
+      <span class="brand-logo" aria-hidden="true"></span>
+
+      <div class="carousel" id="carrossel" role="group" aria-roledescription="carrossel" aria-labelledby="carrossel-rotulo">
+        <span class="visually-hidden" id="carrossel-rotulo">Jogos</span>
+        <p class="carousel-count" id="carrossel-contador" aria-live="polite" aria-atomic="true"><span id="carrossel-n">1 de 9</span><span class="visually-hidden">: <span id="carrossel-nome"></span></span></p>
+        <h2 class="carousel-title" id="carrossel-titulo"></h2>
+        <div class="carousel-stage" id="carrossel-palco">
+          <div class="carousel-track" id="carrossel-pecas" aria-hidden="true"></div>
+          <button class="carousel-nav carousel-nav--prev" type="button" id="carrossel-anterior" data-step="-1" aria-label="Jogo anterior"></button>
+          <button class="carousel-nav carousel-nav--next" type="button" id="carrossel-proximo" data-step="1" aria-label="Próximo jogo"></button>
+        </div>
+        <p class="carousel-desc" id="carrossel-descricao"></p>
+        <div class="carousel-dots" id="carrossel-pontos" aria-hidden="true"></div>
+        <a class="btn-play btn-play--home" id="btn-jogar" href="#/">Jogar</a>
+      </div>
 
       <!-- Desafio do Dia: a mesma partida para todo mundo, sorteada a partir da data -->
-      <section class="daily" aria-labelledby="desafio-titulo">
-        <div class="daily-glass">
-          <h2 class="daily-title" id="desafio-titulo">Desafio do dia</h2>
-          <p class="daily-desc" id="desafio-descricao"></p>
-          <p class="daily-status" id="desafio-status"></p>
+      <section class="daily" id="desafio" aria-label="Desafio do dia">
+        <p class="daily-date" aria-hidden="true"><span id="desafio-dia"></span><small id="desafio-mes"></small></p>
+        <div class="daily-text">
+          <div class="daily-open" id="desafio-aberto">
+            <h2 class="daily-title" id="desafio-titulo">Desafio do dia</h2>
+            <p class="daily-desc" id="desafio-descricao"></p>
+          </div>
           <p class="daily-lock" id="desafio-trava" hidden>
-            <span class="daily-lock-title">Feito por hoje!</span>
-            <span id="desafio-proximo"></span>
+            <span class="daily-title">Feito por hoje!</span>
+            <span class="daily-desc">O próximo desafio chega amanhã.<span class="visually-hidden"> <span id="desafio-proximo"></span>.</span></span>
           </p>
-          <span class="visually-hidden"><span id="desafio-dia"></span> de <span id="desafio-mes"></span></span>
+          <p class="visually-hidden" id="desafio-status"></p>
         </div>
-        <a class="daily-thumb" id="desafio-botao" href="#/desafio-do-dia">
-          <span class="daily-art" id="desafio-arte" aria-hidden="true"></span>
-          <span class="daily-go" id="desafio-botao-texto">Jogar</span>
-        </a>
+        <a class="daily-go" id="desafio-botao" href="#/desafio-do-dia" aria-label="Jogar o desafio do dia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg><span class="visually-hidden" id="desafio-botao-texto">Jogar</span></a>
+        <span class="daily-check" id="desafio-feito" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></span>
       </section>
     </section>
 
     <!-- =============================================================
-         TABULEIRO DE UMA CATEGORIA (montado pelo js/core/home.js)
-         ============================================================= -->
-    <section class="screen screen-cat" data-screen="categoria" aria-labelledby="cat-titulo" hidden>
-      <a class="crumb" href="#/"><span class="crumb-arrow" aria-hidden="true">‹</span> Categorias</a>
-      <h1 class="page-title" id="cat-titulo" tabindex="-1" data-autofocus></h1>
-      <p class="page-sub">Toque numa casa para jogar.</p>
-      <nav class="board" id="cat-tabuleiro" aria-labelledby="cat-titulo"></nav>
-    </section>
-
-    <!-- =============================================================
-         CARTA DO JOGO: modo, nível, recorde e Jogar (js/core/menu.js)
+         CARTA DO JOGO: opções, recorde e Jogar (js/core/menu.js)
          ============================================================= -->
     <section class="screen screen-menu" data-screen="menu" aria-labelledby="menu-titulo" hidden>
-      <a class="crumb" id="menu-voltar" href="#/"><span class="crumb-arrow" aria-hidden="true">‹</span> <span id="menu-voltar-texto">Categorias</span></a>
+      <a class="back-link" id="menu-voltar" href="#/"><svg class="back-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg><span id="menu-voltar-texto">Início</span></a>
       <article class="carta" id="carta">
         <header class="carta-head">
+          <span class="game-tile game-tile--carta" id="carta-arte" aria-hidden="true"></span>
           <h1 id="menu-titulo" class="carta-title" tabindex="-1" data-autofocus></h1>
-          <span class="carta-art" id="carta-arte" aria-hidden="true"></span>
         </header>
-        <div class="carta-body">
-          <p class="carta-lead" id="menu-descricao"></p>
-          <p class="carta-tags" id="carta-bncc" aria-label="Habilidades da BNCC desta escolha"></p>
-          <div class="carta-choices" id="carta-opcoes"></div>
-          <p class="carta-hint" id="menu-nivel-dica" aria-live="polite"></p>
-          <div class="carta-record">
-            <span class="choice-legend">Recorde</span>
-            <strong class="record-value" id="carta-recorde">ainda não tem</strong>
+        <p class="carta-lead" id="menu-descricao"></p>
+        <div class="carta-choices" id="carta-opcoes"></div>
+        <p class="visually-hidden" id="menu-nivel-dica"></p>
+        <p class="carta-record" id="carta-recorde"></p>
+        <p class="carta-tags" id="carta-bncc" aria-label="Habilidades da BNCC desta escolha"></p>
+        <details class="bncc-box" id="menu-bncc">
+          <summary>Para professores: habilidades da BNCC</summary>
+          <div class="bncc-body">
+            <p class="bncc-intro" id="menu-bncc-nota">Habilidades de Matemática do Ensino Fundamental que este jogo trabalha.</p>
+            <div id="menu-bncc-lista"></div>
           </div>
-          <button class="learn-link" type="button" id="menu-ajuda" data-dialog="ajuda-ms">Aprenda a jogar</button>
-        </div>
+        </details>
       </article>
-      <a class="btn-play" id="carta-jogar" href="#/">Jogar</a>
-      <details class="bncc-box" id="menu-bncc">
-        <summary>Para professores: habilidades da BNCC</summary>
-        <div class="bncc-body">
-          <p class="bncc-intro" id="menu-bncc-nota">Habilidades de Matemática do Ensino Fundamental que este jogo trabalha.</p>
-          <div id="menu-bncc-lista"></div>
-        </div>
-      </details>
+      <div class="sticky-play"><a class="btn-play" id="carta-jogar" href="#/">Jogar</a></div>
     </section>
 
     <!-- =============================================================
@@ -197,13 +169,13 @@
           <p class="game-status" id="qm-status" aria-live="polite"></p>
           <div class="game-done" data-done hidden></div>
         </div>
-        <aside class="ms-panel" aria-label="Número Mágico">
+        <aside class="ms-panel" aria-label="Número mágico">
           <div class="panel-block">
-            <span class="panel-label" id="qm-numero-rotulo">Número Mágico</span>
+            <span class="panel-label" id="qm-numero-rotulo">Número mágico</span>
             <output class="magic-value is-hidden" id="qm-numero" aria-labelledby="qm-numero-rotulo">???</output>
             <button class="btn btn-small" type="button" id="qm-mostrar" aria-pressed="false">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
-              <span id="qm-mostrar-texto">Mostrar Número Mágico</span>
+              <span id="qm-mostrar-texto">Mostrar número mágico</span>
             </button>
           </div>
         </aside>
@@ -359,7 +331,7 @@
             </div>
             <p class="tt-feedback" id="tt-retorno" aria-live="polite"></p>
             <div class="keypad keypad--phone" id="tt-teclado" role="group" aria-label="Teclado numérico">
-              <button class="key" type="button" data-key="1">1</button><button class="key" type="button" data-key="2">2</button><button class="key" type="button" data-key="3">3</button><button class="key" type="button" data-key="4">4</button><button class="key" type="button" data-key="5">5</button><button class="key" type="button" data-key="6">6</button><button class="key" type="button" data-key="7">7</button><button class="key" type="button" data-key="8">8</button><button class="key" type="button" data-key="9">9</button><button class="key key--soft" type="button" data-key="apagar" aria-label="Apagar">⌫</button><button class="key" type="button" data-key="0">0</button><button class="key key--ok" type="button" data-key="ok">OK</button>
+              <button class="key" type="button" data-key="1">1</button><button class="key" type="button" data-key="2">2</button><button class="key" type="button" data-key="3">3</button><button class="key" type="button" data-key="4">4</button><button class="key" type="button" data-key="5">5</button><button class="key" type="button" data-key="6">6</button><button class="key" type="button" data-key="7">7</button><button class="key" type="button" data-key="8">8</button><button class="key" type="button" data-key="9">9</button><button class="key key--soft" type="button" data-key="apagar"><span aria-hidden="true">⌫ </span>Apagar</button><button class="key" type="button" data-key="0">0</button><button class="key key--ok" type="button" data-key="ok">Responder</button>
             </div>
           </div>
           <p class="game-status" id="tt-status" aria-live="polite"></p>
@@ -418,78 +390,93 @@
     </section>
 
     <!-- =============================================================
-         MODO PROFESSOR: link e código do mesmo desafio para a turma
+         MODO PROFESSOR: crie uma sala (link e código da mesma partida)
          ============================================================= -->
     <section class="screen screen-page" data-screen="professor" aria-labelledby="titulo-prof" hidden>
-      <a class="crumb crumb--page" href="#/"><span class="crumb-arrow" aria-hidden="true">‹</span> Início</a>
-      <h1 id="titulo-prof" class="menu-title" tabindex="-1" data-autofocus>Modo Professor</h1>
-      <p class="page-lead">Escolha o jogo, o modo e a dificuldade. Você recebe um link e um código curto, e toda a turma joga exatamente a mesma partida.</p>
+      <a class="back-link" href="#/"><svg class="back-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg><span>Início</span></a>
+      <h1 id="titulo-prof" class="page-title" tabindex="-1" data-autofocus>Modo professor</h1>
+      <p class="page-sub">Crie uma sala: todos os alunos jogam a mesma partida.</p>
 
-      <form class="page-card prof-form" id="prof-form">
-        <label class="field"><span>Jogo</span><select id="prof-jogo"></select></label>
+      <form class="prof-form" id="prof-form">
+        <label class="field field--game"><span class="field-label">Jogo</span>
+          <span class="select-box"><span class="game-tile game-tile--sel" id="prof-jogo-arte" aria-hidden="true"></span><select id="prof-jogo"></select><svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg></span></label>
         <div class="prof-fields">
-          <label class="field" id="prof-modo-campo"><span id="prof-modo-rotulo">Modo</span><select id="prof-modo"></select></label>
-          <label class="field" id="prof-nivel-campo"><span>Dificuldade</span><select id="prof-nivel"></select></label>
+          <label class="field" id="prof-modo-campo"><span class="field-label" id="prof-modo-rotulo">Modo</span><span class="select-box"><select id="prof-modo"></select><svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg></span></label>
+          <label class="field" id="prof-nivel-campo"><span class="field-label">Dificuldade</span><span class="select-box"><select id="prof-nivel"></select><svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg></span></label>
         </div>
+
+        <section class="prof-result" id="prof-resultado" aria-labelledby="prof-codigo-rotulo" hidden>
+          <div class="code-card">
+            <p class="code-card-label" id="prof-codigo-rotulo">Código da sala</p>
+            <p class="class-code" id="prof-codigo" aria-live="polite"></p>
+          </div>
+          <p class="prof-desc" id="prof-descricao"></p>
+          <div class="pair">
+            <button class="btn" type="button" id="prof-copiar-link">Copiar link</button>
+            <button class="btn" type="button" id="prof-compartilhar" hidden>Compartilhar</button>
+            <button class="btn" type="button" id="prof-copiar-codigo">Copiar código</button>
+          </div>
+          <label class="field field-wide"><span class="field-label">Link da sala</span><input id="prof-link" type="text" readonly></label>
+          <p class="prof-bncc-line" id="prof-bncc-codigos"></p>
+          <a class="text-link" id="prof-abrir" href="#/">Testar a sala</a>
+          <p class="prof-note">Os alunos abrem o link ou digitam o código no menu (o marcador azul), em <strong>Tenho um código</strong>. Cada um vê o próprio tempo no fim; nada é enviado pela internet.</p>
+        </section>
+
         <section class="prof-bncc" id="prof-bncc" aria-labelledby="prof-bncc-titulo">
-          <h2 class="prof-bncc-title" id="prof-bncc-titulo">Habilidades da BNCC desta partida</h2>
+          <h2 class="section-title" id="prof-bncc-titulo">Habilidades da BNCC</h2>
           <p class="bncc-intro" id="prof-bncc-nota" hidden></p>
           <div id="prof-bncc-lista"></div>
         </section>
-        <button class="btn btn-primary" type="submit">Gerar desafio</button>
+
+        <div class="prof-history" id="prof-historico" hidden></div>
+        <div class="sticky-play"><button class="btn-play" type="submit" id="prof-criar">Criar sala</button></div>
       </form>
-
-      <section class="page-card prof-result" id="prof-resultado" aria-labelledby="prof-codigo-rotulo" hidden>
-        <p class="prof-label" id="prof-codigo-rotulo">Código curto</p>
-        <div class="code-show">
-          <p class="class-code" id="prof-codigo" aria-live="polite"></p>
-          <button class="btn" type="button" id="prof-copiar-codigo">Copiar código</button>
-        </div>
-        <p class="prof-desc" id="prof-descricao"></p>
-        <p class="prof-bncc-line" id="prof-bncc-codigos"></p>
-        <label class="field field-wide"><span>Link direto</span><input id="prof-link" type="text" readonly></label>
-        <div class="prof-actions">
-          <button class="btn btn-primary" type="button" id="prof-copiar-link">Copiar link</button>
-          <button class="btn" type="button" id="prof-compartilhar" hidden>Compartilhar</button>
-          <a class="btn btn-quiet" id="prof-abrir" href="#/">Testar o desafio</a>
-        </div>
-        <p class="prof-note">Os alunos abrem o link ou digitam o código no menu (as três listras), em <strong>Tenho um código</strong>. Cada um vê o próprio tempo no fim; nada é enviado pela internet.</p>
-      </section>
-
-      <div class="page-card prof-history" id="prof-historico" hidden></div>
     </section>
 
     <!-- =============================================================
-         MEU PROGRESSO (tudo só neste aparelho)
+         ESTATÍSTICAS E MEU PROGRESSO (tudo só neste aparelho)
+         Uma tela com duas vistas: #/progresso/estatisticas e #/progresso.
          ============================================================= -->
-    <section class="screen screen-page" data-screen="progresso" aria-labelledby="titulo-prog" hidden>
-      <a class="crumb crumb--page" href="#/"><span class="crumb-arrow" aria-hidden="true">‹</span> Início</a>
-      <h1 id="titulo-prog" class="menu-title" tabindex="-1" data-autofocus>Meu Progresso</h1>
-      <p class="page-lead">Tudo fica guardado só neste aparelho.</p>
+    <section class="screen screen-page screen-progress" data-screen="progresso" data-view="progresso" aria-labelledby="titulo-prog" hidden>
+      <a class="back-link" href="#/"><svg class="back-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg><span>Início</span></a>
+      <h1 id="titulo-prog" class="page-title" tabindex="-1" data-autofocus>Meu progresso</h1>
+      <p class="page-sub" id="progresso-sub">Bolinhas: Fácil, Médio e Difícil</p>
 
-      <div class="stat-grid" id="progresso-resumo"></div>
+      <!-- Vista "Estatísticas" -->
+      <div class="view-stats">
+        <div class="stats3" id="progresso-resumo"></div>
+        <section class="card week-card" aria-labelledby="progresso-semana-titulo">
+          <h2 class="card-title" id="progresso-semana-titulo">Esta semana</h2>
+          <div class="week-bars" id="progresso-semana"></div>
+        </section>
+        <h2 class="section-title" id="progresso-jogos-titulo" tabindex="-1">Partidas por jogo</h2>
+        <ul class="row-list" id="progresso-partidas"></ul>
+        <section class="card" aria-labelledby="progresso-dias-titulo">
+          <h2 class="card-title" id="progresso-dias-titulo">Últimos 28 dias</h2>
+          <div class="day-grid" id="progresso-dias"></div>
+          <p class="day-legend" aria-hidden="true">
+            <span class="lv0"></span>nenhuma <span class="lv1"></span>1 partida <span class="lv2"></span>2 ou 3 <span class="lv3"></span>4 ou mais <span class="lv0 has-daily"></span>desafio do dia
+          </p>
+        </section>
+        <section class="card backup-card" aria-labelledby="progresso-backup-titulo">
+          <h2 class="card-title" id="progresso-backup-titulo">Guardar, levar ou zerar</h2>
+          <p class="prof-note">Exporte um arquivo para guardar uma cópia ou levar o progresso para outro aparelho. Importar troca o progresso deste aparelho pelo do arquivo.</p>
+          <div class="prof-actions">
+            <button class="btn" type="button" id="progresso-exportar">Exportar progresso</button>
+            <button class="btn" type="button" id="progresso-importar">Importar arquivo</button>
+            <input type="file" id="progresso-arquivo" accept="application/json,.json" hidden>
+            <button class="btn btn-danger" type="button" id="progresso-zerar">Zerar estatísticas</button>
+          </div>
+        </section>
+      </div>
 
-      <section class="page-card" aria-labelledby="progresso-dias-titulo">
-        <h2 class="progress-subtitle" id="progresso-dias-titulo">Últimos 28 dias</h2>
-        <div class="day-grid" id="progresso-dias"></div>
-        <p class="day-legend" aria-hidden="true">
-          <span class="lv0"></span>nenhuma <span class="lv1"></span>1 partida <span class="lv2"></span>2 ou 3 <span class="lv3"></span>4 ou mais <span class="lv0 has-daily"></span>desafio do dia
-        </p>
-      </section>
-
-      <h2 class="progress-subtitle progress-subtitle--out" id="progresso-jogos-titulo" tabindex="-1">Recordes e partidas por jogo</h2>
-      <div class="game-stats" id="progresso-jogos"></div>
-
-      <section class="page-card backup-card" aria-labelledby="progresso-backup-titulo">
-        <h2 class="progress-subtitle" id="progresso-backup-titulo">Guardar, levar ou zerar</h2>
-        <p class="prof-note">Exporte um arquivo para guardar uma cópia ou levar o progresso para outro aparelho. Importar troca o progresso deste aparelho pelo do arquivo.</p>
-        <div class="prof-actions">
-          <button class="btn" type="button" id="progresso-exportar">Exportar progresso</button>
-          <button class="btn" type="button" id="progresso-importar">Importar arquivo</button>
-          <input type="file" id="progresso-arquivo" accept="application/json,.json" hidden>
-          <button class="btn btn-danger" type="button" id="progresso-zerar">Zerar estatísticas</button>
-        </div>
-      </section>
+      <!-- Vista "Meu progresso" -->
+      <div class="view-progress">
+        <div class="streak-card" id="progresso-sequencia"></div>
+        <h2 class="visually-hidden" id="progresso-recordes-titulo">Recordes por jogo</h2>
+        <div class="row-list" id="progresso-jogos"></div>
+        <p class="page-note"><a class="text-link" href="#/progresso/estatisticas">Ver estatísticas, exportar ou zerar</a></p>
+      </div>
     </section>
   </main>
 
@@ -555,7 +542,7 @@
         <ol class="help-steps">
           <li>Arraste uma peça da bandeja até um encaixe do triângulo. Se preferir, toque na peça e depois no encaixe.</li>
           <li>Gire a peça com os botões de girar, com dois toques (ou clique duplo), com o clique direito ou com a tecla <kbd>R</kbd>. Cada giro é de 60°: a peça pode apontar para cima ou para baixo.</li>
-          <li>Cada lado com uma conta deve encostar no lado com o resultado dela, inclusive nos números fixos da borda. No modo <strong>Misto</strong>, as quatro operações aparecem juntas.</li>
+          <li>Lados que se encostam precisam dar o mesmo resultado: a conta encosta no número dela ou em outra conta de mesmo valor (<strong>3×7</strong> encosta em <strong>21</strong> ou em <strong>18+3</strong>). Nas bordas, a conta encosta no número impresso na moldura. No modo <strong>Misto</strong>, as quatro operações aparecem juntas.</li>
           <li>Você pode colocar qualquer peça em qualquer encaixe. Quando os 16 encaixes estiverem cheios, a borda acende: <strong class="txt-bad">vermelha</strong> se houver encaixe errado, <strong class="txt-ok">verde</strong> quando tudo estiver certo.</li>
           <li>Travou? Toque em <strong>Onde vai a peça?</strong>: uma peça e o encaixe dela piscam juntos.</li>
         </ol>
@@ -732,10 +719,10 @@
         </figure>
         <ol class="help-steps">
           <li>Monte a fila do <strong>Início</strong> até o <strong>Fim</strong> colocando os dominós da mão nos espaços numerados.</li>
-          <li>As pontas que se encostam precisam combinar. Em <strong>Mesmos dados</strong>, dois gráficos diferentes com os mesmos números. Em <strong>Gráfico e tabela</strong>, o gráfico e a tabela dos seus números. Em <strong>Para que serve</strong>, o gráfico e a situação em que ele é o mais indicado.</li>
+          <li>As pontas que se encostam precisam combinar. Em <strong>Gráfico e Gráfico</strong>, dois gráficos diferentes com os mesmos números. Em <strong>Gráfico e Tabela</strong>, o gráfico e a tabela dos seus números. Em <strong>Gráfico e Situação</strong>, o gráfico e a situação em que ele é o mais indicado.</li>
           <li>As cores mostram as categorias (a legenda fica acima da fila). No gráfico pictórico, olhe quanto vale cada figura; meia figura vale a metade.</li>
           <li>Arraste a peça ou toque nela e depois num espaço. Para trocar os lados de um dominó, use <strong>Virar</strong>, dois toques, o clique direito ou a tecla <kbd>R</kbd>.</li>
-          <li><strong>Fácil</strong>: 4 peças e números até 6. <strong>Médio</strong>: 6 peças, escala de 2 em 2 e gráfico de setores. <strong>Difícil</strong>: 8 peças, escala de 5 em 5 e porcentagens (no <strong>Para que serve</strong>, histograma, dispersão e colunas empilhadas).</li>
+          <li><strong>Fácil</strong>: 4 peças e números até 6. <strong>Médio</strong>: 6 peças, escala de 2 em 2 e gráfico de setores. <strong>Difícil</strong>: 8 peças, escala de 5 em 5 e porcentagens (no <strong>Gráfico e Situação</strong>, histograma, dispersão e colunas empilhadas).</li>
           <li>Com todos os espaços cheios, a fila acende: <strong class="txt-bad">vermelha</strong> se algum encontro não combinar, <strong class="txt-ok">verde</strong> quando estiver tudo certo. Travou? <strong>Onde vai a peça?</strong> faz uma peça e o seu espaço piscarem juntos.</li>
         </ol>
       </div>
@@ -759,12 +746,12 @@
           <figcaption>Colunas com <strong>2, 6 e 4</strong> blocos: são 12 blocos ao todo. Dois blocos passam da coluna mais alta para a mais baixa e as três ficam com <strong>4</strong>. Essa é a média.</figcaption>
         </figure>
         <ol class="help-steps">
-          <li>Cada coluna de blocos é um dado de uma pesquisa: as figurinhas de um amigo, os gols de um jogo, os copos de água de um dia. No <strong>Agrupe</strong>, cada bolinha é uma pessoa.</li>
-          <li><strong>Nivele (média)</strong>: mova blocos até todas as colunas ficarem da mesma altura. O total de blocos nunca muda, e a altura final é a média.</li>
-          <li><strong>Ordene (mediana)</strong>: troque as colunas de lugar até ficarem da menor para a maior e toque na do meio. Se o número de colunas for par, há duas no meio: nivele só essas duas.</li>
-          <li><strong>Agrupe (moda)</strong>: leve cada bolinha até o seu número na reta. A pilha mais alta é a moda, e pode haver duas.</li>
+          <li>Cada coluna de blocos é um dado de uma pesquisa: as figurinhas de um amigo, os gols de um jogo, os copos de água de um dia. No <strong>Agrupe a moda</strong>, cada bolinha é uma pessoa.</li>
+          <li><strong>Nivele a média</strong>: mova blocos até todas as colunas ficarem da mesma altura. O total de blocos nunca muda, e a altura final é a média.</li>
+          <li><strong>Ordene a mediana</strong>: troque as colunas de lugar até ficarem da menor para a maior e toque na do meio. Se o número de colunas for par, há duas no meio: nivele só essas duas.</li>
+          <li><strong>Agrupe a moda</strong>: leve cada bolinha até o seu número na reta. A pilha mais alta é a moda, e pode haver duas.</li>
           <li>Toque numa coluna (ou bolinha) e depois no destino, ou arraste. No teclado, use as setas e <kbd>Enter</kbd>. Quando a resposta tem meio bloco, toque em <strong>½ Partir bloco</strong> antes de mover.</li>
-          <li><strong>Fácil</strong>: poucas colunas e números até 9. <strong>Médio</strong>: mais colunas, valores repetidos e, no Nivele, você prevê a média antes. <strong>Difícil</strong>: um valor bem diferente dos outros, meio bloco e a pergunta "média ou mediana?". Menos movimentos e nenhum erro dão mais estrelas.</li>
+          <li><strong>Fácil</strong>: poucas colunas e números até 9. <strong>Médio</strong>: mais colunas, valores repetidos e, no Nivele a média, você prevê a média antes. <strong>Difícil</strong>: um valor bem diferente dos outros, meio bloco e a pergunta "média ou mediana?". Menos movimentos e nenhum erro dão mais estrelas.</li>
         </ol>
       </div>
       <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
@@ -772,23 +759,26 @@
   </dialog>
 
   <!-- =============================================================
-       JANELA: CONCLUSÃO (todos os jogos)
+       JANELA: VITÓRIA (todos os jogos), em tela cheia com confete
        ============================================================= -->
-  <dialog class="dialog dialog-win" id="vitoria" aria-labelledby="vitoria-titulo">
+  <dialog class="dialog dialog-win" id="vitoria" aria-labelledby="vitoria-titulo" aria-describedby="vitoria-texto">
     <div class="dialog-inner">
-      <p class="done-title" id="vitoria-titulo">CONCLUÍDO!</p>
+      <span class="game-tile game-tile--win" id="vitoria-arte" aria-hidden="true"></span>
+      <h2 class="win-title" id="vitoria-titulo">Muito bem!</h2>
       <p class="win-text" id="vitoria-texto"></p>
-      <ul class="win-badges" id="vitoria-selos" hidden></ul>
       <dl class="win-stats">
-        <div><dt>Tempo</dt><dd id="vitoria-tempo">00:00</dd></div>
+        <div><dt>tempo</dt><dd id="vitoria-tempo">00:00</dd></div>
+        <div><dt id="vitoria-dicas-rotulo">dicas</dt><dd id="vitoria-dicas">0</dd></div>
         <div id="vitoria-extra-caixa"><dt id="vitoria-extra-rotulo"></dt><dd id="vitoria-extra"></dd></div>
-        <div><dt id="vitoria-dicas-rotulo">Dicas usadas</dt><dd id="vitoria-dicas">0</dd></div>
+        <div class="win-record" id="vitoria-recorde" hidden><dt>novo recorde</dt><dd><span aria-hidden="true">★</span><span class="visually-hidden">sim</span></dd></div>
       </dl>
+      <ul class="win-badges" id="vitoria-selos" hidden></ul>
       <p class="win-challenge" id="vitoria-desafio" hidden></p>
-      <div class="done-actions">
-        <button class="btn btn-primary" type="button" data-action="novamente">Jogar novamente</button>
-        <button class="btn btn-primary" type="button" data-action="inicio" hidden>Voltar ao início</button>
-        <button class="btn" type="button" data-action="novo-modo">Trocar modo</button>
+      <div class="win-actions done-actions">
+        <button class="btn btn-primary btn-block" type="button" data-action="novamente">Jogar novamente</button>
+        <button class="btn btn-primary btn-block" type="button" data-action="inicio" hidden>Voltar ao início</button>
+        <button class="btn btn-block" type="button" data-action="novo-modo">Trocar modo</button>
+        <button class="btn btn-block btn-soft" type="button" data-action="sair">Voltar ao início</button>
       </div>
     </div>
   </dialog>
@@ -796,19 +786,20 @@
   <!-- =============================================================
        JANELA: PAUSA (o cronômetro para enquanto ela estiver aberta)
        ============================================================= -->
-  <dialog class="dialog dialog-pause" id="pausa" aria-labelledby="pausa-titulo">
+  <dialog class="dialog dialog-small dialog-pause" id="pausa" aria-labelledby="pausa-titulo" aria-describedby="pausa-texto">
     <div class="dialog-inner">
-      <p class="pause-title" id="pausa-titulo">Jogo pausado</p>
-      <p class="pause-game" id="pausa-jogo"></p>
-      <p class="pause-time">Tempo até agora: <strong id="pausa-tempo">00:00</strong></p>
+      <h2 class="dialog-title" id="pausa-titulo">Jogo pausado</h2>
+      <p class="visually-hidden" id="pausa-jogo"></p>
+      <p class="dialog-text" id="pausa-texto">O tempo está parado em <strong id="pausa-tempo">00:00</strong>. Suas casas continuam guardadas.</p>
       <p class="pause-record">Recorde: <strong id="pausa-recorde">ainda não tem</strong></p>
-      <div class="done-actions">
-        <button class="btn btn-primary" type="button" data-close>Continuar</button>
-        <button class="btn" type="button" data-action="novo-modo">Trocar modo ou nível</button>
+      <div class="dialog-actions">
+        <button class="btn btn-primary btn-block" type="button" data-close>Continuar</button>
+        <button class="btn btn-block" type="button" data-action="recomecar"><svg class="icon" viewBox="0 0 26 26" aria-hidden="true"><path d="M21 13 A8 8 0 1 1 17 6"/><path d="M17 1 V7 H23"/></svg>Recomeçar</button>
+        <button class="btn btn-block" type="button" data-action="inicio">Voltar ao início</button>
       </div>
       <div class="pause-extras">
-        <button class="btn btn-small btn-quiet" type="button" id="pausa-som" aria-pressed="true">Som: ligado</button>
-        <button class="btn btn-small btn-quiet" type="button" data-action="recomecar">Recomeçar a partida</button>
+        <button class="btn-quiet" type="button" id="pausa-som" aria-pressed="true">Som: ligado</button>
+        <button class="btn-quiet" type="button" data-action="novo-modo">Trocar modo ou nível</button>
       </div>
     </div>
   </dialog>
@@ -825,74 +816,61 @@
   </dialog>
 
   <!-- =============================================================
-       MENU (gaveta das três listras). Os itens mudam conforme a tela:
-       data-ctx="jogo" só dentro de uma partida; "fora" só fora dela.
+       MENU: folha de caderno com espiral que entra pela direita.
+       Os itens mudam conforme a tela: data-ctx="jogo" só dentro de uma
+       partida; "fora" só fora dela (js/core/drawer.js).
        ============================================================= -->
   <dialog class="drawer" id="menu-gaveta" aria-labelledby="gaveta-titulo">
     <div class="drawer-inner">
-      <div class="drawer-head">
-        <h2 class="drawer-title" id="gaveta-titulo">Menu</h2>
-        <button class="peg peg-round peg-small" type="button" data-close aria-label="Fechar menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      </div>
-      <nav aria-labelledby="gaveta-titulo">
-        <div class="drawer-group" data-ctx="jogo">
-          <p class="drawer-label">Partida</p>
-          <button class="menu-item" type="button" data-menu="dica"><span class="mi-icon" style="--mi:var(--c-sun)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><span class="mi-text">Dica</span><span class="mi-value" id="menu-dicas"></span></button>
-          <button class="menu-item" type="button" data-menu="recomecar"><span class="mi-icon" style="--mi:var(--c-coral)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg></span><span class="mi-text">Recomeçar</span></button>
-          <button class="menu-item" type="button" data-menu="pausar" data-pause><span class="mi-icon" style="--mi:var(--c-sky)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></span><span class="mi-text">Pausar</span></button>
-        </div>
-        <div class="drawer-group" data-ctx="fora">
-          <p class="drawer-label">Você</p>
-          <a class="menu-item" href="#/progresso/estatisticas" data-menu="link"><span class="mi-icon" style="--mi:var(--c-grape)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-8"/></svg></span><span class="mi-text">Estatísticas</span></a>
-          <a class="menu-item" href="#/progresso" data-menu="link"><span class="mi-icon" style="--mi:var(--c-teal)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><span class="mi-text">Meu progresso</span></a>
-          <a class="menu-item" href="#/professor" data-menu="link"><span class="mi-icon" style="--mi:var(--c-orange)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20c0-4 4-6 8-6s8 2 8 6M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg></span><span class="mi-text">Modo professor</span></a>
-          <button class="menu-item" type="button" data-menu="codigo"><span class="mi-icon" style="--mi:var(--c-lime)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4zM8 11h.01M12 11h.01M16 11h.01"/></svg></span><span class="mi-text">Tenho um código</span></button>
-        </div>
-        <div class="drawer-group">
-          <p class="drawer-label">Ajustes</p>
-          <button class="menu-item" type="button" id="btn-som" role="switch" aria-checked="true"><span class="mi-icon" style="--mi:var(--c-mint)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></span><span class="mi-text">Som</span><span class="mi-switch" aria-hidden="true"></span></button>
-          <button class="menu-item" type="button" id="btn-tema"><span class="mi-icon" style="--mi:var(--c-navy-icon)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></span><span class="mi-text">Tema</span><span class="mi-value" id="tema-valor">Claro</span></button>
-          <button class="menu-item" type="button" data-menu="ajuda"><span class="mi-icon" style="--mi:var(--c-pink)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 17h.01M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/></svg></span><span class="mi-text">Ajuda</span></button>
-          <button class="menu-item" type="button" id="btn-instalar" data-ctx="fora" hidden><span class="mi-icon" style="--mi:var(--c-sky)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="mi-text">Instalar aplicativo</span></button>
-        </div>
-        <div class="drawer-group" data-ctx="jogo">
-          <p class="drawer-label">Navegação</p>
-          <a class="menu-item" href="#/" data-menu="voltar"><span class="mi-icon" style="--mi:var(--c-slate)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span><span class="mi-text" id="menu-voltar-jogo">Voltar à categoria</span></a>
-        </div>
+      <span class="drawer-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <button class="bookmark bookmark--open" type="button" data-close aria-label="Fechar menu"><span class="bookmark-ribbon" aria-hidden="true"><i></i><b></b></span></button>
+      <h2 class="drawer-title" id="gaveta-titulo">Menu</h2>
+      <p class="drawer-sub" id="gaveta-sub">Jogos de matemática</p>
+      <nav class="drawer-nav" aria-labelledby="gaveta-titulo">
+          <button class="menu-item" type="button" data-menu="dica" data-ctx="jogo"><span class="mi-icon" style="--mi: var(--mark)" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M13 2 C7 2 4 6 4 10 C4 13 6 15 7.5 17 V20 H18.5 V17 C20 15 22 13 22 10 C22 6 19 2 13 2Z"/><rect x="8" y="22" width="10" height="3" rx="1.5"/></svg></span><span class="mi-label"><span class="mi-text">Dica</span><span class="mi-sub">Mostra uma casa</span></span><span class="mi-badge" id="menu-dicas">0</span></button>
+          <button class="menu-item" type="button" data-menu="ajuda" data-ctx="jogo"><span class="mi-icon" style="--mi: #12a4c6" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M9 9.2a4 4 0 1 1 6.2 3.3c-1.4 1-2.2 1.6-2.2 3.3v.7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="13" cy="21.5" r="2.2"/></svg></span><span class="mi-label"><span class="mi-text">Como jogar</span><span class="mi-sub">Veja a regra de novo</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></button>
+          <a class="menu-item" href="#/progresso/estatisticas" data-menu="link" data-ctx="fora"><span class="mi-icon" style="--mi: #2f9e44" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><rect x="2" y="14" width="5" height="10" rx="1.5"/><rect x="10.5" y="6" width="5" height="18" rx="1.5"/><rect x="19" y="10" width="5" height="14" rx="1.5"/></svg></span><span class="mi-label"><span class="mi-text">Estatísticas</span><span class="mi-sub">Seus números e gráficos</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></a>
+          <a class="menu-item" href="#/progresso" data-menu="link" data-ctx="fora"><span class="mi-icon" style="--mi: #f2b807" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 L9 13 L14 17 L23 5"/><path d="M16 5 H23 V12"/></svg></span><span class="mi-label"><span class="mi-text">Meu progresso</span><span class="mi-sub">O que você já conquistou</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></a>
+          <a class="menu-item" href="#/professor" data-menu="link" data-ctx="fora"><span class="mi-icon" style="--mi: #2f6fe4" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M13 3 L25 9 L13 15 L1 9Z"/><path d="M6 13 V18 C6 21 20 21 20 18 V13 L13 16.5Z"/></svg></span><span class="mi-label"><span class="mi-text">Modo professor</span><span class="mi-sub">Crie uma sala</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></a>
+          <button class="menu-item" type="button" data-menu="codigo" data-ctx="fora"><span class="mi-icon" style="--mi: #12a4c6" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="3" y="6" width="20" height="14" rx="3"/><path d="M8 13 H8.1 M13 13 H13.1 M18 13 H18.1"/></svg></span><span class="mi-label"><span class="mi-text">Tenho um código</span><span class="mi-sub">Entre numa sala</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></button>
+          <button class="menu-item" type="button" id="btn-som" role="switch" aria-checked="true"><span class="mi-icon" style="--mi: #e0457b" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M3 10 H8 L14 5 V21 L8 16 H3Z"/><path d="M18 9 C21 12 21 14 18 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="mi-label"><span class="mi-text">Som</span><span class="mi-sub">Efeitos e música</span></span><span class="mi-switch" aria-hidden="true"></span></button>
+          <button class="menu-item" type="button" id="btn-tema" role="switch" aria-checked="false"><span class="mi-icon" style="--mi: #8a4de0" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M20 17 A10 10 0 1 1 10 3 A8 8 0 0 0 20 17Z"/></svg></span><span class="mi-label"><span class="mi-text">Tema escuro</span></span><span class="mi-switch" aria-hidden="true"></span></button>
+          <button class="menu-item" type="button" data-menu="recomecar" data-ctx="jogo"><span class="mi-icon" style="--mi: #f2782a" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13 A8 8 0 1 1 17 6"/><path d="M17 1 V7 H23"/></svg></span><span class="mi-label"><span class="mi-text">Recomeçar</span><span class="mi-sub">Nova partida</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></button>
+          <button class="menu-item" type="button" data-menu="pausar" data-pause data-ctx="jogo"><span class="mi-icon" style="--mi: #8fb4ff" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><rect x="5" y="4" width="6" height="18" rx="2"/><rect x="15" y="4" width="6" height="18" rx="2"/></svg></span><span class="mi-label"><span class="mi-text">Pausar</span><span class="mi-sub">O tempo para de contar</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></button>
+          <a class="menu-item" href="#/" data-menu="voltar" data-ctx="jogo"><span class="mi-icon" style="--mi: #fff" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M13 3 L25 13 H21 V23 H15 V16 H11 V23 H5 V13 H1Z"/></svg></span><span class="mi-label"><span class="mi-text">Voltar ao início</span><span class="mi-sub">Sai deste jogo</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></a>
+          <button class="menu-item" type="button" data-menu="ajuda" data-ctx="fora"><span class="mi-icon" style="--mi: #ff9cc0" aria-hidden="true"><svg viewBox="0 0 26 26" fill="currentColor"><path d="M9 9.2a4 4 0 1 1 6.2 3.3c-1.4 1-2.2 1.6-2.2 3.3v.7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="13" cy="21.5" r="2.2"/></svg></span><span class="mi-label"><span class="mi-text">Ajuda</span><span class="mi-sub">Como usar o site</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></button>
+          <button class="menu-item" type="button" id="btn-instalar" data-ctx="fora" hidden><span class="mi-icon" style="--mi: #9be3a8" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3v13M7.5 11 13 16.5 18.5 11M4 22h18"/></svg></span><span class="mi-label"><span class="mi-text">Instalar aplicativo</span><span class="mi-sub">Abre sem o navegador</span></span><span class="mi-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span></button>
       </nav>
     </div>
   </dialog>
 
   <!-- JANELA: código de desafio do professor -->
-  <dialog class="dialog" id="codigo-dialog" aria-labelledby="codigo-titulo">
+  <dialog class="dialog dialog-small" id="codigo-dialog" aria-labelledby="codigo-titulo">
     <div class="dialog-inner">
       <h2 class="dialog-title" id="codigo-titulo">Tenho um código</h2>
       <form class="code-form" id="codigo-form" novalidate>
-        <label class="code-label" for="codigo-desafio">Digite o código que a professora passou para a turma.</label>
-        <div class="code-row">
-          <input id="codigo-desafio" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                 maxlength="20" placeholder="Ex.: QM-4X4-MED-8492" aria-describedby="codigo-erro">
-          <button class="btn btn-primary" type="submit">Abrir</button>
-        </div>
+        <label class="dialog-text" for="codigo-desafio">Digite o código que seu professor passou para entrar na sala.</label>
+        <input class="code-input" id="codigo-desafio" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               maxlength="20" placeholder="Ex.: QM-4X4-MED-8492" aria-describedby="codigo-erro">
         <p class="field-error" id="codigo-erro" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">Entrar na sala</button>
+        <button class="btn btn-block" type="button" data-close>Cancelar</button>
       </form>
-      <button class="btn btn-quiet" type="button" data-close>Cancelar</button>
     </div>
   </dialog>
 
   <!-- JANELA: ajuda geral (fora dos jogos) -->
-  <dialog class="dialog" id="ajuda-site" aria-labelledby="ajuda-site-titulo">
+  <dialog class="dialog dialog-small" id="ajuda-site" aria-labelledby="ajuda-site-titulo">
     <div class="dialog-inner">
-      <h2 class="dialog-title" id="ajuda-site-titulo">Como funciona</h2>
-      <ol class="help-steps">
-        <li>Escolha uma <strong>categoria</strong> no tabuleiro.</li>
-        <li>Toque na casa de um <strong>jogo</strong>.</li>
-        <li>Na carta do jogo, escolha o modo e o nível e toque em <strong>Jogar</strong>.</li>
+      <h2 class="dialog-title" id="ajuda-site-titulo">Como usar o site</h2>
+      <ol class="steps">
+        <li>Passe os jogos para o lado (ou use as setas) e toque em <strong>Jogar</strong>.</li>
+        <li>Na página do jogo, escolha as opções e toque em <strong>Jogar</strong> de novo.</li>
         <li>O <strong>Desafio do dia</strong> é igual para todo mundo e vale uma vez por dia.</li>
-        <li>Recebeu um código da professora? Abra o menu e toque em <strong>Tenho um código</strong>.</li>
+        <li>Recebeu um código do professor? Abra o menu (o marcador azul) e toque em <strong>Tenho um código</strong>.</li>
       </ol>
-      <p class="help-note">Tudo fica guardado só neste aparelho e funciona sem internet.</p>
-      <button class="btn btn-primary" type="button" data-close>Entendi</button>
+      <p class="dialog-text">Tudo fica guardado só neste aparelho e funciona sem internet.</p>
+      <button class="btn btn-primary btn-block" type="button" data-close>Entendi</button>
     </div>
   </dialog>
 

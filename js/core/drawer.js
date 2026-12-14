@@ -1,21 +1,24 @@
 /* =====================================================================
-   js/core/drawer.js — menu das três listras e relógio do topo
+   js/core/drawer.js — menu (folha de caderno que entra pela direita)
    ---------------------------------------------------------------------
+   O botão é o marcador de página azul (#marcador), pendurado no topo.
    Uma gaveta só (<dialog id="menu-gaveta">), com itens que dependem da
-   tela:
-     • dentro de uma partida: Dica, Recomeçar, Pausar, Som, Tema, Ajuda
-       e Voltar às categorias;
-     • fora dela: Estatísticas, Meu progresso, Modo professor, Tenho um
-       código, Som, Tema, Ajuda (e Instalar, quando o navegador deixa).
-   Estatísticas, Meu progresso e Modo professor nunca aparecem no jogo.
+   tela (data-ctx):
+     • dentro de uma partida ("Jogo"): Dica, Como jogar, Som, Tema
+       escuro, Recomeçar, Pausar e Voltar ao início;
+     • fora dela ("Menu"): Estatísticas, Meu progresso, Modo professor,
+       Tenho um código, Som, Tema escuro, Ajuda (e Instalar aplicativo,
+       quando o navegador deixa).
+   Estatísticas, Meu progresso e Modo professor nunca aparecem no jogo;
+   Dica, Recomeçar e Pausar nunca aparecem fora dele.
    Como é um <dialog> modal, o foco fica preso nela e Esc fecha.
-   Dica e Recomeçar apertam os botões da barra de baixo do jogo, então
-   seguem exatamente as mesmas regras (desafio do dia concluído etc.).
+   Dica e Recomeçar apertam os botões do dock do jogo, então seguem
+   exatamente as mesmas regras (desafio do dia concluído etc.).
    ===================================================================== */
 (function (JM) {
   'use strict';
 
-  const { $ } = JM.util;
+  const { $, $$ } = JM.util;
   const drawer = $('#menu-gaveta');
 
   const inGame = () => (document.body.dataset.screen || '').startsWith('jogo-');
@@ -26,21 +29,23 @@
   function open() {
     const game = inGame();
     drawer.dataset.mode = game ? 'jogo' : 'fora';
+    $('#gaveta-titulo').textContent = game ? 'Jogo' : 'Menu';
+    $('#gaveta-sub').textContent = game ? currentGame()?.name || '' : 'Jogos de matemática';
     if (game) {
-      const def = currentGame();
       const screen = gameScreen();
       const hint = $('.game-dock [data-hint]', screen);
       const restart = $('.game-dock [data-restart]', screen);
       const hintItem = $('[data-menu="dica"]', drawer);
       hintItem.hidden = !hint;
       hintItem.disabled = !hint || hint.disabled;
-      const used = Number($('.game-dock [data-hints]', screen)?.textContent || 0);
-      $('#menu-dicas').textContent = used ? `${used} ${used === 1 ? 'usada' : 'usadas'}` : '';
+      $('#menu-dicas').textContent = $('.game-dock [data-hints]', screen)?.textContent || '0';
       $('[data-menu="recomecar"]', drawer).hidden = !restart || restart.hidden;
-      const cat = def && JM.categories.ofGame(def);
-      $('[data-menu="voltar"]', drawer).href = cat ? `#/categoria/${cat.id}` : '#/';
     }
+    // O CSS esconde os itens do outro contexto ([data-mode] + [data-ctx]).
     JM.dialogs.open('menu-gaveta');
+    // Linha entre os itens: some depois do último que aparece.
+    const shown = $$('.menu-item', drawer).filter((item) => item.getClientRects().length);
+    shown.forEach((item, i) => item.classList.toggle('is-last', i === shown.length - 1));
   }
 
   document.addEventListener('click', (event) => {
@@ -70,24 +75,5 @@
     }
   });
 
-  /* ---------- Relógio do topo: "Dom, 13 dez · 00:48" ---------- */
-  const clean = (text) => text.replace('.', '').replace(/^./, (c) => c.toUpperCase());
-  function paintClock(now = new Date()) {
-    const el = $('#relogio');
-    if (!el) return;
-    const day = clean(now.toLocaleDateString('pt-BR', { weekday: 'short' }));
-    const month = now.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-    const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    el.textContent = `${day}, ${now.getDate()} ${month} · ${time}`;
-    el.dateTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${time}`;
-  }
-  paintClock();
-  // Acerta no começo de cada minuto e segue de minuto em minuto.
-  setTimeout(() => {
-    paintClock();
-    setInterval(paintClock, 60000);
-  }, (60 - new Date().getSeconds()) * 1000 + 50);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) paintClock(); });
-
-  JM.drawer = { open, paintClock };
+  JM.drawer = { open };
 })(window.JM);

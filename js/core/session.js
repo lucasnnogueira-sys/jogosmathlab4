@@ -124,6 +124,7 @@
     [s.screen, $('#vitoria')].forEach((root) => {
       $$('[data-action="novamente"]', root).forEach((b) => { b.hidden = locked; });
       $$('[data-action="inicio"]', root).forEach((b) => { b.hidden = !locked; });
+      $$('[data-action="sair"]', root).forEach((b) => { b.hidden = locked; });
     });
   }
 
@@ -340,14 +341,18 @@
 
     $('#vitoria-texto').textContent = result.text || def.winText?.(config) || `Você completou ${JM.catalog.describe(def, config)}.`;
     $('#vitoria-tempo').textContent = formatTime(ms);
-    $('#vitoria-dicas-rotulo').textContent = def.hintsLabel;
+    $('#vitoria-arte').setAttribute('style', JM.icons.style(def));
+    $('#vitoria-arte').innerHTML = JM.icons.art(def, true);
+    $('#vitoria-dicas-rotulo').textContent = errorsLabel ? (hints === 1 ? 'erro' : 'erros') : (hints === 1 ? 'dica' : 'dicas');
+    $('#vitoria-recorde').hidden = !rec.newTime;   // cartão amarelo ★ novo recorde
     $('#vitoria-dicas').textContent = String(hints);
     $('#vitoria-extra-caixa').hidden = !result.extraLabel;
     $('#vitoria-extra-rotulo').textContent = result.extraLabel || '';
     $('#vitoria-extra').textContent = result.extraValue ?? '';
     const list = $('#vitoria-selos');
-    list.replaceChildren(...badges.map((text) => htmlEl('li', '', text)));
-    list.hidden = !badges.length;
+    const others = badges.filter((text) => !/recorde/i.test(text));   // o recorde já tem o cartão ★
+    list.replaceChildren(...others.map((text) => htmlEl('li', '', text)));
+    list.hidden = !others.length;
     $('#vitoria-desafio').textContent = challenge;
     $('#vitoria-desafio').hidden = !challenge;
     setTimeout(() => {
@@ -372,7 +377,7 @@
     } else {
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action === 'novamente') again();
-      else if (action === 'inicio') {
+      else if (action === 'inicio' || action === 'sair') {
         JM.dialogs.closeAll();
         location.hash = '#/';
       }

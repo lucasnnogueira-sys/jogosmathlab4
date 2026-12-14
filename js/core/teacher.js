@@ -1,8 +1,8 @@
 /* =====================================================================
    js/core/teacher.js — tela "Modo Professor"
    ---------------------------------------------------------------------
-   A professora escolhe jogo, modo e dificuldade e toca em "Gerar
-   desafio". Aparecem o código curto (QM-4X4-MED-8492) e o link direto
+   A professora escolhe jogo, modo e dificuldade e toca em "Criar
+   sala". Aparecem o código curto (QM-4X4-MED-8492) e o link direto
    (…/?game=quadrado&mode=4x4&diff=medio&seed=PROF8492), cada um com o
    seu botão de copiar. Os últimos desafios gerados ficam listados.
    Abaixo das escolhas aparecem as habilidades da BNCC daquela partida.
@@ -43,6 +43,9 @@
 
   function fillModes() {
     const def = JM.catalog.byId(ui.game.value);
+    const art = $('#prof-jogo-arte', screen);
+    art.setAttribute('style', JM.icons.style(def));
+    art.innerHTML = JM.icons.art(def, true);
     ui.mode.replaceChildren();
     def.modes.forEach((m) => ui.mode.add(new Option(m.fullLabel || m.label, m.id)));
     ui.modeField.hidden = !def.modes.length;
@@ -85,6 +88,7 @@
     ui.open.href = `#/desafio/${challenge.code}`;
     ui.share.hidden = !navigator.share;
     ui.result.hidden = false;
+    $('#prof-criar', screen).textContent = 'Criar nova sala';
   }
 
   function renderHistory() {
@@ -93,7 +97,7 @@
     const challenges = codes.map((code) => JM.challenges.parseCode(code)).filter(Boolean);
     ui.history.hidden = !challenges.length;
     if (!challenges.length) return;
-    ui.history.appendChild(htmlEl('h2', 'progress-subtitle', 'Desafios gerados neste aparelho'));
+    ui.history.appendChild(htmlEl('h2', 'section-title', 'Salas criadas neste aparelho'));
     const list = htmlEl('ul', 'code-list');
     challenges.forEach((challenge) => {
       const item = htmlEl('li');
@@ -113,6 +117,7 @@
   ui.game.addEventListener('change', () => {
     fillModes();
     ui.result.hidden = true;
+    $('#prof-criar', screen).textContent = 'Criar sala';
   });
 
   ui.mode.addEventListener('change', renderSkills);

@@ -2,7 +2,7 @@
    js/core/theme.js — modo claro e modo escuro
    ---------------------------------------------------------------------
    O primeiro acesso segue o aparelho (prefers-color-scheme). Depois de
-   tocar no botão do cabeçalho, a escolha fica guardada ("jm:tema").
+   tocar no interruptor "Tema escuro" do menu, a escolha fica guardada ("jm:tema").
    Um script pequeno no <head> do index.html aplica o tema antes de a
    página aparecer, para não "piscar" claro antes de ficar escuro.
    ===================================================================== */
@@ -18,9 +18,8 @@
 
   function apply(dark) {
     root.dataset.theme = dark ? 'dark' : 'light';
-    $('#cor-tema')?.setAttribute('content', dark ? '#12302a' : '#bfe8d8');
-    const value = $('#tema-valor');   // item "Tema" do menu
-    if (value) value.textContent = dark ? 'Escuro' : 'Claro';
+    $('#cor-tema')?.setAttribute('content', dark ? '#14161c' : '#ffffff');
+    $('#btn-tema')?.setAttribute('aria-checked', String(dark));   // interruptor "Tema escuro" do menu
   }
 
   function toggle() {

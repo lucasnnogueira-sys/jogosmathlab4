@@ -1,12 +1,12 @@
 /* =====================================================================
    js/core/router.js — navegação por rotas com "#"
    ---------------------------------------------------------------------
-     #/                                tela inicial (categorias)
-     #/categoria/<id>                  tabuleiro de uma categoria
+     #/                                tela inicial (carrossel dos jogos)
+     #/categoria/<id>                  rota antiga: volta para a tela inicial
      #/desafio-do-dia                  partida do dia
      #/desafio/QM-4X4-MED-8492         desafio do professor
      #/professor                       gerar desafio para a turma
-     #/progresso[/estatisticas]        painel "Meu Progresso" (ou direto nos recordes)
+     #/progresso[/estatisticas]        Meu progresso (ou Estatísticas)
      #/<jogo>                          carta do jogo (modo, nível e Jogar)
      #/<jogo>/<modo>/<dificuldade>     partida (ex.: #/sudoku/6x6/facil)
    O "#" mantém tudo funcionando no GitHub Pages (sem servidor) e faz o
@@ -43,6 +43,7 @@
   }
 
   function play(def, config, moveFocus, forceNew = false) {
+    if (config.challengeType === 'livre') JM.store.set('ultimo-jogo', def.id);   // a tela inicial volta nele
     JM.screens.show(def.screen, moveFocus);
     JM.session.open(def, config, { forceNew });
   }
@@ -80,16 +81,12 @@
       JM.screens.show('professor', moveFocus);
       JM.teacher.show();
     } else if (route === 'progresso') {
-      JM.screens.show('progresso', moveFocus && rest[0] !== 'estatisticas');
-      JM.progress.render();
-      if (rest[0] === 'estatisticas') {
-        const target = document.getElementById('progresso-jogos-titulo');
-        target?.focus({ preventScroll: true });
-        target?.scrollIntoView({ block: 'start' });
-      }
+      JM.progress.render(rest[0] === 'estatisticas' ? 'estatisticas' : 'progresso');
+      JM.screens.show('progresso', moveFocus);
     } else if (route === 'categoria') {
-      if (JM.home.renderCategory(rest[0])) JM.screens.show('categoria', moveFocus);
-      else home(moveFocus);
+      // As categorias saíram: o endereço antigo vira a tela inicial (sem erro).
+      history.replaceState(null, '', `${location.pathname}${location.search}#/`);
+      home(moveFocus);
     } else {
       const def = JM.catalog.bySlug(route);
       if (!def) {
