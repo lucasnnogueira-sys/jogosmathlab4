@@ -25,15 +25,15 @@ js/core/                    sistemas compartilhados por todos os jogos
   game-kit.js               peças reutilizadas (arrastar e soltar, dicas, caixas de número)
   screens.js                troca de telas e barra comum dos jogos
   session.js                partida em andamento: cronômetro, auto-save, vitória
-  categories.js             categorias do tabuleiro e desenho de cada casa
-  home.js, menu.js          tela inicial, tabuleiro de cada categoria e carta do jogo
-  drawer.js                 menu das três listras (itens dentro e fora do jogo) e relógio do topo
+  icons.js                  cor e desenho de cada jogo (pedaço do próprio tabuleiro)
+  home.js, menu.js          tela inicial (carrossel e Desafio do dia) e carta do jogo
+  drawer.js                 menu (marcador de página e folha de caderno; itens dentro e fora do jogo)
   teacher.js, progress.js   Modo Professor e Meu Progresso
   router.js                 rotas com # (#/sudoku/9x9/medio…)
 js/games/                   um arquivo por jogo (number-grid.js é o motor do Sudoku e do Kakuro;
                             domino-chain.js, o dos dois dominós)
 js/main.js                  inicialização
-assets/fonts/               fontes Inter e Archivo Black (.woff) e as licenças
+assets/fonts/               fonte Inter (500 a 900, .woff2) e a licença
 assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
 testes/                     testes automáticos (não fazem parte do site; veja "Testes")
 ```
@@ -42,7 +42,7 @@ testes/                     testes automáticos (não fazem parte do site; veja 
 
 1. Envie todos os arquivos e pastas para o repositório, mantendo a estrutura acima.
 2. Em **Settings → Pages**, escolha a branch (por exemplo, `main`) e a pasta raiz.
-3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v15'` → `'v16'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
+3. **A cada versão nova**, troque `CACHE_VERSION` no `sw.js` (por exemplo, `'v16'` → `'v17'`). Sem isso, quem já abriu o site continua com a versão guardada no aparelho. Com a troca, quem estiver com o site aberto vê a faixa **Tem uma versão nova dos jogos** e escolhe a hora de atualizar.
    Os caches levam a pasta do site no nome (`jogos-matematicos-<pasta>-<versão>`): no GitHub Pages, jogoslabmath, jogosmathlab4 e jogos-de-matematica dividem o mesmo endereço, e cada service worker só apaga e só lê os caches do próprio site.
 
 ## Testes
@@ -71,12 +71,12 @@ O menu de cada jogo tem um bloco recolhido, **Para professores: habilidades da B
 | Sudoku | Competência específica de Matemática 2 (raciocínio lógico; o jogo não usa contas) |
 | Kakuro | EF03MA03, EF03MA11, EF04MA15 |
 | Trilha da tabuada | EF03MA03 + Médio e Difícil: EF04MA04, EF04MA15 |
-| Dominó dos gráficos | EF04MA27 + Mesmos dados: EF03MA27 · Gráfico e tabela: EF03MA27, EF03MA28 · Para que serve: EF07MA37, EF08MA23 · Médio: EF05MA24 · Difícil: EF05MA24, EF06MA32 |
-| Pilhas em equilíbrio | EF08MA25 + Nivele: EF07MA35 |
+| Dominó dos gráficos | EF04MA27 + Gráfico e Gráfico: EF03MA27 · Gráfico e Tabela: EF03MA27, EF03MA28 · Gráfico e Situação: EF07MA37, EF08MA23 · Médio: EF05MA24 · Difícil: EF05MA24, EF06MA32 |
+| Pilhas em equilíbrio | EF08MA25 + Nivele a média: EF07MA35 |
 
 ## Fonte e ícones
 
-- As fontes ficam em `assets/fonts/` e são ligadas no começo do `css/style.css` (`@font-face`): Inter no texto e Archivo Black nos títulos, nas casas do tabuleiro e no botão Jogar (as duas com licença OFL; a Archivo Black foi reduzida aos caracteres do português). Para trocar por outra (por exemplo, Nunito em `.woff2`), coloque os arquivos nessa pasta, ajuste o `@font-face` e a lista `PRECACHE` do `sw.js`. Se o arquivo faltar, o site usa a fonte do sistema.
+- A fonte fica em `assets/fonts/` e é ligada no começo do `css/style.css` (`@font-face`): só **Inter** (licença OFL), em `.woff2` com os caracteres do português, nos pesos 500, 600, 700, 800 e 900 (títulos em 900). Os arquivos foram gerados da Inter oficial com o `fontTools` (subconjunto + woff2). Nada vem de servidor externo e os cinco arquivos estão no `PRECACHE` do `sw.js`. Se um arquivo faltar, o site usa a fonte do sistema.
 - Os ícones ficam em `assets/icons/` e são listados no `manifest.json` e no `sw.js`.
 
 ## Celular primeiro
@@ -86,34 +86,40 @@ A maioria dos alunos joga no celular. O `js/core/util.js` marca o tipo de tela e
 | `data-layout` | Quando | O que muda |
 | --- | --- | --- |
 | `phone` | celular em pé (ou janela com até 700 px) | bandejas de peças fixas acima da barra de baixo, janelas que sobem da base |
-| `phone-land` | celular deitado (tela de toque baixa) | a barra de baixo vira uma coluna à direita e os tabuleiros cabem na altura; nas telas de navegação o título fica à esquerda e o tabuleiro à direita |
-| `wide` | computador e tablet | tabuleiro, carta e barra de baixo centralizados (até 560–600 px) |
+| `phone-land` | celular deitado (tela de toque baixa) | o dock vira uma coluna à direita, abaixo do marcador; no Triângulo e nos Dominós, tabuleiro à esquerda e peças à direita; na tela inicial, o carrossel à esquerda e o título à direita |
+| `wide` | computador e tablet | tela inicial, carta e dock centralizados (até 560 px); os jogos usam até 1000 px (tabuleiro e bandeja lado a lado) |
 
 - Botões marcados com `data-dock` no `index.html` (Virar, Girar, Devolver, ½ Partir) vão para a barra de baixo em qualquer tela (`syncDock` em `js/core/screens.js`).
 - Com `data-touch="1"`, o Quadrado mágico e a Pirâmide usam o teclado do jogo (`JM.kit.inputKeypad`) e o teclado do celular não abre (`inputmode="none"`).
 - Efeitos de passar o mouse ficam dentro de `@media (hover: hover)` para não "grudarem" no toque.
 - Os estilos ficam nas seções 32 e 33 do `css/style.css`.
 
-## Visual "tabuleiro" (sistema de peças)
+## Visual "Caderno refinado" (sistema de design)
 
-O site imita um tapete de corte verde com peças de jogo em cima. A tela inicial mostra o título **Jogos de matemática** e as categorias como casas de um tabuleiro de madeira; cada categoria abre o tabuleiro dos seus jogos e cada jogo abre uma **carta** (modo, nível, recorde e o botão **Jogar**).
+Papel quadriculado branco (grade de 24 px, linhas `#e6edf7`), tinta preta e só a fonte Inter. Tudo é preto e branco; as cores aparecem só nos jogos. Os estilos ficam na seção 33 do `css/style.css` e os tokens na seção 2.
 
 | Rota | Tela |
 | --- | --- |
-| `#/` | título, "O que vamos jogar?", categorias e Desafio do dia |
-| `#/categoria/<id>` | tabuleiro da categoria (`operacoes`, `logica`, `estatistica`) com o nome completo de cada jogo |
-| `#/<jogo>` | carta do jogo; o modo e o nível escolhidos ficam guardados (`jm:modo:<jogo>`, `jm:nivel:<jogo>`) |
-| `#/progresso/estatisticas` | Meu Progresso, já nos recordes |
+| `#/` | carrossel dos 9 jogos ("1 de 9", título, peça do jogo, descrição, Jogar) e o cartão do Desafio do dia |
+| `#/<jogo>` | carta do jogo: peça colorida, nome completo, opções, recorde e Jogar fixo embaixo (`jm:modo:<jogo>`, `jm:nivel:<jogo>`) |
+| `#/progresso` e `#/progresso/estatisticas` | Meu progresso (sequência, bolinhas por nível, recordes) e Estatísticas (números, semana, partidas por jogo, 28 dias, exportar) |
+| `#/categoria/<id>` | rota antiga: volta para `#/` sem erro |
 
-- **Categorias:** cada jogo diz a sua em `category` (no `registerGame`), e a cor da casa em `tone`. As categorias e os desenhos das casas ficam em `js/core/categories.js`. Uma categoria sem jogos (hoje, Geometria) aparece como casa vazia, "em breve", e não é clicável.
-- **Duas formas de peça, sem contorno tracejado:** em **relevo** (borda de baixo grossa, brilho no topo, sombra) para o que se toca, como botões, casas e a opção escolhida; **afundada** (sombra interna) para o que ainda não foi escolhido e para casas vazias.
-- **Cores com contraste:** cada cor de peça é um par `--c-<cor>` (fundo) e `--on-<cor>` (texto) na seção 2 do CSS. Coral e uva levam texto branco e são um tom mais fechados; laranja, sol, lima, menta, turquesa, céu e rosa levam texto azul-marinho. Todos passam no WCAG AA (4,5:1 no texto pequeno, 3:1 no grande). A palavra "MATEMÁTICA" do título é branca com contorno azul-marinho.
-- **Menu das três listras** (`js/core/drawer.js`, um `<dialog>` com o foco preso e Esc para fechar):
-  - dentro de uma partida: Dica, Recomeçar, Pausar, Som, Tema, Ajuda e Voltar à categoria;
-  - fora dela: Estatísticas, Meu progresso, Modo professor, Tenho um código, Som, Tema, Ajuda (e Instalar aplicativo, quando o navegador permite).
-  Estatísticas, Meu progresso e Modo professor nunca aparecem dentro do jogo. Dica e Recomeçar do menu apertam os botões da barra de baixo, então seguem as mesmas regras.
-- **Tema escuro:** o mesmo sistema, com o tapete verde bem escuro e a madeira mais fechada (tokens em `[data-theme="dark"]`).
-- Os estilos novos ficam na seção 33 do `css/style.css`.
+**Tokens** (claro → escuro): tinta `--ink` `#000` → `#f2f4f8`; texto suave `--soft` `#4a5160` → `#b9c0cc`; linha de decoração `--line` `#c8d0d8`; contorno de controles `--edge` `#7a8594` (3,7:1; a linha não passa de 3:1); papel `--paper` `#fff` → `#14161c`; cartão `--card` `#fff` → `#1e212a`; caneta `--pen` `#2347d9` → `#9db0ff`; marca-texto `--mark` `#ffe14d`; ok `--ok` `#18a148`; contorno padrão `--bw` 2,5 px. Os nomes antigos (`--text`, `--surface`, `--accent`…) apontam para esses.
+
+**Cor de cada jogo** (`js/core/icons.js`, com o texto por cima, todos acima de 4,5:1): Quadrado mágico `#ff3a3a`, Quebra-cabeça triangular `#2f6fe4`, Pirâmide `#f2b807`, Dominó de frações `#0f9f8f`, Trilha da tabuada `#e0457b`, Sudoku `#6f4bd8`, Kakuro `#f2782a`, Dominó dos gráficos `#2f9e44`, Pilhas `#12a4c6`.
+
+**Componentes**
+- **Botão em pílula:** principal preto com texto branco (`.btn-primary`, `.btn-play`); secundário branco com contorno preto (`.btn`).
+- **Controle segmentado** (`.chips--seg`): a opção ativa fica preta. **Lista** e **grade 2 x 2** (`.chips--list`, `.chips--grid`): bolinha de rádio; a escolhida ganha contorno duplo (anel branco + anel preto). A carta escolhe o tipo por `modesKind` / `groupsKind` no `registerGame`.
+- **Peça do jogo** (`.game-tile`): fundo `--g`, contorno preto de 3 px, desenho de `JM.icons.art(def, pequeno)`. O desenho é um pedaço do próprio tabuleiro (peças brancas, números pretos); `pequeno` tira os números para 40 a 90 px.
+- **Cartão** (`.card`, `.daily`, `.stat-card`): branco, contorno preto, raio 20 a 26.
+- **Marcador** (`#marcador`, `.bookmark`): o botão do menu, uma fita azul pendurada no topo (46 x 78 px, a 18 px da direita), que cresce com `env(safe-area-inset-top)` para os riscos ficarem abaixo do recorte da tela. Aberto, fica amarelo com um X.
+- **Folha do menu** (`<dialog class="drawer">`): folha de caderno com espiral que entra pela direita; foco preso e Esc fecha. Dentro de uma partida: Dica, Como jogar, Som, Tema escuro, Recomeçar, Pausar e Voltar ao início. Fora: Estatísticas, Meu progresso, Modo professor, Tenho um código, Som, Tema escuro e Ajuda (e Instalar aplicativo, quando o navegador permite). Estatísticas, Meu progresso e Modo professor nunca aparecem no jogo; Dica, Recomeçar e Pausar nunca aparecem fora dele.
+- **Cabeçalho da partida:** voltar, nome em até 2 linhas, modo · nível e cronômetro em pílula, com 78 px livres à direita para o marcador. Embaixo, as ferramentas do jogo (Girar, Virar, Devolver, ½ Partir) e o dock com **Dica** (amarelo, contador) e **Recomeçar**.
+- **Carrossel:** circular, com botões Anterior e Próximo sobre as peças vizinhas (alvo grande, nome com o jogo), setas do teclado e deslizar com o dedo; `role="group"` com `aria-roledescription="carrossel"` e "1 de 9" anunciado com `aria-live="polite"`. Os pontinhos são só decoração.
+- **Movimento:** até 250 ms, só para abrir o menu, passar o carrossel e pressionar botões; nada se move com `prefers-reduced-motion`. Efeitos de passar o mouse só em `@media (hover: hover)`.
+- **Tema escuro:** o mesmo sistema em papel quadriculado escuro, contornos claros e as mesmas peças coloridas.
 
 ## Contrato dos jogos
 
@@ -127,7 +133,13 @@ Cada arquivo de `js/games/` chama `JM.registerGame({...})` com as informações 
 | `restart()` | recomeça a mesma partida (mesma semente) |
 | `destroy()` | remove ouvintes, timers e animações ao sair |
 
-Para criar um jogo novo: um arquivo em `js/games/` (com `category`, `tone` e `blurb`), o desenho da casa em `js/core/categories.js`, uma `<section class="screen screen-game">` no `index.html`, o `<script>` na lista do `index.html` e o arquivo na lista `PRECACHE` do `sw.js`.
+Para criar um jogo novo: um arquivo em `js/games/` (com `blurb`, `modesTitle` e `modesKind`), a cor e o desenho em `js/core/icons.js`, uma `<section class="screen screen-game">` no `index.html`, o `<script>` na lista do `index.html` e o arquivo na lista `PRECACHE` do `sw.js`.
+
+## Quebra-cabeça triangular
+
+Tabuleiro com 4 fileiras: 16 encaixes e 12 números na borda. A moldura tem a cor da operação (Soma `#f2b807`, Subtração `#2f6fe4`, Multiplicação `#8a4de0`, Divisão `#f2782a`, Misto `#4b5568`; o Desafio do dia usa a cor da operação do dia), sem contorno escuro, com sombra difusa e um filete branco no meio da faixa. Os números da borda ficam sobre o filete, todos à mesma distância dos encaixes (empurrados na perpendicular da própria aresta). O fundo e os encaixes vazios usam tons claros da mesma cor; as peças são sempre brancas.
+
+Cada peça traz uma conta em cada lado. Dois lados que se encostam dão o mesmo resultado: em geral, duas contas diferentes (`20+5` ao lado de `7+18`); em um quarto dos lados, uma das peças mostra só o número. Na borda, a conta encosta no número impresso na moldura. O desenho fica em `drawBoardBase` (`js/games/triangle.js`).
 
 ## Dominó dos gráficos
 
@@ -135,11 +147,11 @@ Peças grandes, em que cada ponta é um gráfico, uma tabela ou uma situação:
 
 | Modo | O que se encosta |
 | --- | --- |
-| Mesmos dados | dois gráficos diferentes com os mesmos números (colunas, barras, linhas, setores, pictórico) |
-| Gráfico e tabela | o gráfico e a tabela com os seus números (tracinhos de contagem no Fácil) |
-| Para que serve | o gráfico e a situação em que ele é o mais indicado |
+| Gráfico e Gráfico | dois gráficos diferentes com os mesmos números (colunas, barras, linhas, setores, pictórico) |
+| Gráfico e Tabela | o gráfico e a tabela com os seus números (tracinhos de contagem no Fácil) |
+| Gráfico e Situação | o gráfico e a situação em que ele é o mais indicado |
 
-Fácil: 4 peças, 3 categorias e números até 6. Médio: 6 peças, escala de 2 em 2 e setores sem números. Difícil: 8 peças, escala de 5 em 5 e setores com porcentagem (no Para que serve, histograma, dispersão e colunas empilhadas). Os números de cada partida são sorteados para que só uma fila dê certo. Os temas e as situações ficam no começo de `js/games/graph-domino.js`.
+Fácil: 4 peças, 3 categorias e números até 6. Médio: 6 peças, escala de 2 em 2 e setores sem números. Difícil: 8 peças, escala de 5 em 5 e setores com porcentagem (no Gráfico e Situação, histograma, dispersão e colunas empilhadas). Os números de cada partida são sorteados para que só uma fila dê certo. Na tela, a fila é um painel verde-claro que rola na vertical, com o encaixe da vez tracejado em preto; as cores das categorias continuam as da paleta pensada para daltônicos (Okabe-Ito). Os temas e as situações ficam no começo de `js/games/graph-domino.js`.
 
 ## Pilhas em equilíbrio
 
@@ -147,8 +159,8 @@ Média, mediana e moda com material concreto:
 
 | Modo | O que o jogador faz |
 | --- | --- |
-| Nivele (média) | move blocos até todas as colunas ficarem iguais; o total não muda e a altura final é a média |
-| Ordene (mediana) | troca colunas de lugar até ficarem em ordem e toca na do meio; com quantidade par, nivela as duas do meio |
-| Agrupe (moda) | empilha cada bolinha no seu número da reta (gráfico de pontos); a pilha mais alta é a moda |
+| Nivele a média | move blocos até todas as colunas ficarem iguais; o total não muda e a altura final é a média |
+| Ordene a mediana | troca colunas de lugar até ficarem em ordem e toca na do meio; com quantidade par, nivela as duas do meio |
+| Agrupe a moda | empilha cada bolinha no seu número da reta (gráfico de pontos); a pilha mais alta é a moda |
 
 Fácil: poucas colunas e números até 9 (no Nivele, a pergunta "qual é a média?" vem depois de nivelar). Médio: mais colunas e valores repetidos (no Nivele, o jogador prevê a média antes; no Agrupe pode haver duas modas). Difícil: um valor bem diferente dos outros, meio bloco (botão ½ Partir bloco) e a pergunta "média ou mediana: qual fica mais perto da maioria?"; no Agrupe, a mediana lida no gráfico. As estrelas contam os movimentos (comparados com o mínimo) e as respostas erradas. Os temas ficam no começo de `js/games/balance-stacks.js`.
