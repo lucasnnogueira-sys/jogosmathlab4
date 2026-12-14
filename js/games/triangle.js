@@ -129,9 +129,46 @@
       if (used.has(key) || (valueCount.get(value) || 0) >= allowed) continue;
       used.add(key);
       valueCount.set(value, (valueCount.get(value) || 0) + 1);
-      return { expr, value };
+      return { expr, value, kind };
     }
     throw new Error('Não foi possível sortear uma conta.');
+  }
+
+  /**
+   * Outra conta com o mesmo resultado (para o lado vizinho): 7+18 ao lado de 20+5.
+   * No Misto, pode ser de outra operação. Devolve null se não houver uma conta nova curta.
+   */
+  function sameValueExpr(op, kind, value, r, used, first) {
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const k = op === 'misto' ? r.pick(BASIC_OPS) : kind;
+      let expr;
+      let key;
+      if (k === 'soma') {
+        if (value < 2) continue;
+        const a = r.int(1, value - 1);
+        const b = value - a;
+        expr = `${a}+${b}`;
+        key = `+${Math.min(a, b)},${Math.max(a, b)}`;
+      } else if (k === 'subtracao') {
+        const b = r.int(1, 20);
+        expr = `${value + b}−${b}`;
+        key = expr;
+      } else if (k === 'multiplicacao') {
+        const divisors = range(9).map((i) => i + 2).filter((d) => value % d === 0 && value / d >= 2 && value / d <= 10);
+        if (!divisors.length) continue;
+        const d = r.pick(divisors);
+        expr = `${d}×${value / d}`;
+        key = `×${Math.min(d, value / d)},${Math.max(d, value / d)}`;
+      } else {
+        const b = r.int(2, 10);
+        expr = `${value * b}:${b}`;
+        key = expr;
+      }
+      if (expr === first || expr.length > 5 || used.has(key)) continue;
+      used.add(key);
+      return expr;
+    }
+    return null;
   }
 
   /** Monta o triângulo resolvido (um par em cada lado) e recorta as peças. */
@@ -142,11 +179,15 @@
     const asExpr = (p) => ({ text: p.expr, kind: 'expr', value: p.value });
     const asNum = (p) => ({ text: String(p.value), kind: 'num', value: p.value });
     const slotLabels = geo.slots.map(() => ({}));
+    // Lado interno: cada peça traz a sua conta, e as duas dão o mesmo resultado
+    // (às vezes, um quarto das vezes, um dos lados mostra só o número).
     for (const edge of geo.internal) {
       const p = pair();
+      const second = r.chance(0.75) ? sameValueExpr(op, p.kind, p.value, r, used, p.expr) : null;
+      const other = second ? { text: second, kind: 'expr', value: p.value } : asNum(p);
       const exprOnA = r.chance();
-      slotLabels[edge.a][edge.da] = exprOnA ? asExpr(p) : asNum(p);
-      slotLabels[edge.b][edge.db] = exprOnA ? asNum(p) : asExpr(p);
+      slotLabels[edge.a][edge.da] = exprOnA ? asExpr(p) : other;
+      slotLabels[edge.b][edge.db] = exprOnA ? other : asExpr(p);
     }
     const borders = geo.border.map((edge) => {
       const p = pair();
@@ -169,12 +210,9 @@
   /** Uma peça centrada em (0, 0), com os textos junto aos lados. */
   function drawPiece(parent, labels, rot) {
     const body = svgEl('g', { class: 'piece-body' }, parent);
-    const radius = TRI.R_OUT - 3.2;
+    const radius = TRI.R_OUT - 1.6;
     const corners = (r) => toPoints([0, 1, 2].map((i) => polar(r, -90 + 120 * i + 60 * rot)));
     svgEl('polygon', { class: 'piece-shape', points: corners(radius) }, body);
-    // Visual de "ficha": brilho de cima para baixo e um filete claro por dentro.
-    svgEl('polygon', { class: 'piece-gloss', points: corners(radius) }, body);
-    svgEl('polygon', { class: 'piece-bevel', points: corners(radius - 7) }, body);
     labels.forEach((label, i) => {
       const dir = (BASE_DIRS[i] + 60 * rot) % 360;
       const [x, y] = polar(TRI.R_IN - LABEL_INSET, dir);
@@ -199,39 +237,42 @@
     return [[slot.cx + mx - tx, slot.cy + my - ty], [slot.cx + mx + tx, slot.cy + my + ty]];
   }
 
-  /** Moldura, base, encaixes e números da borda. Devolve a caixa e os encaixes. */
+  /**
+   * Moldura, base, encaixes e números da borda. Devolve a caixa e os encaixes.
+   * Moldura suave na cor da operação (sem contorno escuro), sombra difusa
+   * embaixo e um filete branco no meio da faixa; os números ficam sobre o
+   * filete, empurrados na perpendicular da própria aresta (todos à mesma
+   * distância dos encaixes), com um vão no filete atrás de cada número.
+   * Proporções do mockup (lado 70, faixa 12, arredondamento 9, sombra 7),
+   * na escala do jogo (lado 100).
+   */
   function drawBoardBase(svgRoot, geo, borders, idPrefix) {
     const { N, slots } = geo;
-    const T = 24;
-    const ROUND = 8;
+    const K = TRI.S / 70;
+    const T = 12 * K;                 // espessura da faixa
+    const ROUND = 9 * K;              // arredondamento (meio traço)
+    const LIP = 7 * K;                // deslocamento da sombra
     const halfW = (N * TRI.S) / 2;
     const h = N * TRI.H;
     const inner = [[0, 0], [halfW, h], [-halfW, h]];
     const outer = [[0, -2 * T], [halfW + Math.sqrt(3) * T, h + T], [-halfW - Math.sqrt(3) * T, h + T]];
     svgRoot.replaceChildren();
     const defs = svgEl('defs', {}, svgRoot);
-    const blur = svgEl('filter', { id: `${idPrefix}-brilho`, x: '-30%', y: '-30%', width: '160%', height: '160%' }, defs);
-    svgEl('feGaussianBlur', { stdDeviation: 10 }, blur);
-    svgEl('polygon', { class: 'board-glow', points: toPoints(outer), filter: `url(#${idPrefix}-brilho)` }, svgRoot);
-    // Moldura grossa com "espessura": uma cópia mais escura logo abaixo.
-    const LIP = 9;
-    svgEl('polygon', { class: 'board-lip', points: toPoints(outer.map(([x, y]) => [x, y + LIP])), 'stroke-width': ROUND * 2 }, svgRoot);
+    const blur = svgEl('filter', { id: `${idPrefix}-sombra`, x: '-10%', y: '-10%', width: '120%', height: '125%' }, defs);
+    svgEl('feGaussianBlur', { stdDeviation: 5 * K }, blur);
+    svgEl('polygon', { class: 'board-glow', points: toPoints(outer), 'stroke-width': ROUND * 2 }, svgRoot);
+    svgEl('polygon', { class: 'board-shadow', points: toPoints(outer.map(([x, y]) => [x, y + LIP])), 'stroke-width': ROUND * 2, filter: `url(#${idPrefix}-sombra)` }, svgRoot);
     svgEl('polygon', { class: 'board-frame', points: toPoints(outer), 'stroke-width': ROUND * 2 }, svgRoot);
-    svgEl('polygon', { class: 'board-frame-gloss', points: toPoints(outer), 'stroke-width': ROUND * 2 }, svgRoot);
-    // Filete claro por dentro da borda da moldura.
-    const cy = (2 * h) / 3;                                   // centro do triângulo externo
-    const rOut = (halfW + Math.sqrt(3) * T) / Math.sqrt(3);   // raio inscrito dele
-    const k = (rOut + 3.5) / rOut;                           // na parte arredondada da moldura, longe dos números
-    svgEl('polygon', { class: 'board-shine', points: toPoints(outer.map(([x, y]) => [x * k, cy + (y - cy) * k])) }, svgRoot);
+    // Filete branco no meio da faixa (a mesma linha dos números)
+    const cy = (2 * h) / 3;
+    const rIn = h / 3;
+    const kMid = (rIn + (T + ROUND) / 2) / (rIn + T);
+    svgEl('polygon', { class: 'board-thread', points: toPoints(outer.map(([x, y]) => [x * kMid, cy + (y - cy) * kMid])) }, svgRoot);
     svgEl('polygon', { class: 'board-base', points: toPoints(inner) }, svgRoot);
-    svgEl('polygon', { class: 'board-well', points: toPoints(inner) }, svgRoot);
     const slotLayer = svgEl('g', { class: 'slots' }, svgRoot);
-    // Linhas "entalhadas": um traço claro logo abaixo de cada linha escura.
-    const carve = svgEl('g', { class: 'slot-carve', transform: 'translate(0 1.6)', 'aria-hidden': 'true' }, slotLayer);
-    slots.forEach((slot) => svgEl('polygon', { points: toPoints(slot.verts) }, carve));
     const slotEls = slots.map((slot) => svgEl('polygon', { class: 'slot', points: toPoints(slot.verts), 'data-slot': slot.id }, slotLayer));
     const numberLayer = svgEl('g', { class: 'border-numbers', 'aria-hidden': 'true' }, svgRoot);
-    const offset = TRI.R_IN + (T + ROUND) / 2;
+    const offset = TRI.R_IN + (T + ROUND) / 2;      // da casa até o filete, na perpendicular da aresta
     for (const b of borders) {
       const slot = slots[b.slot];
       const [dx, dy] = polar(offset, b.dir);
@@ -241,7 +282,7 @@
       }, numberLayer);
       text.textContent = b.text;
     }
-    const box = { x: outer[2][0] - ROUND, y: outer[0][1] - ROUND, w: 2 * (halfW + Math.sqrt(3) * T + ROUND), h: h + 3 * T + 2 * ROUND + LIP };
+    const box = { x: outer[2][0] - ROUND, y: outer[0][1] - ROUND, w: 2 * (halfW + Math.sqrt(3) * T + ROUND), h: h + 3 * T + 2 * ROUND + LIP + 4 * K };
     return { box, slotEls };
   }
 
@@ -282,8 +323,8 @@
   let bannerCtl = null;
 
   const labelAt = (piece, rot, dir) => state.puzzle.pieces[piece].labels[labelIndex(rot, dir)];
-  const connects = (x, y) => (x.kind === 'expr' && y.kind === 'num' && x.value === y.value) ||
-    (x.kind === 'num' && y.kind === 'expr' && x.value === y.value);
+  /** Dois lados encostados combinam quando dão o mesmo resultado (pelo menos um é uma conta). */
+  const connects = (x, y) => x.value === y.value && (x.kind === 'expr' || y.kind === 'expr');
 
   /** null = ainda há encaixes vazios; 'ok' = tudo certo; 'bad' = há erros. */
   function evaluate() {
@@ -381,7 +422,7 @@
 
   function buildBoard() {
     const base = drawBoardBase(ui.board, geo, state.puzzle.borders, 'qt');
-    setViewBox(ui.board, base.box, 22);
+    setViewBox(ui.board, base.box, 8);
     base.slotEls.forEach((el, id) => {
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `Encaixe ${id + 1}`);
@@ -813,18 +854,17 @@
 
   JM.registerGame({
     id: 'tri',
-    category: 'operacoes',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'teal',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Gire e encaixe as peças para que cada conta encoste no seu resultado.',
     order: 2,
     slug: 'quebra-cabeca-triangular',
     param: 'triangulo',
     code: 'QT',
     name: 'Quebra-cabeça triangular',
-    color: 'var(--op-sub)',
+    color: 'var(--tri)',
     screen: 'jogo-tri',
     help: 'ajuda-tri',
     modesTitle: 'Operação',
+    modesKind: 'list',
     modes: [
       { id: 'soma', label: 'Soma', token: 'SOM' },
       { id: 'subtracao', label: 'Subtração', token: 'SUB' },

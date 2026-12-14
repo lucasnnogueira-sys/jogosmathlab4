@@ -28,10 +28,10 @@ JS = r"""
       let ok = true;
       for (let k = 0; k < 30; k++) {
         const pz = t.createPuzzle(t.geo, op, R(`tri${op}${k}`));
-        // cada lado interno: uma conta e o resultado dela
+        // cada lado interno: duas contas diferentes com o mesmo resultado (ou a conta e o número)
         for (const e of t.geo.internal) {
           const a = pz.slotLabels[e.a][e.da], b = pz.slotLabels[e.b][e.db];
-          if (a.value !== b.value || a.kind === b.kind) ok = false;
+          if (a.value !== b.value || (a.kind === 'num' && b.kind === 'num') || a.text === b.text) ok = false;
         }
         for (const b of pz.borders) if (pz.slotLabels[b.slot][b.dir].kind !== 'expr') ok = false;
         if (pz.pieces.length !== 16) ok = false;
