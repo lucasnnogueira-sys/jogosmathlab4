@@ -212,7 +212,14 @@
     if (sel) o += `<path class="mm-piece-ring" d="${d}"/>`;
     o += `<path class="mm-piece-shape" d="${d}"/>`;
     const label = fmt(pieceValue(p));
-    o += txt('mm-piece-num', pad + w / 2, pad + 26, label, label.length > 3 && w < 60 ? 16.5 : 18.5);
+    // Com vírgula (15,5) a parte ",5" fica menor, para o número não encostar nos furos da peça.
+    const [int, dec] = label.split(',');
+    if (dec !== undefined) {
+      const fs = w < 60 ? (int.length > 1 ? 16.5 : 18) : 18.5;
+      o += `<text class="mm-piece-num" x="${pad + w / 2}" y="${pad + 26}" font-size="${fs}" text-anchor="middle">${esc(int)}<tspan font-size="${Math.round(fs * 0.78 * 10) / 10}">,${esc(dec)}</tspan></text>`;
+    } else {
+      o += txt('mm-piece-num', pad + w / 2, pad + 26, label, 18.5);
+    }
     return `${o}</svg>`;
   }
 

@@ -113,16 +113,16 @@
       bars.forEach(([x, h]) => { body += `<rect x="${x}" y="${128 - h}" width="22" height="${h}" rx="5" fill="var(--g)" stroke="${INK}" stroke-width="${sw}"/>`; });
       body += `<path d="M10 128 H140" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round"/>` + tx(91, 128 - 86 - 12, "12", 18);
     } else if (k === "mmm") {
-      // peça de dados (4 · 7 · 4 · 3) com os três encaixes embaixo; a Média, no meio, na cor do jogo
+      // peça de dados (2 · 6 · 2 · 7 · 3) com os três encaixes embaixo; a Média, no meio, na cor do jogo
       const x0 = 12, W = 126, y0 = 14, DH = 46, SH = 56, col = W / 3, sw3 = small ? 6 : 3;
       ["moda", "media", "mediana"].forEach((kind, i) => {
         const d = piecePath(kind, x0 + i * col, y0 + DH, col, SH, 11, 9.5, 32, [0, 0, i === 2 ? 14 : 0, i === 0 ? 14 : 0]);
         body += `<path d="${d}" fill="${i === 1 ? "var(--g)" : "#fff"}" stroke="${INK}" stroke-width="${sw3}" stroke-linejoin="round"/>`;
-        // moda 4, média 4,5 e mediana 4 (as contas de 4 · 7 · 4 · 3)
-        if (n) body += `<text x="${x0 + i * col + col / 2}" y="${y0 + DH + (i === 1 ? 47 : 43)}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${i === 1 ? 16 : 25}" fill="${INK}">${["4", "4,5", "4"][i]}</text>`;
+        // moda 2, média 4 e mediana 3 (as contas de 2 · 6 · 2 · 7 · 3: todas inteiras e diferentes)
+        if (n) body += `<text x="${x0 + i * col + col / 2}" y="${y0 + DH + 43}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="25" fill="${INK}">${["2", "4", "3"][i]}</text>`;
       });
       body += `<path d="${dataPath(x0, y0, W, DH, 11, 14)}" fill="#fff" stroke="${INK}" stroke-width="${sw3}" stroke-linejoin="round"/>`;
-      if (n) body += `<text x="${x0 + W / 2}" y="${y0 + 31}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="19" fill="${INK}">4 · 7 · 4 · 3</text>`;
+      if (n) body += `<text x="${x0 + W / 2}" y="${y0 + 31}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="16.5" fill="${INK}">2 · 6 · 2 · 7 · 3</text>`;
       else body += [30, 63, 96].map((x) => `<circle cx="${x0 + x}" cy="${y0 + 22}" r="5" fill="${INK}"/>`).join("");
     } else if (k === "tri1" || k === "tri2") {
       // tabuleiro de moldura dourada (como o do jogo original) com 9 peças brancas e os números na moldura
