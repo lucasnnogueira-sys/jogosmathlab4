@@ -2,7 +2,7 @@
 
 Site de jogos matemáticos educativos, em HTML, CSS e JavaScript puros (sem bibliotecas e sem nada vindo de fora). Funciona no GitHub Pages, inclusive dentro de uma subpasta (`usuario.github.io/repositorio/`), pode ser instalado como aplicativo e abre sem internet depois do primeiro acesso.
 
-Jogos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada, Dominó dos gráficos e Pilhas em equilíbrio. Todos têm Desafio do Dia, Modo Professor (link e código), cronômetro, auto-save, recordes, painel Meu Progresso, tema claro/escuro e sons opcionais.
+Jogos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada e Dominó dos gráficos. Todos têm Desafio do Dia, Modo Professor (link e código), cronômetro, auto-save, recordes, painel Meu Progresso, tema claro/escuro e sons opcionais.
 
 ## Estrutura
 
@@ -47,7 +47,7 @@ testes/                     testes automáticos (não fazem parte do site; veja 
 
 ## Testes
 
-Os testes abrem o site num Chrome sem janela (Playwright) e jogam de verdade: todas as telas, os nove jogos, celular em pé e deitado, temas claro e escuro, contraste, partida salva, sem internet, atualização de versão e subpasta do GitHub Pages.
+Os testes abrem o site num Chrome sem janela (Playwright) e jogam de verdade: todas as telas, os oito jogos, celular em pé e deitado, temas claro e escuro, contraste, partida salva, sem internet, atualização de versão e subpasta do GitHub Pages.
 
 ```
 pip install playwright && playwright install chromium   # uma vez
@@ -72,7 +72,6 @@ O menu de cada jogo tem um bloco recolhido, **Para professores: habilidades da B
 | Kakuro | EF03MA03, EF03MA11, EF04MA15 |
 | Trilha da tabuada | EF03MA03 + Médio e Difícil: EF04MA04, EF04MA15 |
 | Dominó dos gráficos | EF04MA27 + Gráfico e Gráfico: EF03MA27 · Gráfico e Tabela: EF03MA27, EF03MA28 · Gráfico e Situação: EF07MA37, EF08MA23 · Médio: EF05MA24 · Difícil: EF05MA24, EF06MA32 |
-| Pilhas em equilíbrio | EF08MA25 + Nivele a média: EF07MA35 |
 
 ## Fonte e ícones
 
@@ -100,14 +99,14 @@ Papel quadriculado branco (grade de 24 px, linhas `#e6edf7`), tinta preta e só 
 
 | Rota | Tela |
 | --- | --- |
-| `#/` | carrossel dos 9 jogos ("1 de 9", título, peça do jogo, descrição, Jogar) e o cartão do Desafio do dia |
+| `#/` | carrossel dos 8 jogos ("1 de 8", título, peça do jogo, descrição, Jogar) e o cartão do Desafio do dia |
 | `#/<jogo>` | carta do jogo: peça colorida, nome completo, opções, recorde e Jogar fixo embaixo (`jm:modo:<jogo>`, `jm:nivel:<jogo>`) |
 | `#/progresso` e `#/progresso/estatisticas` | Meu progresso (sequência, bolinhas por nível, recordes) e Estatísticas (números, semana, partidas por jogo, 28 dias, exportar) |
 | `#/categoria/<id>` | rota antiga: volta para `#/` sem erro |
 
 **Tokens** (claro → escuro): tinta `--ink` `#000` → `#f2f4f8`; texto suave `--soft` `#4a5160` → `#b9c0cc`; linha de decoração `--line` `#c8d0d8`; contorno de controles `--edge` `#7a8594` (3,7:1; a linha não passa de 3:1); papel `--paper` `#fff` → `#14161c`; cartão `--card` `#fff` → `#1e212a`; caneta `--pen` `#2347d9` → `#9db0ff`; marca-texto `--mark` `#ffe14d`; ok `--ok` `#18a148`; contorno padrão `--bw` 2,5 px. Os nomes antigos (`--text`, `--surface`, `--accent`…) apontam para esses.
 
-**Cor de cada jogo** (`js/core/icons.js`, com o texto por cima, todos acima de 4,5:1): Quadrado mágico `#ff3a3a`, Quebra-cabeça triangular `#2f6fe4`, Pirâmide `#f2b807`, Dominó de frações `#0f9f8f`, Trilha da tabuada `#e0457b`, Sudoku `#6f4bd8`, Kakuro `#f2782a`, Dominó dos gráficos `#2f9e44`, Pilhas `#12a4c6`.
+**Cor de cada jogo** (`js/core/icons.js`, com o texto por cima, todos acima de 4,5:1): Quadrado mágico `#ff3a3a`, Quebra-cabeça triangular `#2f6fe4`, Pirâmide `#f2b807`, Dominó de frações `#0f9f8f`, Trilha da tabuada `#e0457b`, Sudoku `#6f4bd8`, Kakuro `#f2782a`, Dominó dos gráficos `#2f9e44`.
 
 **Componentes**
 - **Botão em pílula:** principal preto com texto branco (`.btn-primary`, `.btn-play`); secundário branco com contorno preto (`.btn`).
@@ -117,7 +116,7 @@ Papel quadriculado branco (grade de 24 px, linhas `#e6edf7`), tinta preta e só 
 - **Marcador** (`#marcador`, `.bookmark`): o botão do menu, uma fita azul pendurada no topo (46 x 78 px, a 18 px da direita), que cresce com `env(safe-area-inset-top)` para os riscos ficarem abaixo do recorte da tela. Aberto, fica amarelo com um X.
 - **Folha do menu** (`<dialog class="drawer">`): folha de caderno com espiral que entra pela direita; foco preso e Esc fecha. Dentro de uma partida: Dica, Como jogar, Som, Tema escuro, Recomeçar, Pausar e Voltar ao início. Fora: Estatísticas, Meu progresso, Modo professor, Tenho um código, Som, Tema escuro e Ajuda (e Instalar aplicativo, quando o navegador permite). Estatísticas, Meu progresso e Modo professor nunca aparecem no jogo; Dica, Recomeçar e Pausar nunca aparecem fora dele.
 - **Cabeçalho da partida:** voltar, nome em até 2 linhas, modo · nível e cronômetro em pílula, com 78 px livres à direita para o marcador. Embaixo, as ferramentas do jogo (Girar, Virar, Devolver, ½ Partir) e o dock com **Dica** (amarelo, contador) e **Recomeçar**.
-- **Carrossel:** circular, com botões Anterior e Próximo sobre as peças vizinhas (alvo grande, nome com o jogo), setas do teclado e deslizar com o dedo; `role="group"` com `aria-roledescription="carrossel"` e "1 de 9" anunciado com `aria-live="polite"`. Os pontinhos são só decoração.
+- **Carrossel:** circular, com botões Anterior e Próximo sobre as peças vizinhas (alvo grande, nome com o jogo), setas do teclado e deslizar com o dedo; `role="group"` com `aria-roledescription="carrossel"` e "1 de 8" anunciado com `aria-live="polite"`. Os pontinhos são só decoração.
 - **Movimento:** até 250 ms, só para abrir o menu, passar o carrossel e pressionar botões; nada se move com `prefers-reduced-motion`. Efeitos de passar o mouse só em `@media (hover: hover)`.
 - **Tema escuro:** o mesmo sistema em papel quadriculado escuro, contornos claros e as mesmas peças coloridas.
 
@@ -153,14 +152,3 @@ Peças grandes, em que cada ponta é um gráfico, uma tabela ou uma situação:
 
 Fácil: 4 peças, 3 categorias e números até 6. Médio: 6 peças, escala de 2 em 2 e setores sem números. Difícil: 8 peças, escala de 5 em 5 e setores com porcentagem (no Gráfico e Situação, histograma, dispersão e colunas empilhadas). Os números de cada partida são sorteados para que só uma fila dê certo. Na tela, a fila é um painel verde-claro que rola na vertical, com o encaixe da vez tracejado em preto; as cores das categorias continuam as da paleta pensada para daltônicos (Okabe-Ito). Os temas e as situações ficam no começo de `js/games/graph-domino.js`.
 
-## Pilhas em equilíbrio
-
-Média, mediana e moda com material concreto:
-
-| Modo | O que o jogador faz |
-| --- | --- |
-| Nivele a média | move blocos até todas as colunas ficarem iguais; o total não muda e a altura final é a média |
-| Ordene a mediana | troca colunas de lugar até ficarem em ordem e toca na do meio; com quantidade par, nivela as duas do meio |
-| Agrupe a moda | empilha cada bolinha no seu número da reta (gráfico de pontos); a pilha mais alta é a moda |
-
-Fácil: poucas colunas e números até 9 (no Nivele, a pergunta "qual é a média?" vem depois de nivelar). Médio: mais colunas e valores repetidos (no Nivele, o jogador prevê a média antes; no Agrupe pode haver duas modas). Difícil: um valor bem diferente dos outros, meio bloco (botão ½ Partir bloco) e a pergunta "média ou mediana: qual fica mais perto da maioria?"; no Agrupe, a mediana lida no gráfico. As estrelas contam os movimentos (comparados com o mínimo) e as respostas erradas. Os temas ficam no começo de `js/games/balance-stacks.js`.

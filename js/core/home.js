@@ -1,7 +1,7 @@
 /* =====================================================================
    js/core/home.js — tela inicial
    ---------------------------------------------------------------------
-   • Carrossel circular com os 9 jogos: a peça do centro e as vizinhas
+   • Carrossel circular com os 8 jogos: a peça do centro e as vizinhas
      cortadas nas bordas. Passa com os botões Anterior e Próximo (que
      ficam sobre as peças vizinhas), com as setas do teclado e
      deslizando o dedo. "1 de 9" é anunciado de forma educada

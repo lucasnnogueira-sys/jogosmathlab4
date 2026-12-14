@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jogos de matemática</title>
-  <meta name="description" content="Jogos matemáticos educativos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada, Dominó dos gráficos e Pilhas em equilíbrio. Desafio do dia, modo professor e funcionamento sem internet.">
+  <meta name="description" content="Jogos matemáticos educativos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada e Dominó dos gráficos. Desafio do dia, modo professor e funcionamento sem internet.">
   <meta name="theme-color" content="#ffffff" id="cor-tema">
   <meta name="color-scheme" content="light dark">
 
@@ -64,7 +64,6 @@
   <script src="./js/games/kakuro.js" defer></script>
   <script src="./js/games/times-trail.js" defer></script>
   <script src="./js/games/graph-domino.js" defer></script>
-  <script src="./js/games/balance-stacks.js" defer></script>
   <script src="./js/main.js" defer></script>
 </head>
 <body>
@@ -90,7 +89,7 @@
   <main class="app">
 
     <!-- =============================================================
-         TELA INICIAL: carrossel dos 9 jogos e Desafio do dia
+         TELA INICIAL: carrossel dos 8 jogos e Desafio do dia
          (o carrossel é montado pelo js/core/home.js)
          ============================================================= -->
     <section class="screen screen-home" data-screen="home" aria-labelledby="titulo-inicio">
@@ -365,28 +364,6 @@
           <div class="game-done game-done--side" data-done hidden></div>
         </div>
       </div>
-    </section>
-
-    <!-- =============================================================
-         JOGO 9: PILHAS EM EQUILÍBRIO (média, mediana e moda)
-         ============================================================= -->
-    <section class="screen screen-game" data-screen="jogo-pil" data-game="pil" hidden>
-      <!-- Ações do jogo: vão para a barra de baixo (js/core/screens.js) -->
-          <button class="btn btn-small pe-half" data-dock type="button" id="pe-partir" aria-pressed="false" hidden><span class="pe-half-mark" aria-hidden="true">½</span> Partir bloco</button>
-      <div class="pe-head" id="pe-tema"></div>
-      <p class="pe-task" id="pe-tarefa"></p>
-      <p class="game-status" id="pe-status" aria-live="polite"></p>
-      <div class="pe-stage">
-        <div class="pe-board" id="pe-quadro"></div>
-        <p class="tri-banner" id="pe-banner" hidden>CONCLUÍDO!</p>
-      </div>
-      <div class="pe-tray" id="pe-bandeja" role="group" aria-label="Bolinhas na mão" hidden></div>
-      <div class="pe-question" id="pe-pergunta" hidden>
-        <p class="pe-question-text" id="pe-pergunta-texto"></p>
-        <div class="pe-options" id="pe-opcoes"></div>
-      </div>
-      <div class="pe-confirm-row"><button class="btn btn-primary" type="button" id="pe-confirmar" hidden>Confirmar</button></div>
-      <div class="game-done" data-done hidden></div>
     </section>
 
     <!-- =============================================================
@@ -724,34 +701,6 @@
           <li>Arraste a peça ou toque nela e depois num espaço. Para trocar os lados de um dominó, use <strong>Virar</strong>, dois toques, o clique direito ou a tecla <kbd>R</kbd>.</li>
           <li><strong>Fácil</strong>: 4 peças e números até 6. <strong>Médio</strong>: 6 peças, escala de 2 em 2 e gráfico de setores. <strong>Difícil</strong>: 8 peças, escala de 5 em 5 e porcentagens (no <strong>Gráfico e Situação</strong>, histograma, dispersão e colunas empilhadas).</li>
           <li>Com todos os espaços cheios, a fila acende: <strong class="txt-bad">vermelha</strong> se algum encontro não combinar, <strong class="txt-ok">verde</strong> quando estiver tudo certo. Travou? <strong>Onde vai a peça?</strong> faz uma peça e o seu espaço piscarem juntos.</li>
-        </ol>
-      </div>
-      <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
-    </div>
-  </dialog>
-
-  <!-- =============================================================
-       JANELA: COMO JOGAR PILHAS EM EQUILÍBRIO
-       ============================================================= -->
-  <dialog class="dialog" id="ajuda-pil" aria-labelledby="ajuda-pil-titulo">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <h2 id="ajuda-pil-titulo">Como jogar: Pilhas em equilíbrio</h2>
-        <button class="dialog-close" type="button" data-close aria-label="Fechar">×</button>
-      </div>
-      <div class="dialog-body">
-        <figure class="help-figure">
-          <div class="pe-help" id="ajuda-pil-exemplo" role="img"
-               aria-label="Exemplo: colunas com 2, 6 e 4 blocos. Depois de mover dois blocos da coluna de 6 para a de 2, as três ficam com 4 blocos."></div>
-          <figcaption>Colunas com <strong>2, 6 e 4</strong> blocos: são 12 blocos ao todo. Dois blocos passam da coluna mais alta para a mais baixa e as três ficam com <strong>4</strong>. Essa é a média.</figcaption>
-        </figure>
-        <ol class="help-steps">
-          <li>Cada coluna de blocos é um dado de uma pesquisa: as figurinhas de um amigo, os gols de um jogo, os copos de água de um dia. No <strong>Agrupe a moda</strong>, cada bolinha é uma pessoa.</li>
-          <li><strong>Nivele a média</strong>: mova blocos até todas as colunas ficarem da mesma altura. O total de blocos nunca muda, e a altura final é a média.</li>
-          <li><strong>Ordene a mediana</strong>: troque as colunas de lugar até ficarem da menor para a maior e toque na do meio. Se o número de colunas for par, há duas no meio: nivele só essas duas.</li>
-          <li><strong>Agrupe a moda</strong>: leve cada bolinha até o seu número na reta. A pilha mais alta é a moda, e pode haver duas.</li>
-          <li>Toque numa coluna (ou bolinha) e depois no destino, ou arraste. No teclado, use as setas e <kbd>Enter</kbd>. Quando a resposta tem meio bloco, toque em <strong>½ Partir bloco</strong> antes de mover.</li>
-          <li><strong>Fácil</strong>: poucas colunas e números até 9. <strong>Médio</strong>: mais colunas, valores repetidos e, no Nivele a média, você prevê a média antes. <strong>Difícil</strong>: um valor bem diferente dos outros, meio bloco e a pergunta "média ou mediana?". Menos movimentos e nenhum erro dão mais estrelas.</li>
         </ol>
       </div>
       <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>

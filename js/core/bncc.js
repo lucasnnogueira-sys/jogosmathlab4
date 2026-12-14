@@ -8,7 +8,7 @@
 
    O Sudoku não usa contas (os números são só símbolos), então ele é
    ligado à Competência específica 2, e não a uma habilidade.
-   O Dominó dos gráficos e as Pilhas em equilíbrio são da unidade
+   O Dominó dos gráficos é da unidade
    Probabilidade e estatística.
 
    Para revisar o alinhamento, mexa só neste arquivo.
@@ -168,11 +168,6 @@
       },
       levels: { medio: ['EF05MA24'], dificil: ['EF05MA24', 'EF06MA32'] },
       note: 'Estatística: ler e comparar dados em tabelas e gráficos. No modo Gráfico e Situação, o jogo antecipa de forma simples a escolha do gráfico adequado (EF07MA37 e EF08MA23, dos anos finais).',
-    },
-    pil: {
-      all: ['EF08MA25'],
-      modes: { nivele: ['EF07MA35'] },
-      note: 'Medidas de tendência central (anos finais). Como os modos usam blocos e bolinhas, dá para começar antes do 7º ano, como preparação: a média vira uma divisão justa, a mediana o valor do meio e a moda a pilha mais alta.',
     },
   };
 

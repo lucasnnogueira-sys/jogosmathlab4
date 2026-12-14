@@ -10,9 +10,9 @@ def check(ok, msg):
 GAMES = [('ms', 'quadrado-magico/4x4/facil', '#qm-tabuleiro'), ('tri', 'quebra-cabeca-triangular/soma', '#qt-tabuleiro'),
          ('pyr', 'piramide/soma-5/facil', '#pn-tabuleiro'), ('dom', 'domino-de-fracoes/decimais/medio', '#dm-trilha'),
          ('sud', 'sudoku/6x6/facil', '#sd-tabuleiro'), ('kak', 'kakuro/7x7/facil', '#kk-tabuleiro'), ('tab', 'tabuada/medio', '#tt-trilha'),
-         ('gra', 'domino-dos-graficos/dados/medio', '#gd-trilha'), ('pil', 'pilhas-em-equilibrio/nivele/medio', '#pe-quadro')]
+         ('gra', 'domino-dos-graficos/dados/medio', '#gd-trilha')]
 # Casas de tabuleiro podem ser menores que 44 px (grades grandes); todo o resto não.
-CELLS = '.ng-cell, .ms-board input, .pyr-board input, .tray-piece, .pe-col, .pe-slot, .domino, .dom-slot, .tt-square, .piece, .key[data-key]'
+CELLS = '.ng-cell, .ms-board input, .pyr-board input, .tray-piece, .domino, .dom-slot, .tt-square, .piece, .key[data-key]'
 
 def go(page, route):
     page.evaluate(f"location.hash = '#/{route}'"); page.wait_for_timeout(350)
@@ -50,7 +50,7 @@ with sync_playwright() as p:
             tag = f"{w}x{h} {gid}"
             check(m['over'] <= 1, f"{tag}: sem rolagem para o lado ({m['over']})")
             check(m['header'] == 'none' and m['bar'] <= 76, f"{tag}: cabeçalho compacto e livre do marcador ({m['bar']} px, {m['header']})")
-            limit = 150 if land else (310 if gid in ('pyr', 'ms', 'pil', 'gra', 'tab') else 200)
+            limit = 150 if land else (310 if gid in ('pyr', 'ms', 'gra', 'tab') else 200)
             check(m['top'] < limit, f"{tag}: tabuleiro aparece sem rolar (começa em {m['top']} px)")
             # barra flutuante: no pé da tela (em pé) ou coluna à direita (deitado), sem encostar na borda
             ok = m['dock'] and ((m['dock'][2] >= w - 130 and w - 16 <= m['dock'][3] < w) if land else (h - 30 <= m['dock'][1] < h and m['dock'][0] >= h - 100))
@@ -119,17 +119,6 @@ with sync_playwright() as p:
     check(page.locator('#dm-trilha [data-slot="1"] .domino').count() == 1, "Dominó: arrastar com o dedo até o espaço")
     check(page.evaluate("scrollY") == 0, "Arrastar não rolou a página")
 
-    # Pilhas: arrastar bloco com o dedo
-    go(page, 'pilhas-em-equilibrio/nivele/facil')
-    mv = page.evaluate("(() => { const g = JM.catalog.byId('pil').internals; const v = g.state.cols.map((c) => c.pieces.length); return g.nextLevelMove(v, g.state.puzzle.target); })()")
-    a = page.locator(f"#pe-quadro .pe-col[data-piece='{mv['from']}'] .pe-block >> nth=-1").bounding_box()
-    t = page.locator(f"#pe-quadro .pe-col[data-piece='{mv['to']}']").bounding_box()
-    x0, y0, x1, y1 = a['x'] + a['width'] / 2, a['y'] + a['height'] / 2, t['x'] + t['width'] / 2, t['y'] + t['height'] - 15
-    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x0, 'y': y0}]})
-    for k in range(1, 11):
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x0 + (x1 - x0) * k / 10, 'y': y0 + (y1 - y0) * k / 10}]}); page.wait_for_timeout(16)
-    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); page.wait_for_timeout(200)
-    check(page.evaluate("JM.catalog.byId('pil').internals.state.moves") == 1, "Pilhas: arrastar bloco com o dedo")
     go(page, '')
     check(page.is_visible('#marcador') and page.is_visible('#carrossel'), "Tela inicial mostra o marcador e o carrossel")
     check(not errors, f"390: sem erros {errors[:2]}")

@@ -12,7 +12,8 @@ def check(ok, msg):
     if not ok: fails.append(msg)
 
 ORDER = ['Quadrado mágico', 'Quebra-cabeça triangular', 'Pirâmide de números', 'Dominó de frações', 'Sudoku', 'Kakuro',
-         'Trilha da tabuada', 'Dominó dos gráficos', 'Pilhas em equilíbrio']
+         'Trilha da tabuada', 'Dominó dos gráficos']
+N = len(ORDER)
 IN_GAME = ['Dica', 'Como jogar', 'Som', 'Tema escuro', 'Recomeçar', 'Pausar', 'Voltar ao início']
 OUTSIDE = ['Estatísticas', 'Meu progresso', 'Modo professor', 'Tenho um código', 'Som', 'Tema escuro', 'Ajuda']
 NEVER_IN_GAME = ['Estatísticas', 'Meu progresso', 'Modo professor', 'Tenho um código']
@@ -27,7 +28,6 @@ CARDS = {
     'sudoku': [('Tamanho', 'seg', ['4×4', '6×6', '9×9']), ('Dificuldade', 'seg', ['Fácil', 'Médio', 'Difícil'])],
     'kakuro': [('Tamanho', 'seg', ['5×5', '7×7', '9×9']), ('Dificuldade', 'seg', ['Fácil', 'Médio', 'Difícil'])],
     'domino-dos-graficos': [('Combine', 'list', ['Gráfico e Gráfico', 'Gráfico e Tabela', 'Gráfico e Situação']), ('Dificuldade', 'seg', ['Fácil', 'Médio', 'Difícil'])],
-    'pilhas-em-equilibrio': [('Descubra', 'list', ['Nivele a média', 'Ordene a mediana', 'Agrupe a moda']), ('Dificuldade', 'seg', ['Fácil', 'Médio', 'Difícil'])],
 }
 OPS = {'soma': '#f2b807', 'subtracao': '#2f6fe4', 'multiplicacao': '#8a4de0', 'divisao': '#f2782a', 'misto': '#4b5568'}
 
@@ -70,23 +70,23 @@ with sync_playwright() as p:
         check(page.locator('.topbar, #relogio, .board, #inicio-tabuleiro').count() == 0, f"{t} sem barra do topo, relógio nem categorias")
         check(page.text_content('#titulo-inicio') == 'Jogos de matemática', f"{t} título da página para o leitor de tela")
         titles = []
-        for i in range(9):
+        for i in range(N):
             titles.append(page.text_content('#carrossel-titulo'))
-            if i < 8: page.click('#carrossel-proximo'); page.wait_for_timeout(280)
-        check(titles == ORDER, f"{t} carrossel com os 9 jogos e os nomes completos {titles}")
+            if i < N - 1: page.click('#carrossel-proximo'); page.wait_for_timeout(280)
+        check(titles == ORDER, f"{t} carrossel com os 8 jogos e os nomes completos {titles}")
         page.click('#carrossel-proximo'); page.wait_for_timeout(280)
-        check(page.text_content('#carrossel-n') == '1 de 9' and page.text_content('#carrossel-titulo') == ORDER[0], f"{t} carrossel circular (9 → 1)")
+        check(page.text_content('#carrossel-n') == f'1 de {N}' and page.text_content('#carrossel-titulo') == ORDER[0], f"{t} carrossel circular (último → 1)")
         page.click('#carrossel-anterior'); page.wait_for_timeout(280)
-        check(page.text_content('#carrossel-n') == '9 de 9', f"{t} Anterior volta para o último")
+        check(page.text_content('#carrossel-n') == f'{N} de {N}', f"{t} Anterior volta para o último")
         page.keyboard.press('ArrowRight'); page.wait_for_timeout(280)
         page.keyboard.press('ArrowRight'); page.wait_for_timeout(280)
-        check(page.text_content('#carrossel-n') == '2 de 9', f"{t} setas do teclado passam o carrossel")
+        check(page.text_content('#carrossel-n') == f'2 de {N}', f"{t} setas do teclado passam o carrossel")
         a11y = page.evaluate("""(() => { const c = document.querySelector('#carrossel'); const live = document.querySelector('#carrossel-contador');
           const nav = [...document.querySelectorAll('.carousel-nav')].map((b) => { const r = b.getBoundingClientRect(); return [b.getAttribute('aria-label'), Math.round(r.width), Math.round(r.height)]; });
           return { role: c.getAttribute('role'), rd: c.getAttribute('aria-roledescription'), live: live.getAttribute('aria-live'), said: live.textContent,
                    nav, dots: document.querySelector('#carrossel-pontos').getAttribute('aria-hidden'), track: document.querySelector('#carrossel-pecas').getAttribute('aria-hidden') }; })()""")
-        check(a11y['role'] == 'group' and a11y['rd'] == 'carrossel' and a11y['live'] == 'polite' and a11y['said'] == '2 de 9: Quebra-cabeça triangular',
-              f"{t} carrossel: role group, aria-roledescription e '2 de 9' educado {a11y['said']}")
+        check(a11y['role'] == 'group' and a11y['rd'] == 'carrossel' and a11y['live'] == 'polite' and a11y['said'] == f'2 de {N}: Quebra-cabeça triangular',
+              f"{t} carrossel: role group, aria-roledescription e '2 de {N}' educado {a11y['said']}")
         check(all(w >= 44 and h >= 44 for _, w, h in a11y['nav']) and a11y['nav'][0][0].startswith('Jogo anterior: ') and a11y['nav'][1][0].startswith('Próximo jogo: '),
               f"{t} Anterior e Próximo com nome e alvo de 44 px {a11y['nav']}")
         check(a11y['dots'] == 'true' and a11y['track'] == 'true', f"{t} pontinhos e peças decorativos (fora da árvore)")
@@ -99,7 +99,7 @@ with sync_playwright() as p:
         page.mouse.move(box['x'] + 250, y); page.mouse.down()
         for k in range(1, 9): page.mouse.move(box['x'] + 250 - k * 18, y); page.wait_for_timeout(16)
         page.mouse.up(); page.wait_for_timeout(300)
-        check(page.text_content('#carrossel-n') == '3 de 9', f"{t} deslizar passa para o próximo ({page.text_content('#carrossel-n')})")
+        check(page.text_content('#carrossel-n') == f'3 de {N}', f"{t} deslizar passa para o próximo ({page.text_content('#carrossel-n')})")
         check(page.get_attribute('#btn-jogar', 'href') == '#/piramide', f"{t} Jogar abre a carta do jogo do centro")
         check(page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, f"{t} início sem rolagem lateral")
         c = page.evaluate(CONTRAST); check(not c, f"{t} contraste no início {c[:4]}")
@@ -122,7 +122,6 @@ with sync_playwright() as p:
               f.querySelector('.chips').className.replace('chips chips--', ''), [...f.querySelectorAll('.chip-label')].map((l) => l.textContent)])""")
             check(got == [list(g) for g in groups], f"{t} carta {slug}: {got}")
             check(page.locator('#carta-jogar').is_visible() and page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, f"{t} carta {slug}: Jogar fixo e sem rolagem lateral")
-        check(page.evaluate("document.querySelector('#carta-opcoes .chip-note') === null"), f"{t} Pilhas: modos sem subtexto")
         page.evaluate("location.hash = '#/quebra-cabeca-triangular'"); page.wait_for_timeout(250)
         check(page.locator('#carta-opcoes .chip-note').all_text_contents() == ['as quatro operações'], f"{t} Triângulo: Misto com 'as quatro operações'")
         c = page.evaluate(CONTRAST); check(not c, f"{t} contraste na carta {c[:4]}")
@@ -243,7 +242,7 @@ with sync_playwright() as p:
     n0 = int(page.text_content('#carrossel-n').split()[0])
     page.click('#carrossel-proximo'); page.wait_for_timeout(300)
     vis = page.evaluate("[...['#carrossel-palco', '#btn-jogar', '#desafio']].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; })")
-    check(page.text_content('#carrossel-n') == f"{n0 % 9 + 1} de 9" and all(vis), f"deitado: carrossel utilizável e tudo à vista {vis}")
+    check(page.text_content('#carrossel-n') == f"{n0 % N + 1} de {N}" and all(vis), f"deitado: carrossel utilizável e tudo à vista {vis}")
     ctx.close()
 
     # ---------- Computador (1280)
@@ -271,7 +270,7 @@ with sync_playwright() as p:
     ctx.set_offline(True)
     page.goto(BASE); ready(page); page.wait_for_timeout(400)
     fonts = page.evaluate("Promise.all(['900 33px Inter', '500 15px Inter'].map((f) => document.fonts.load(f))).then(() => [document.fonts.check('900 33px Inter'), document.fonts.check('500 15px Inter')])")
-    check(page.locator('#carrossel .carousel-tile').count() == 9 and all(fonts), f"offline: abre com o carrossel e a Inter ({fonts})")
+    check(page.locator('#carrossel .carousel-tile').count() == N and all(fonts), f"offline: abre com o carrossel e a Inter ({fonts})")
     page.evaluate("location.hash = '#/piramide'"); page.wait_for_timeout(300)
     check(page.text_content('#carta-jogar').strip() == 'Continuar partida', f"offline: partida salva continua ({page.text_content('#carta-jogar').strip()})")
     check(page.text_content('#carrossel-titulo') == 'Pirâmide de números', "a tela inicial volta no último jogo")

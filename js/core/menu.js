@@ -1,5 +1,5 @@
 /* =====================================================================
-   js/core/menu.js — carta do jogo (uma tela só para os 9 jogos)
+   js/core/menu.js — carta do jogo (uma tela só para os 8 jogos)
    ---------------------------------------------------------------------
    Peça colorida com o desenho e o nome completo, descrição, os grupos
    de opções (controle segmentado, lista ou grade 2 x 2, conforme

@@ -1,5 +1,5 @@
 /* =====================================================================
-   js/core/icons.js — cores e desenhos dos nove jogos
+   js/core/icons.js — cores e desenhos dos oito jogos
    ---------------------------------------------------------------------
    Cada desenho é um pedaço do próprio tabuleiro do jogo: peças brancas,
    contorno preto grosso e números pretos em negrito sobre a cor do jogo.
@@ -22,7 +22,6 @@
     sud: { key: 'sud', color: '#6f4bd8', on: '#fff' },
     kak: { key: 'kak', color: '#f2782a', on: '#000' },
     gra: { key: 'gra', color: '#2f9e44', on: '#000' },
-    pil: { key: 'pil', color: '#12a4c6', on: '#000' },
   };
   const INK = '#000';
   let clipCount = 0;
@@ -79,9 +78,6 @@
       const bars = [[16, 42], [48, 26], [80, 86], [112, 60]];
       bars.forEach(([x, h]) => { body += `<rect x="${x}" y="${128 - h}" width="22" height="${h}" rx="5" fill="var(--g)" stroke="${INK}" stroke-width="${sw}"/>`; });
       body += `<path d="M10 128 H140" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round"/>` + tx(91, 128 - 86 - 12, "12", 18);
-    } else if (k === "pil") {
-      const col = (x, cnt) => { let s = ""; for (let i = 0; i < cnt; i++) s += rect(x, 134 - (i + 1) * 22 - i * 1, 40, 22, 6); return s + tx(x + 20, 134 - cnt * 23 - 12, cnt, 22); };
-      body = col(7, 3) + col(55, 5) + col(103, 4) + `<path d="M3 140 H147" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round"/>`;
     } else if (k === "tri1" || k === "tri2") {
       // tabuleiro de moldura dourada (como o do jogo original) com 9 peças brancas e os números na moldura
       const big = k === "tri2";
