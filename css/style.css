@@ -104,6 +104,7 @@
   --sud: #6f4bd8;
   --kak: #f2782a;
   --gra: #2f9e44;
+  --mmm: #12a4c6;
 
   /* Quebra-cabeça triangular: cor da moldura de cada operação */
   --op-soma: #f2b807;
@@ -7935,4 +7936,686 @@ body:has(dialog[open]:not(#menu-gaveta)) #marcador {
 :root[data-layout="phone-land"] .dom-track:not(.dom-track--charts) {
   max-height: calc(100svh - 110px);
   overflow-y: auto;
+}
+
+/* =====================================================================
+   34. QUEBRA-CABEÇA ESTATÍSTICO (mesa de conjuntos, peças por tipo e rascunho)
+   Cada conjunto é um SVG com viewBox: ele escala sozinho. A mesa ocupa a
+   altura que sobra entre o cabeçalho e a bandeja (container query), então
+   tudo cabe sem rolar a página no celular em pé (até 320 x 640), deitado
+   (mesa à esquerda, peças à direita) e no computador (lado a lado).
+   Cores dos encaixes vazios mais escuras que as do mockup: contorno com
+   3,4:1 e rótulo com 5,2:1 sobre o azul-claro.
+   ===================================================================== */
+.mm-board {
+  --mm-empty: color-mix(in srgb, var(--mmm) 30%, #fff);
+  --mm-empty-edge: #2b7d92;
+  --mm-empty-text: #1d5f70;
+  --n: 4;
+  --vh: 94;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 0 6px;
+  border: 3px solid var(--mmm);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--mmm) 17%, #fff);
+}
+
+[data-theme="dark"] .mm-board {
+  --mm-empty: #163d47;
+  --mm-empty-edge: #5cb6ca;
+  --mm-empty-text: #a8dfeb;
+  background: #0f2a31;
+}
+
+.screen-game[data-game="mmm"] > .game-status.mm-tip {
+  flex: none;
+  height: 17px;
+  margin: 4px 0 0;
+  overflow: hidden;
+  font-size: clamp(11px, 3.6vw, .8125rem);
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.mm-tip b {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.mm-tip[data-tone="bad"] b {
+  color: var(--bad);
+}
+
+.mm-tip[data-tone="ok"] b {
+  color: var(--ok);
+}
+
+.mm-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mm-board-area {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.mm-set {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 330 / var(--vh);
+}
+
+.mm-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mm-svg text,
+.mm-piece-svg text,
+.mm-ghost text {
+  font-family: var(--font);
+}
+
+/* Peça de dados, encaixes e bolinha numerada */
+.mm-data,
+.mm-slot {
+  stroke-linejoin: round;
+}
+
+.mm-data {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 2.4;
+}
+
+.mm-data-text {
+  font-weight: 900;
+  fill: #000;
+}
+
+.mm-bubble {
+  fill: #000;
+}
+
+.mm-bubble-n {
+  font-weight: 800;
+  fill: #fff;
+}
+
+.mm-mark {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mm-slot.is-empty {
+  fill: var(--mm-empty);
+  stroke: var(--mm-empty-edge);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.mm-label {
+  font-weight: 800;
+  fill: var(--mm-empty-text);
+}
+
+.mm-slot.is-target {
+  fill: #fff3b0;
+  stroke: #000;
+  stroke-width: 2.6;
+}
+
+.mm-slot.is-target + .mm-label {
+  fill: #000;
+}
+
+.mm-slot.is-full {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 2.4;
+}
+
+.mm-num {
+  font-weight: 900;
+  fill: #000;
+}
+
+.mm-kind {
+  font-weight: 700;
+  fill: #4a5160;
+}
+
+/* Conjunto certo (verde, travado) e errado (vermelho) */
+.mm-set.is-ok .mm-data,
+.mm-set.is-ok .mm-slot.is-full {
+  fill: #e3f6e8;
+  stroke: #18a148;
+}
+
+.mm-set.is-ok .mm-bubble {
+  fill: #18a148;
+}
+
+.mm-set.is-bad .mm-data,
+.mm-set.is-bad .mm-slot.is-full {
+  stroke: #d6322f;
+}
+
+.mm-set.is-bad .mm-bubble {
+  fill: #d6322f;
+}
+
+/* Botões invisíveis sobre o desenho (peça de dados e os três espaços) */
+.mm-hit {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mm-hit:disabled {
+  cursor: default;
+}
+
+.mm-hit:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: -3px;
+}
+
+.mm-hit.is-drop {
+  outline: 3px dashed var(--ink);
+  outline-offset: -4px;
+}
+
+[data-game="mmm"] [data-piece]:not(:disabled) {
+  touch-action: none;
+}
+
+/* Bandeja "Peças na mão": uma linha por tipo */
+.mm-tray {
+  padding: 7px 10px 6px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.mm-tray.is-drop {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.mm-tray-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 2px;
+  font-size: .8125rem;
+  line-height: 17px;
+}
+
+.mm-tray-head .tray-title {
+  margin: 0;
+}
+
+.mm-left {
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.mm-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.mm-row + .mm-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-top: 1.5px dashed var(--line);
+  pointer-events: none;
+}
+
+.mm-row.is-active {
+  background: color-mix(in srgb, var(--mark) 45%, var(--card));
+}
+
+.mm-row-name {
+  padding-left: 2px;
+  font-weight: 800;
+  font-size: .75rem;
+  color: var(--ink);
+}
+
+.mm-row.is-active .mm-row-name {
+  color: #000;
+}
+
+.mm-row-pieces {
+  display: grid;
+  grid-template-columns: repeat(var(--per, 4), minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+}
+
+.mm-piece {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: calc(var(--pw, 64) * 1px);
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mm-piece:disabled {
+  cursor: default;
+}
+
+.mm-piece:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 0;
+}
+
+.mm-piece-svg {
+  display: block;
+  width: 100%;
+  height: 50px;
+  overflow: visible;
+}
+
+.mm-piece-shape {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 2.3;
+  stroke-linejoin: round;
+}
+
+.mm-piece.is-selected .mm-piece-shape {
+  fill: #fff3b0;
+}
+
+.mm-piece-ring {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+.mm-piece-shape.is-used {
+  fill: none;
+  stroke: #b9c3cf;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+
+[data-theme="dark"] .mm-piece-shape.is-used {
+  stroke: #5b6475;
+}
+
+.mm-piece-num {
+  font-weight: 900;
+  fill: #000;
+}
+
+.mm-piece.is-lifted {
+  opacity: .25;
+}
+
+/* Fantasma que segue o dedo no arraste */
+.mm-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.mm-ghost .mm-piece-svg {
+  height: 100%;
+}
+
+/* Dica 3: a peça certa e o espaço piscam juntos */
+.mm-piece.is-hint .mm-piece-shape {
+  stroke-width: 3;
+  animation: mm-blink-piece 1s ease-in-out infinite;
+}
+
+.mm-slot.is-hint {
+  stroke: #000;
+  stroke-width: 3;
+  animation: mm-blink-slot 1s ease-in-out infinite;
+}
+
+@keyframes mm-blink-piece {
+  0%, 100% { fill: #fff; }
+  50% { fill: #ffe14d; }
+}
+
+@keyframes mm-blink-slot {
+  0%, 100% { fill: var(--mm-empty); }
+  50% { fill: #ffe14d; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-piece.is-hint .mm-piece-shape,
+  .mm-slot.is-hint {
+    animation: none;
+    fill: #ffe14d;
+  }
+}
+
+/* Rascunho: folha de caderno que sobe da base */
+:root .dialog.mm-sheet:not(.dialog-win) {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100svh - 40px);
+  margin: auto auto 0;
+  border: 0;
+  border-top: 3px solid var(--ink);
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px, var(--paper);
+  box-shadow: 0 -6px 0 rgba(0, 0, 0, .13);
+}
+
+:root .dialog.mm-sheet[open] {
+  animation: mm-sheet-in .2s ease-out both;
+}
+
+@keyframes mm-sheet-in {
+  from { transform: translateY(48px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.mm-sheet .dialog-inner {
+  padding: 14px 16px max(22px, env(safe-area-inset-bottom));
+}
+
+.mm-grab {
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: 0 auto 10px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.mm-sheet-title {
+  margin: 0;
+  font-weight: 900;
+  font-size: 1.375rem;
+  letter-spacing: -.02em;
+}
+
+.mm-sheet-title small {
+  margin-left: 6px;
+  font-weight: 700;
+  font-size: .8125rem;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+
+.mm-sheet-label {
+  margin: 10px 0 0;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.mm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-chips li {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 38px;
+  padding: 0 8px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 1.125rem;
+}
+
+.mm-chips li.is-mid {
+  margin: 0 3px;
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--pen);
+}
+
+.mm-sheet-mean {
+  margin: 10px 0 0;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.mm-sheet-mean strong {
+  color: var(--ink);
+}
+
+.mm-def {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.mm-def div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.mm-def dt {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 24px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: .71875rem;
+}
+
+.mm-def dd {
+  margin: 0;
+  font-size: .84375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.mm-def dd strong {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.mm-sheet .mm-sheet-back {
+  margin-top: 12px;
+  min-height: 46px;
+}
+
+/* Como jogar: três passos e Entendi */
+.dialog-help-mmm .dialog-inner {
+  padding: 22px 20px 20px;
+}
+
+.dialog-help-mmm .help-steps li {
+  margin-top: 14px;
+}
+
+.dialog-help-mmm .dialog-foot {
+  padding: 18px 0 0;
+}
+
+/* Carta: os três níveis numa frase, visível */
+.carta-note {
+  margin-top: 10px;
+  font-size: .84375rem;
+}
+
+/* ---------- Celular em pé: tudo numa coluna da altura da tela ---------- */
+:root[data-layout="phone"] .screen-game[data-game="mmm"],
+:root[data-layout="wide"] .screen-game[data-game="mmm"] {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
+  padding-bottom: calc(var(--dock-h) + 14px);
+}
+
+:root[data-layout^="phone"] [data-game="mmm"] .game-bar,
+:root[data-layout="wide"] [data-game="mmm"] .game-bar {
+  flex: none;
+}
+
+[data-game="mmm"] .mm-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+[data-game="mmm"] .mm-board-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: size;
+}
+
+[data-game="mmm"] .mm-board {
+  max-height: 100%;
+}
+
+/* largura do conjunto: a da mesa ou a que a altura permite, o que for menor */
+[data-game="mmm"] .mm-set {
+  width: min(100%, calc((100cqh - 20px - (var(--n) - 1) * 3px) / var(--n) * 330 / var(--vh)));
+}
+
+:root[data-layout="phone"] [data-game="mmm"] .mm-board {
+  width: calc(100% + 8px);
+  margin: 0 -4px;
+}
+
+[data-game="mmm"] .mm-side {
+  flex: none;
+}
+
+:root[data-layout="phone"] [data-game="mmm"] .mm-tray {
+  margin: 0 -4px;
+}
+
+/* ---------- Celular deitado: mesa à esquerda, peças à direita ---------- */
+:root[data-layout="phone-land"] .screen-game[data-game="mmm"] {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+:root[data-layout="phone-land"] [data-game="mmm"] .mm-layout {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+}
+
+:root[data-layout="phone-land"] [data-game="mmm"] .mm-board-area {
+  flex: 1.15 1 0;
+}
+
+:root[data-layout="phone-land"] [data-game="mmm"] .mm-side {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* ---------- Computador: mesa e bandeja lado a lado, peças maiores ---------- */
+:root[data-layout="wide"] [data-game="mmm"] .mm-layout {
+  flex-direction: row;
+  justify-content: center;
+  align-items: stretch;
+  gap: 24px;
+  margin-top: 10px;
+}
+
+:root[data-layout="wide"] [data-game="mmm"] .mm-board-area {
+  flex: 0 1 440px;
+}
+
+:root[data-layout="wide"] [data-game="mmm"] .mm-side {
+  flex: 0 1 430px;
+  min-width: 0;
+}
+
+:root[data-layout="wide"] [data-game="mmm"] .mm-tray {
+  padding: 12px 14px 10px;
+}
+
+:root[data-layout="wide"] [data-game="mmm"] .mm-tray-head {
+  margin-bottom: 6px;
+  font-size: .9375rem;
+}
+
+:root[data-layout="wide"] [data-game="mmm"] .mm-row {
+  grid-template-columns: 76px minmax(0, 1fr);
+  min-height: 62px;
+}
+
+:root[data-layout="wide"] [data-game="mmm"] .mm-row-name {
+  font-size: .875rem;
+}
+
+:root[data-layout="wide"] [data-game="mmm"] .mm-piece {
+  max-width: calc(var(--pw, 64) * 1.3px);
+  height: 60px;
+}
+
+:root[data-layout="wide"] [data-game="mmm"] .mm-piece-svg {
+  height: 65px;
 }
