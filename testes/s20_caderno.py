@@ -47,7 +47,7 @@ CONTRAST = """() => {
   const bg = (el) => { while (el) { const s = getComputedStyle(el); const c = parse(s.backgroundColor); if (c.a >= .5) return c.rgb; el = el.parentElement; }
     return parse(getComputedStyle(document.body).backgroundColor).rgb; };
   const out = [];
-  const sel = '.carousel-title, .carousel-count, .carousel-desc, .btn-play, .daily-title, .daily-desc, .daily-date, .carta-title, .carta-lead, .choice-legend, .chip-label, .chip-note, .carta-record, .back-link, .page-title, .page-sub, .mi-text, .mi-sub, .drawer-title, .drawer-sub, .game-name, .game-tag, .bar-clock, .dock-label, .dock-badge, .btn, .key, .row-name, .row-sub, .stat-card span, .game-status, .tray-title, .dom-caption';
+  const sel = '.carousel-title, .carousel-count, .btn-play, .daily-title, .daily-desc, .daily-date, .carta-title, .carta-lead, .choice-legend, .chip-label, .chip-note, .carta-record, .back-link, .page-title, .page-sub, .mi-text, .mi-sub, .drawer-title, .drawer-sub, .game-name, .game-tag, .bar-clock, .dock-label, .dock-badge, .btn, .key, .row-name, .row-sub, .stat-card span, .game-status, .tray-title, .dom-caption';
   document.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect(); if (!r.width || !r.height || el.closest('[hidden]') || !el.textContent.trim()) return;
     const s = getComputedStyle(el); if (s.visibility === 'hidden' || Number(s.opacity) < .5) return;

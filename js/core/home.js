@@ -61,7 +61,6 @@
       const before = games[(index + n - 1) % n];
       const after = games[(index + 1) % n];
       $('#carrossel-titulo').textContent = def.name;
-      $('#carrossel-descricao').textContent = def.blurb || '';
       $('#carrossel-n').textContent = `${index + 1} de ${n}`;
       $('#carrossel-nome').textContent = def.name;
       dots.forEach((dot, i) => dot.classList.toggle('is-on', i === index));
