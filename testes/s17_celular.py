@@ -29,10 +29,11 @@ MEASURE = """([sel, cells]) => {
     .filter((el) => { const r = el.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; })
     .map((el) => (el.id || el.className || el.tagName) + ' ' + Math.round(el.getBoundingClientRect().width) + 'x' + Math.round(el.getBoundingClientRect().height));
   const board = document.querySelector(sel).getBoundingClientRect();
-  const dock = scr.querySelector('.game-dock');
+  const dock = scr.querySelector('.game-dock .dock-main');
   const dr = dock ? dock.getBoundingClientRect() : null;
   return { over: document.documentElement.scrollWidth - innerWidth, top: Math.round(board.top), h: innerHeight,
-    header: getComputedStyle(document.querySelector('.topbar')).display, bar: Math.round(scr.querySelector('.game-bar').getBoundingClientRect().height),
+    header: (() => { const m = document.querySelector('#marcador').getBoundingClientRect(); const c = scr.querySelector('.bar-clock').getBoundingClientRect();
+      return m.width >= 44 && m.height >= 44 && c.right <= m.left - 2 ? 'none' : 'sobreposto'; })(), bar: Math.round(scr.querySelector('.game-bar').getBoundingClientRect().height),
     dock: dr && dr.height > 0 ? [Math.round(dr.top), Math.round(dr.bottom), Math.round(dr.left), Math.round(dr.right)] : null, small };
 }"""
 
@@ -48,7 +49,7 @@ with sync_playwright() as p:
             m = page.evaluate(MEASURE, [sel, CELLS])
             tag = f"{w}x{h} {gid}"
             check(m['over'] <= 1, f"{tag}: sem rolagem para o lado ({m['over']})")
-            check(m['header'] == 'none' and m['bar'] <= 76, f"{tag}: barra do jogo compacta ({m['bar']} px)")
+            check(m['header'] == 'none' and m['bar'] <= 76, f"{tag}: cabeçalho compacto e livre do marcador ({m['bar']} px, {m['header']})")
             limit = 150 if land else (310 if gid in ('pyr', 'ms', 'pil', 'gra', 'tab') else 200)
             check(m['top'] < limit, f"{tag}: tabuleiro aparece sem rolar (começa em {m['top']} px)")
             # barra flutuante: no pé da tela (em pé) ou coluna à direita (deitado), sem encostar na borda
@@ -83,10 +84,10 @@ with sync_playwright() as p:
     page.locator("#pergunta-botoes button", has_text="Recomeçar").click(); page.wait_for_timeout(200)
     check(page.text_content('.screen:not([hidden]) .dock-badge') == '0', "Recomeçar pela barra de baixo")
     # pausa: recorde e som
-    page.click('.screen:not([hidden]) [data-open-menu]'); page.click('#menu-gaveta [data-menu="pausar"]'); page.wait_for_timeout(250)
+    page.click('#marcador'); page.click('#menu-gaveta [data-menu="pausar"]'); page.wait_for_timeout(250)
     check(page.locator('#pausa-recorde').is_visible() and page.locator('#pausa-som').is_visible(), "Pausa mostra recorde e som")
     box = page.locator('#pausa').bounding_box()
-    check(abs(box['y'] + box['height'] - 844) <= 2 and box['width'] >= 389, f"Janela sobe da base da tela {box}")
+    check(abs((box['y'] + box['height'] / 2) - 422) <= 3 and 300 <= box['width'] <= 344, f"Janela no meio da tela, com margem de 24 px {box}")
     before = page.evaluate("JM.sound.isOn()")
     page.click('#pausa-som'); page.wait_for_timeout(50)
     check(page.evaluate("JM.sound.isOn()") != before and ('desligado' in page.text_content('#pausa-som')) == before, "Som liga e desliga na pausa")
@@ -98,7 +99,7 @@ with sync_playwright() as p:
     # Dominó: peças na mão fixas acima da barra; tocar na peça e no espaço
     go(page, 'domino-de-fracoes/decimais/medio')
     tray = page.locator('#dm-bandeja-area').bounding_box(); dock = page.locator('.screen:not([hidden]) .game-dock').bounding_box()
-    check(0 <= dock['y'] - (tray['y'] + tray['height']) <= 24, f"Dominó: peças na mão logo acima da barra {tray} {dock}")
+    check(0 <= dock['y'] - (tray['y'] + tray['height']) <= 24, f"Dominó: peças na mão logo acima das ferramentas {tray} {dock}")
     check(page.locator('.screen:not([hidden]) .game-dock #dm-virar').count() == 1, "Dominó: Virar foi para a barra de baixo")
     page.locator('#dm-bandeja .domino').first.tap(); page.wait_for_timeout(80)
     page.locator('#dm-trilha [data-slot="0"]').tap(); page.wait_for_timeout(150)
@@ -130,7 +131,7 @@ with sync_playwright() as p:
     cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); page.wait_for_timeout(200)
     check(page.evaluate("JM.catalog.byId('pil').internals.state.moves") == 1, "Pilhas: arrastar bloco com o dedo")
     go(page, '')
-    check(page.evaluate("getComputedStyle(document.querySelector('.topbar')).display") != 'none', "Tela inicial mostra a barra do topo")
+    check(page.is_visible('#marcador') and page.is_visible('#carrossel'), "Tela inicial mostra o marcador e o carrossel")
     check(not errors, f"390: sem erros {errors[:2]}")
     ctx.close()
 
@@ -139,9 +140,9 @@ with sync_playwright() as p:
     page.goto(BASE); ready(page)
     go(page, 'domino-de-fracoes/decimais/facil')
     d = page.evaluate("""[document.documentElement.dataset.layout, getComputedStyle(document.querySelector('.screen:not([hidden]) .game-dock')).display,
-      getComputedStyle(document.querySelector('.topbar')).display, !!document.querySelector('#dm-virar').closest('.game-dock'),
+      getComputedStyle(document.querySelector('#marcador')).display, !!document.querySelector('#dm-virar').closest('.game-dock'),
       Math.round(document.querySelector('.screen:not([hidden]) .game-dock').getBoundingClientRect().width)]""")
-    check(d[0] == 'wide' and d[1] == 'flex' and d[2] == 'none' and d[3] and d[4] <= 600, f"Computador: barra flutuante centralizada com Virar {d}")
+    check(d[0] == 'wide' and d[1] == 'grid' and d[2] != 'none' and d[3] and d[4] <= 600, f"Computador: dock centralizado com Virar {d}")
     go(page, 'quadrado-magico/3x3/facil')
     check(not page.locator('#qm-teclado').is_visible(), "Computador: sem teclado na tela (digita no teclado)")
     page.set_viewport_size({'width': 390, 'height': 844}); page.wait_for_timeout(300)

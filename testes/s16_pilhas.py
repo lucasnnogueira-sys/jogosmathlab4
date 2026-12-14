@@ -182,7 +182,7 @@ with sync_playwright() as p:
     # Menu, BNCC, professor, desafio do dia, carrossel
     page.goto(BASE + "#/pilhas-em-equilibrio"); page.wait_for_timeout(300)
     tiles = page.evaluate("[...document.querySelectorAll('#carta-opcoes input[name=carta-modo]')].map(i => i.nextElementSibling.querySelector('.chip-label').textContent)")
-    check(tiles == ["Nivele", "Ordene", "Agrupe"], f"Modos no menu {tiles}")
+    check(tiles == ["Nivele a média", "Ordene a mediana", "Agrupe a moda"], f"Modos na carta {tiles}")
     codes = page.locator("#menu-bncc .bncc-code").all_text_contents()
     check(codes == ["EF07MA35", "EF08MA25"], f"BNCC do jogo {codes}")
     page.goto(BASE + "#/professor"); page.wait_for_timeout(300)
@@ -196,8 +196,13 @@ with sync_playwright() as p:
     days = page.evaluate("[...Array(9)].map((_, k) => JM.challenges.daily(new Date(2026, 0, 1 + k)).game)")
     check("pil" in days and len(set(days)) == 9, f"Entra no rodízio do desafio do dia {days}")
     page.goto(BASE); ready(page)
+    # Sem categorias: o jogo está no carrossel da tela inicial, com o nome completo
     page.evaluate("location.hash = '#/categoria/estatistica'"); page.wait_for_timeout(250)
-    check(page.locator('#cat-tabuleiro a[href="#/pilhas-em-equilibrio"]').count() == 1, "Casa no tabuleiro de Estatística")
+    check(page.evaluate("document.body.dataset.screen") == "home" and page.evaluate("location.hash") in ("#/", ""), "Rota antiga de categoria volta para a tela inicial")
+    for _ in range(9):
+        if page.text_content("#carrossel-titulo") == "Pilhas em equilíbrio": break
+        page.click("#carrossel-proximo"); page.wait_for_timeout(120)
+    check(page.text_content("#carrossel-titulo") == "Pilhas em equilíbrio" and page.get_attribute("#btn-jogar", "href") == "#/pilhas-em-equilibrio", "Peça no carrossel da tela inicial")
     check(not errors, f"Sem erros no console {errors[:3]}")
     ctx.close()
 

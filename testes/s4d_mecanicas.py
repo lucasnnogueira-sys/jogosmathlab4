@@ -95,7 +95,7 @@ with sync_playwright() as p:
     # pausa no meio da pergunta e retoma com tempo cheio
     page.wait_for_function("!JM.catalog.byId('tab').internals.locked")
     page.wait_for_timeout(1500)
-    page.click('.screen:not([hidden]) [data-open-menu]'); page.click('#menu-gaveta [data-menu="pausar"]'); page.wait_for_timeout(1500)
+    page.click('#marcador'); page.click('#menu-gaveta [data-menu="pausar"]'); page.wait_for_timeout(1500)
     idx = page.evaluate("JM.catalog.byId('tab').internals.state.index")
     page.click("#pausa [data-close]"); page.wait_for_timeout(200)
     check(page.evaluate("JM.catalog.byId('tab').internals.state.index") == idx and page.evaluate("getComputedStyle(document.querySelector('#tt-barra')).width") != "0px",
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     page.goto(BASE + "index.html#/quadrado-magico/3x3/medio"); ready(page); page.wait_for_timeout(300)
     check(page.text_content("#qm-numero") == "???", "Número Mágico começa escondido (???)")
     page.click("#qm-mostrar")
-    check(page.text_content("#qm-numero").isdigit() and page.text_content("#qm-mostrar-texto") == "Ocultar Número Mágico", "Mostrar/Ocultar Número Mágico")
+    check(page.text_content("#qm-numero").isdigit() and page.text_content("#qm-mostrar-texto") == "Ocultar número mágico", "Mostrar/Ocultar número mágico")
     # ---------- Triângulo: dica
     page.goto(BASE + "index.html#/quebra-cabeca-triangular/misto"); ready(page); page.wait_for_timeout(300)
     page.click(".screen:not([hidden]) [data-hint]")

@@ -30,7 +30,7 @@ try:
         # Em file:// o Chrome recusa os <link rel=preload> de fonte (CORS), mas o @font-face carrega igual.
         page.wait_for_timeout(500)
         fonts = page.evaluate("[...document.fonts].filter(f => f.status !== 'loaded' && f.status !== 'unloaded').map(f => f.family + ' ' + f.status)")
-        check(page.evaluate("document.fonts.check('16px \"Archivo Black\"') && document.fonts.check('700 16px Inter')") and not fonts, f"Fontes carregam em file:// {fonts}")
+        check(page.evaluate("document.fonts.check('900 16px Inter') && document.fonts.check('700 16px Inter')") and not fonts, f"Fontes carregam em file:// {fonts}")
         real = [e for e in errors if not re.search(r"assets/fonts/|preload|Failed to load resource", e)]
         check(not real, f"Sem erros em file:// (fora as pré-cargas de fonte) {real[:3]}")
 finally:

@@ -66,10 +66,10 @@ with sync_playwright() as p:
             check("?" not in page.url and page.url.endswith(f"#/desafio/{code}"), f"Link vira #/desafio/{code} (endereço limpo)")
         else:
             page.goto(BASE + "index.html"); ready(page)
-            page.click('.topbar [data-open-menu]'); page.click('#menu-gaveta [data-menu="codigo"]'); page.fill("#codigo-desafio", code.lower().replace("-", " "))
+            page.click('#marcador'); page.click('#menu-gaveta [data-menu="codigo"]'); page.fill("#codigo-desafio", code.lower().replace("-", " "))
             page.click("#codigo-form button[type=submit]"); page.wait_for_timeout(400)
         check(page.evaluate("document.body.dataset.screen") == "jogo-sud", f"Aluno ({how}) abre o Sudoku do desafio")
-        check(page.text_content(".screen:not([hidden]) [data-tag-challenge]") == f"Desafio {code}", f"Etiqueta do desafio ({how})")
+        check(page.text_content(".screen:not([hidden]) [data-tag-challenge]") == f"Sala {code}", f"Etiqueta da sala ({how})")
         got.append(page.evaluate(PUZZLE))
         if k == 1:
             page.evaluate("JM.session.current.host.solved({})"); page.wait_for_timeout(900)
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     # códigos inválidos e link incompleto
     ctx, page, errors = new_page(b)
     page.goto(BASE + "index.html"); ready(page)
-    page.click('.topbar [data-open-menu]'); page.click('#menu-gaveta [data-menu="codigo"]'); page.fill("#codigo-desafio", "QM-4X4-XYZ-12"); page.click("#codigo-form button[type=submit]")
+    page.click('#marcador'); page.click('#menu-gaveta [data-menu="codigo"]'); page.fill("#codigo-desafio", "QM-4X4-XYZ-12"); page.click("#codigo-form button[type=submit]")
     check(page.is_visible("#codigo-erro"), "Código inválido mostra erro na janela do código")
     page.keyboard.press("Escape")
     page.goto(BASE + "index.html?game=quadrado&mode=7x7&diff=medio&seed=PROF1234"); ready(page); page.wait_for_timeout(300)
@@ -99,12 +99,18 @@ with sync_playwright() as p:
         JM.records.submit('tab:dificil', 99000, 3); JM.stats.record('tab', 99000, 3);
         JM.records.submit('sud:9x9:facil', 300000, 0); JM.stats.record('sud', 300000, 0);
         JM.dailyLog.complete(JM.util.dateKey(), 61000, 2); })()""")
-    page.click('.topbar [data-open-menu]'); page.click('#menu-gaveta a:has-text("Meu progresso")'); page.wait_for_timeout(300)
+    page.click('#marcador'); page.click('#menu-gaveta a:has-text("Meu progresso")'); page.wait_for_timeout(300)
     cards = page.evaluate("[...document.querySelectorAll('#progresso-resumo .stat-card strong')].map(s => s.textContent)")
-    check(cards == ["3", "2", "1", "1"], f"Resumo: 3 partidas, 2 dicas (sem os erros da tabuada), sequência 1, recorde 1 ({cards})")
-    rows = page.evaluate("[...document.querySelectorAll('.record-table tbody tr')].map(r => r.innerText.replace(/\\s+/g, ' ').trim())")
-    check("4x4, médio 01:01 2" in rows and "Difícil 01:39 3" in rows and "9x9, fácil 05:00 0" in rows, f"Tabela de recordes por modo e dificuldade ({rows})")
+    check(cards == ["3", "2", "8 min"], f"Resumo: 3 partidas, 2 dicas (sem os erros da tabuada), 8 min jogando ({cards})")
+    seq = page.evaluate("[document.querySelector('#progresso-sequencia .streak-n').textContent, document.querySelector('#progresso-sequencia').textContent.includes('Recorde: 1 dia')]")
+    check(seq == ["1", True], f"Sequência 1 e recorde 1 no cartão amarelo ({seq})")
+    rows = page.evaluate("[...document.querySelectorAll('.record-table tbody tr')].map(r => [...r.children].map(c => c.textContent.trim()).join(' '))")
+    check("4×4, médio 01:01 2" in rows and "Difícil 01:39 3" in rows and "9×9, fácil 05:00 0" in rows, f"Tabela de recordes por modo e dificuldade ({rows})")
     check(page.evaluate("!!document.querySelector('#progresso-dias .is-today.has-daily')"), "Calendário marca o desafio do dia de hoje")
+    page.click('#progresso-jogos details:has-text("Quadrado mágico") summary'); page.wait_for_timeout(100)
+    check(page.locator('#progresso-jogos details[open] .record-table').is_visible(), "Tocar no jogo abre a tabela de recordes")
+    page.click('#marcador'); page.click('#menu-gaveta a:has-text("Estatísticas")'); page.wait_for_timeout(300)
+    check(page.is_visible("#progresso-exportar") and page.text_content("#titulo-prog") == "Estatísticas", "Estatísticas mostra exportar, importar e zerar")
     with page.expect_download() as dl:
         page.click("#progresso-exportar")
     path = dl.value.path(); data = json.loads(Path(path).read_text())

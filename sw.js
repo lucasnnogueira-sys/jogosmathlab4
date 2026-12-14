@@ -19,7 +19,7 @@
    Todos os caminhos são relativos (./), então funciona também dentro de
    um subdiretório, como usuario.github.io/repositorio/.
    ===================================================================== */
-const CACHE_VERSION = 'v15';
+const CACHE_VERSION = 'v16';
 // No GitHub Pages vários sites dividem o mesmo endereço (usuario.github.io/repositorio/)
 // e os caches são do endereço inteiro. Por isso o nome leva a pasta do site e o
 // service worker só apaga e só lê os caches dele.
@@ -41,7 +41,7 @@ const PRECACHE = [
   './js/core/pwa.js',
   './js/core/dialogs.js',
   './js/core/registry.js',
-  './js/core/categories.js',
+  './js/core/icons.js',
   './js/core/challenges.js',
   './js/core/bncc.js',
   './js/core/game-kit.js',
@@ -65,11 +65,11 @@ const PRECACHE = [
   './js/games/graph-domino.js',
   './js/games/balance-stacks.js',
   './js/main.js',
-  './assets/fonts/inter-400.woff',
-  './assets/fonts/inter-600.woff',
-  './assets/fonts/inter-700.woff',
-  './assets/fonts/inter-800.woff',
-  './assets/fonts/archivo-black-400.woff',
+  './assets/fonts/inter-500.woff2',
+  './assets/fonts/inter-600.woff2',
+  './assets/fonts/inter-700.woff2',
+  './assets/fonts/inter-800.woff2',
+  './assets/fonts/inter-900.woff2',
   './assets/icons/icone-192.png',
   './assets/icons/icone-512.png',
   './assets/icons/icone-maskable-512.png',

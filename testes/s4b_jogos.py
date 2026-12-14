@@ -115,7 +115,7 @@ with sync_playwright() as p:
         page.evaluate("JM.dialogs.closeAll()")
     # Novo modo
     page.goto(BASE + "index.html#/sudoku/4x4/facil"); ready(page); page.wait_for_timeout(200)
-    page.click('.screen:not([hidden]) [data-open-menu]'); page.click('#menu-gaveta [data-menu="pausar"]'); page.click('#pausa [data-action="novo-modo"]'); page.wait_for_timeout(200)
+    page.click('#marcador'); page.click('#menu-gaveta [data-menu="pausar"]'); page.click('#pausa [data-action="novo-modo"]'); page.wait_for_timeout(200)
     check(page.evaluate("document.body.dataset.screen") == "menu" and page.text_content("#menu-titulo") == "Sudoku", "Novo modo (pela pausa) volta para o submenu do jogo")
 
     # Recordes: menor tempo e menor nº de dicas guardados separadamente

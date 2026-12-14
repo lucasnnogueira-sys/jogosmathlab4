@@ -39,8 +39,8 @@ Depois ele roda cada arquivo e termina com código 1 se algum falhar. Um arquivo
 | `s17_celular` | Barra de baixo, toque (44 px), celular deitado e computador |
 | `s18_sw_vizinhos` | O service worker não apaga nem lê caches dos outros sites do mesmo domínio |
 | `s19_salvos` | Partida salva estragada não trava o jogo |
-| `s20_tabuleiro` | Visual tabuleiro: as seis telas, os dois menus, nomes completos, relógio e contraste |
+| `s20_caderno` | Visual Caderno refinado: carrossel (setas, teclado, deslizar, árvore de acessibilidade), marcador e os dois menus, cartas e nomes novos dos modos, Triângulo (5 operações, 16 encaixes), Dominó dos gráficos (3 modos), rotas antigas de categoria, contraste medido, 320 a 412 px, deitado, 1280 px, tema escuro, offline com a fonte nova e partida salva |
 
 **Ao criar um teste novo:** chame o arquivo de `sNN_assunto.py`, importe de `base` (`BASE`, `new_page`, `launch`, `ready`), termine imprimindo `FALHAS: nenhuma` quando tudo passar e acrescente o prefixo à lista `ORDER` do `rodar.py`.
 
-**Observação:** no `s8_caminhos`, ao abrir pelo arquivo (`file://`), o Chrome recusa as duas pré-cargas de fonte (`<link rel="preload">`) por segurança. As fontes carregam normalmente pelo CSS, e o teste confere isso.
+**Observação:** no `s8_caminhos`, ao abrir pelo arquivo (`file://`), o Chrome recusa as duas pré-cargas de fonte (`<link rel="preload">`, Inter 900 e 800 em woff2) por segurança. As fontes carregam normalmente pelo CSS, e o teste confere isso.
