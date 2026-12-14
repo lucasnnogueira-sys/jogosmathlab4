@@ -2,7 +2,7 @@
 
 Site de jogos matemáticos educativos, em HTML, CSS e JavaScript puros (sem bibliotecas e sem nada vindo de fora). Funciona no GitHub Pages, inclusive dentro de uma subpasta (`usuario.github.io/repositorio/`), pode ser instalado como aplicativo e abre sem internet depois do primeiro acesso.
 
-Jogos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada e Dominó dos gráficos. Todos têm Desafio do Dia, Modo Professor (link e código), cronômetro, auto-save, recordes, painel Meu Progresso, tema claro/escuro e sons opcionais.
+Jogos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada, Dominó dos gráficos e Quebra-cabeça estatístico. Todos têm Desafio do Dia, Modo Professor (link e código), cronômetro, auto-save, recordes, painel Meu Progresso, tema claro/escuro e sons opcionais.
 
 ## Estrutura
 
@@ -31,7 +31,8 @@ js/core/                    sistemas compartilhados por todos os jogos
   teacher.js, progress.js   Modo Professor e Meu Progresso
   router.js                 rotas com # (#/sudoku/9x9/medio…)
 js/games/                   um arquivo por jogo (number-grid.js é o motor do Sudoku e do Kakuro;
-                            domino-chain.js, o dos dois dominós)
+                            domino-chain.js, o dos dois dominós; stat-puzzle.js, o
+                            Quebra-cabeça estatístico)
 js/main.js                  inicialização
 assets/fonts/               fonte Inter (500 a 900, .woff2) e a licença
 assets/icons/               ícones do aplicativo (192, 512, maskable e Apple)
@@ -47,7 +48,7 @@ testes/                     testes automáticos (não fazem parte do site; veja 
 
 ## Testes
 
-Os testes abrem o site num Chrome sem janela (Playwright) e jogam de verdade: todas as telas, os oito jogos, celular em pé e deitado, temas claro e escuro, contraste, partida salva, sem internet, atualização de versão e subpasta do GitHub Pages.
+Os testes abrem o site num Chrome sem janela (Playwright) e jogam de verdade: todas as telas, os nove jogos, celular em pé e deitado, temas claro e escuro, contraste, partida salva, sem internet, atualização de versão e subpasta do GitHub Pages.
 
 ```
 pip install playwright && playwright install chromium   # uma vez
@@ -72,6 +73,7 @@ O menu de cada jogo tem um bloco recolhido, **Para professores: habilidades da B
 | Kakuro | EF03MA03, EF03MA11, EF04MA15 |
 | Trilha da tabuada | EF03MA03 + Médio e Difícil: EF04MA04, EF04MA15 |
 | Dominó dos gráficos | EF04MA27 + Gráfico e Gráfico: EF03MA27 · Gráfico e Tabela: EF03MA27, EF03MA28 · Gráfico e Situação: EF07MA37, EF08MA23 · Médio: EF05MA24 · Difícil: EF05MA24, EF06MA32 |
+| Quebra-cabeça estatístico | EF07MA35, EF08MA25 (no Fácil dá para começar antes do 7º ano) |
 
 ## Fonte e ícones
 
@@ -99,14 +101,14 @@ Papel quadriculado branco (grade de 24 px, linhas `#e6edf7`), tinta preta e só 
 
 | Rota | Tela |
 | --- | --- |
-| `#/` | carrossel dos 8 jogos ("1 de 8", título, peça do jogo, descrição, Jogar) e o cartão do Desafio do dia |
+| `#/` | carrossel dos 9 jogos ("1 de 9", título, peça do jogo, descrição, Jogar) e o cartão do Desafio do dia |
 | `#/<jogo>` | carta do jogo: peça colorida, nome completo, opções, recorde e Jogar fixo embaixo (`jm:modo:<jogo>`, `jm:nivel:<jogo>`) |
 | `#/progresso` e `#/progresso/estatisticas` | Meu progresso (sequência, bolinhas por nível, recordes) e Estatísticas (números, semana, partidas por jogo, 28 dias, exportar) |
 | `#/categoria/<id>` | rota antiga: volta para `#/` sem erro |
 
 **Tokens** (claro → escuro): tinta `--ink` `#000` → `#f2f4f8`; texto suave `--soft` `#4a5160` → `#b9c0cc`; linha de decoração `--line` `#c8d0d8`; contorno de controles `--edge` `#7a8594` (3,7:1; a linha não passa de 3:1); papel `--paper` `#fff` → `#14161c`; cartão `--card` `#fff` → `#1e212a`; caneta `--pen` `#2347d9` → `#9db0ff`; marca-texto `--mark` `#ffe14d`; ok `--ok` `#18a148`; contorno padrão `--bw` 2,5 px. Os nomes antigos (`--text`, `--surface`, `--accent`…) apontam para esses.
 
-**Cor de cada jogo** (`js/core/icons.js`, com o texto por cima, todos acima de 4,5:1): Quadrado mágico `#ff3a3a`, Quebra-cabeça triangular `#2f6fe4`, Pirâmide `#f2b807`, Dominó de frações `#0f9f8f`, Trilha da tabuada `#e0457b`, Sudoku `#6f4bd8`, Kakuro `#f2782a`, Dominó dos gráficos `#2f9e44`.
+**Cor de cada jogo** (`js/core/icons.js`, com o texto por cima, todos acima de 4,5:1): Quadrado mágico `#ff3a3a`, Quebra-cabeça triangular `#2f6fe4`, Pirâmide `#f2b807`, Dominó de frações `#0f9f8f`, Trilha da tabuada `#e0457b`, Sudoku `#6f4bd8`, Kakuro `#f2782a`, Dominó dos gráficos `#2f9e44`, Quebra-cabeça estatístico `#12a4c6`.
 
 **Componentes**
 - **Botão em pílula:** principal preto com texto branco (`.btn-primary`, `.btn-play`); secundário branco com contorno preto (`.btn`).
@@ -152,3 +154,16 @@ Peças grandes, em que cada ponta é um gráfico, uma tabela ou uma situação:
 
 Fácil: 4 peças, 3 categorias e números até 6. Médio: 6 peças, escala de 2 em 2 e setores sem números. Difícil: 8 peças, escala de 5 em 5 e setores com porcentagem (no Gráfico e Situação, histograma, dispersão e colunas empilhadas). Os números de cada partida são sorteados para que só uma fila dê certo. Na tela, a fila é um painel verde-claro que rola na vertical, com o encaixe da vez tracejado em preto; as cores das categorias continuam as da paleta pensada para daltônicos (Okabe-Ito). Os temas e as situações ficam no começo de `js/games/graph-domino.js`.
 
+## Quebra-cabeça estatístico
+
+Medidas de tendência central (anos finais). Cada **conjunto de dados** é uma peça larga com três encaixes embaixo: **Moda** (pino para a direita), **Média** (furos dos dois lados) e **Mediana** (pino para a esquerda). As peças da mão ficam numa linha por tipo e têm a forma do encaixe do seu tipo; só os espaços do mesmo tipo aceitam a peça.
+
+| Nível | Conjuntos | Dados | Números | Resultados |
+| --- | --- | --- | --- | --- |
+| Fácil | 3 | 5 a 7 | até 9 | inteiros |
+| Médio | 4 | 6 a 8 | até 30 | média e mediana podem ter meio (14,5) |
+| Difícil | 4 | 8 a 10 | até 60 | média e mediana com meio |
+
+Todos os conjuntos são sorteados pelo jogo (semente fixa → mesma partida) e cumprem: moda única, que aparece pelo menos 2 vezes; moda, média e mediana diferentes no mesmo conjunto; modas, médias e medianas diferentes entre os conjuntos (a peça certa é única); no Médio e no Difícil, pelo menos uma média e uma mediana com ,5. Os valores saem das contas sobre os dados. Com os três encaixes cheios, o conjunto confere sozinho: certo fica verde e trava; errado fica vermelho, sem dizer qual peça está errada. Tocar na peça de dados abre o **rascunho** (os dados em fichas e a lembrança de cada medida). Dicas, por conjunto: a 1ª ordena os dados e marca o meio, a 2ª mostra a conta da média sem o resultado e a 3ª faz a peça certa e o seu espaço piscarem. O desenho das peças fica em `JM.icons.shapes` (`js/core/icons.js`) e o jogo em `js/games/stat-puzzle.js`.
+
+Inspirado no quebra-cabeça MMM da Profa. Ma. Rafaela Fabro (material impresso).
