@@ -4,10 +4,10 @@
    A fila de dominós (motor em domino-chain.js) com peças grandes: cada
    ponta é um gráfico, uma tabela ou uma situação. As pontas que se
    encostam precisam combinar:
-     • Mesmos dados       dois gráficos diferentes com os mesmos números
+     • Gráfico e Gráfico  dois gráficos diferentes com os mesmos números
                           (colunas e pictórico, barras e setores…)
-     • Gráfico e tabela   o gráfico e a tabela com os mesmos números
-     • Para que serve     o gráfico e a situação em que ele é o mais indicado
+     • Gráfico e Tabela   o gráfico e a tabela com os mesmos números
+     • Gráfico e Situação o gráfico e a situação em que ele é o mais indicado
 
    Nos dois primeiros modos a partida tem um tema (Fruta preferida,
    Livros lidos na semana…); cada gráfico é de uma turma, semana, escola
@@ -26,9 +26,9 @@
 
   const COUNTS = { facil: 4, medio: 6, dificil: 8 };
   const MODES = {
-    dados: { name: 'Mesmos dados' },
-    tabela: { name: 'Gráfico e tabela' },
-    uso: { name: 'Para que serve' },
+    dados: { name: 'Gráfico e Gráfico' },
+    tabela: { name: 'Gráfico e Tabela' },
+    uso: { name: 'Gráfico e Situação' },
   };
   // Cores das categorias (paleta Okabe-Ito, pensada para daltônicos).
   const COLORS = ['#0072b2', '#e69f00', '#009e73', '#cc79a7', '#d55e00'];
@@ -518,7 +518,9 @@
     const theme = puzzle.theme || {};
     const mode = $('#gd-tema').closest('.screen')?.dataset.mode;
     if (theme.uso) {
-      box.appendChild(htmlEl('p', 'gd-theme-text', 'Encoste cada gráfico na situação em que ele é o mais indicado.'));
+      const text = htmlEl('p', 'gd-theme-text');
+      text.append(htmlEl('strong', '', 'Para que serve cada gráfico?'), document.createTextNode(' · Encoste cada gráfico na situação em que ele é o mais indicado.'));
+      box.appendChild(text);
       return;
     }
     const line = htmlEl('p', 'gd-theme-text');
@@ -583,8 +585,6 @@
 
   JM.registerGame({
     id: 'gra',
-    category: 'estatistica',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'sky',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Encoste os gráficos que mostram os mesmos números, a tabela certa ou a situação em que cada gráfico é usado.',
     order: 8,
     slug: 'domino-dos-graficos',
@@ -594,11 +594,12 @@
     color: 'var(--gra)',
     screen: 'jogo-gra',
     help: 'ajuda-gra',
-    modesTitle: 'Modos',
+    modesTitle: 'Combine',
+    modesKind: 'list',
     modes: [
-      { id: 'dados', label: 'Mesmos dados', note: 'Gráfico com gráfico', token: 'DAD' },
-      { id: 'tabela', label: 'Gráfico e tabela', note: 'Gráfico com os números', token: 'TAB' },
-      { id: 'uso', label: 'Para que serve', note: 'Gráfico com a situação', token: 'USO' },
+      { id: 'dados', label: 'Gráfico e Gráfico', token: 'DAD' },
+      { id: 'tabela', label: 'Gráfico e Tabela', token: 'TAB' },
+      { id: 'uso', label: 'Gráfico e Situação', token: 'USO' },
     ],
     levels: true,
     levelHints: {
@@ -608,8 +609,8 @@
     },
     restartMessage: 'Todos os dominós voltaram para a bandeja.',
     tileArt: (mode) => `<span class="mode-sample gd-sample" aria-hidden="true">${SAMPLES[mode]}</span>`,
-    describe: (c) => `Dominó dos gráficos: ${MODES[c.mode].name.toLowerCase()}, ${COUNTS[c.difficulty]} peças (${JM.LEVELS[c.difficulty].toLowerCase()})`,
-    winText: (c) => `Você montou o dominó dos gráficos (${MODES[c.mode].name.toLowerCase()}) com ${COUNTS[c.difficulty]} peças.`,
+    describe: (c) => `Dominó dos gráficos: ${MODES[c.mode].name}, ${COUNTS[c.difficulty]} peças (${JM.LEVELS[c.difficulty].toLowerCase()})`,
+    winText: (c) => `Você montou o dominó dos gráficos (${MODES[c.mode].name}) com ${COUNTS[c.difficulty]} peças.`,
 
     init,
     getState: chain.getState,

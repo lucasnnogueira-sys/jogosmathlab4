@@ -162,6 +162,7 @@
 
       ui.track.replaceChildren(endEl('Início', state.puzzle.start, 'Início da fila'));
       slotEls = [];
+      const next = state.solved ? -1 : state.slotOf.findIndex((p) => p === null);   // encaixe da vez
       for (let slot = 0; slot < state.count; slot++) {
         const item = htmlEl('li', 'dom-item');
         item.appendChild(htmlEl('span', 'dom-caption', String(slot + 1)));
@@ -172,6 +173,7 @@
         box.setAttribute('aria-label', `Espaço ${slot + 1}${piece === null ? ', vazio' : ''}`);
         box.tabIndex = piece === null && !state.solved ? 0 : -1;
         if (state.hintPiece !== null && state.hintPiece === slot) box.classList.add('is-hint');
+        if (slot === next) box.classList.add('is-next');
         if (piece !== null) box.appendChild(dominoEl(piece));
         slotEls[slot] = box;
         item.appendChild(box);
