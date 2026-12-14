@@ -1,7 +1,7 @@
 /* =====================================================================
    js/games/domino.js — JOGO 4: DOMINÓ DE FRAÇÕES
    ---------------------------------------------------------------------
-   Uma fila encadeada vai do "Início" ao "Fim". O lado direito de cada
+   Uma fila encadeada vai do "Início" até o último espaço, que é o "Fim". O lado direito de cada
    dominó encosta no lado esquerdo do próximo, e as duas pontas precisam
    valer o MESMO, escritas de formas diferentes: 1/2 encosta em 2/4, 3/6,
    0,5, 50% ou numa figura com metade pintada.
@@ -144,6 +144,7 @@
     count: (c) => COUNTS[c.difficulty],
     create: (c, r) => createPuzzle(c.mode, c.difficulty, r),
     same: sameValue,
+    openEnd: true,   // o espaço 9 é o fim da fila
     repEl,
     repText,
     messages: {

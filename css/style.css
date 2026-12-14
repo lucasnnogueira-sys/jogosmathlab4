@@ -360,8 +360,6 @@ kbd {
    5. TELA INICIAL
    --------------------------------------------------------------------- */
 
-/* No escuro { background: var(--magic); }
-
 /* Dominós desenhados no cartão */
 
 /* Arte do cartão do Quebra-cabeça (desenhada pelo script) */
@@ -376,13 +374,6 @@ kbd {
 /* Arte do cartão do Quebra-cabeça (desenhada pelo script) */
 
 /* Desafio do dia */
-
-/* ---------------------------------------------------------------------
-   6. TÍTULOS DAS PÁGINAS (professor {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-}
 
 /* Miniatura do quadrado: n×n bolinhas */
 .mode-dots {
@@ -1080,12 +1071,6 @@ kbd {
   stroke: var(--piece-edge, #d9b545);
   stroke-width: 2.2;
   stroke-linejoin: round;
-}
-
-/* Ficha: brilho em cima, leve sombra embaixo e filete claro por dentro */
-/* Ficha: brilho em cima {
-  fill: url(#qt-brilho-peca);
-  pointer-events: none;
 }
 
 .tri-svg .piece-label {
@@ -7713,6 +7698,17 @@ body:has(dialog[open]:not(#menu-gaveta)) #marcador {
 .dom-track:not(.dom-track--charts) .dom-slot {
   width: 100%;
   height: 54px;
+}
+
+/* "Fim" logo abaixo do último espaço (espelho do "Início" em cima do primeiro) */
+.dom-fim {
+  grid-column: 2;
+  list-style: none;
+  margin-top: -2px;
+  font-weight: 800;
+  font-size: .78125rem;
+  color: var(--soft);
+  text-align: center;
 }
 
 .dom-track:not(.dom-track--charts) .dom-end {

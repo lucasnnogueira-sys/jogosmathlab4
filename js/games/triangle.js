@@ -202,10 +202,11 @@
   }
 
   /* ---------- Desenho ---------- */
-  const LABEL_INSET = 10;
-  const labelSize = (text) => (text.length <= 2 ? 21 : text.length === 3 ? 19 : text.length === 4 ? 17 : 15.5);
+  // Distância do lado até o centro do texto: cresce com a letra, para os números grandes não encostarem na borda.
+  const labelInset = (size) => 4.6 + 0.38 * size;
+  const labelSize = (text) => (text.length <= 2 ? 20 : text.length === 3 ? 18.5 : text.length === 4 ? 17 : 15.5);
   const charWidth = (ch) => (/\d/.test(ch) ? 0.66 : ch === ':' ? 0.34 : 0.62);
-  const maxLabelLength = (size) => 2 * (TRI.S / 2 - Math.sqrt(3) * (LABEL_INSET + 0.36 * size));
+  const maxLabelLength = (size) => 2 * (TRI.S / 2 - Math.sqrt(3) * (labelInset(size) + 0.36 * size));
 
   /** Uma peça centrada em (0, 0), com os textos junto aos lados. */
   function drawPiece(parent, labels, rot) {
@@ -215,8 +216,8 @@
     svgEl('polygon', { class: 'piece-shape', points: corners(radius) }, body);
     labels.forEach((label, i) => {
       const dir = (BASE_DIRS[i] + 60 * rot) % 360;
-      const [x, y] = polar(TRI.R_IN - LABEL_INSET, dir);
       const size = labelSize(label.text);
+      const [x, y] = polar(TRI.R_IN - labelInset(size), dir);
       const estimated = [...label.text].reduce((w, ch) => w + charWidth(ch), 0) * size;
       const limit = maxLabelLength(size);
       const text = svgEl('text', {

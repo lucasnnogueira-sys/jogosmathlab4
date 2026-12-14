@@ -6,6 +6,10 @@ fails = []
 def check(c, msg):
     print(("OK   " if c else "FALHA ") + msg)
     if not c: fails.append(msg)
+# Comentário de CSS aberto que engole regras (aconteceu numa limpeza: "/* Ficha {" sem "*/")
+css = (ROOT / "css/style.css").read_text()
+swallowed = [css[:m.start()].count("\n") + 1 for m in re.finditer(r"/\*.*?\*/", css, re.S) if "{" in m.group(0)]
+check(not swallowed, f"CSS sem comentário que engole regras {swallowed[:5]}")
 try:
     with sync_playwright() as p:
         b = launch(p)

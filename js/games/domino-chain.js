@@ -52,7 +52,8 @@
         if (!spec.same(left, a)) return 'bad';
         left = b;
       }
-      return spec.same(left, state.puzzle.end) ? 'ok' : 'bad';
+      // openEnd: o último espaço já é o fim da fila (sem peça fixa de Fim)
+      return spec.openEnd || spec.same(left, state.puzzle.end) ? 'ok' : 'bad';
     }
 
     function init(config, h) {
@@ -179,7 +180,11 @@
         item.appendChild(box);
         ui.track.appendChild(item);
       }
-      ui.track.appendChild(endEl('Fim', state.puzzle.end, 'Fim da fila'));
+      if (spec.openEnd) {
+        const fim = htmlEl('li', 'dom-fim', 'Fim');
+        fim.setAttribute('aria-hidden', 'true');
+        ui.track.appendChild(fim);
+      } else ui.track.appendChild(endEl('Fim', state.puzzle.end, 'Fim da fila'));
 
       ui.tray.replaceChildren();
       const inTray = state.trayOrder.filter((piece) => state.place[piece] === null);
