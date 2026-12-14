@@ -1,10 +1,11 @@
 /* =====================================================================
    js/core/menu.js — carta do jogo (uma tela só para os 9 jogos)
    ---------------------------------------------------------------------
-   A casa tocada no tabuleiro "levanta" como uma carta: faixa na cor do
-   jogo com o desenho, descrição, habilidades da BNCC da escolha atual,
-   as escolhas (operação, modo/tamanho, andares, nível), o recorde e o
-   botão Jogar. Nada abre sozinho: o aluno escolhe e toca em Jogar.
+   Peça colorida com o desenho e o nome completo, descrição, os grupos
+   de opções (controle segmentado, lista ou grade 2 x 2, conforme
+   def.modesKind), o recorde e o botão Jogar fixo embaixo. As habilidades
+   da BNCC ficam no bloco "Para professores". Nada abre sozinho: o aluno
+   escolhe e toca em Jogar.
    O botão vira "Continuar partida" quando há partida salva na escolha.
    • O nível fica guardado por jogo ("jm:nivel:<jogo>"), como antes.
    • O modo escolhido também ("jm:modo:<jogo>").
@@ -25,9 +26,6 @@
     hint: $('#menu-nivel-dica', screen),
     record: $('#carta-recorde', screen),
     play: $('#carta-jogar', screen),
-    back: $('#menu-voltar', screen),
-    backText: $('#menu-voltar-texto', screen),
-    help: $('#menu-ajuda', screen),
     bncc: $('#menu-bncc', screen),
     bnccNote: $('#menu-bncc-nota', screen),
     bnccList: $('#menu-bncc-lista', screen),
@@ -48,19 +46,23 @@
   /** Escolha atual da carta: { mode, difficulty }. */
   const config = (def) => ({ mode: mode(def), difficulty: def.levels ? level(def) : null });
 
+  /** "01:12 · 1 dica" ou null. */
   function recordText(def, cfg) {
     const best = JM.records.get(JM.catalog.recordKey(def, cfg));
-    if (!best) return 'ainda não tem';
+    if (!best) return null;
     const word = def.hintsLabel === 'Erros' ? ['erro', 'erros'] : ['dica', 'dicas'];
     return `${formatTime(best.ms)} · ${plural(best.hints, ...word)}`;
   }
 
-  /** Um grupo de escolha (radio): fieldset + legenda + fichas. */
-  function choice(name, legend, options, checked) {
-    const set = htmlEl('fieldset', 'choice');
+  /**
+   * Um grupo de escolha (radio): fieldset + legenda + opções.
+   * kind: 'seg' (controle segmentado), 'list' (lista) ou 'grid' (grade 2 x 2).
+   */
+  function choice(name, legend, options, checked, kind = 'seg') {
+    const set = htmlEl('fieldset', `choice choice--${kind}`);
     set.appendChild(htmlEl('legend', 'choice-legend', legend));
-    const chips = htmlEl('div', `chips${options.length > 3 ? ' chips--many' : ''}`);
-    chips.style.setProperty('--n', Math.min(options.length, 3));
+    const chips = htmlEl('div', `chips chips--${kind}`);
+    chips.style.setProperty('--n', options.length);
     options.forEach((opt) => {
       const label = htmlEl('label', 'chip');
       const input = document.createElement('input');
@@ -82,29 +84,28 @@
     current = def;
     const cfg = config(def);
     screen.dataset.game = def.id;
-    ui.card.setAttribute('style', JM.categories.toneStyle(def.tone));
+    JM.store.set('ultimo-jogo', def.id);
+    ui.art.setAttribute('style', JM.icons.style(def));
+    ui.art.innerHTML = JM.icons.art(def, true);
     ui.title.textContent = def.name;
-    ui.art.innerHTML = JM.categories.icon(def);
     ui.lead.textContent = def.blurb || def.menuText || '';
-    const cat = JM.categories.ofGame(def);
-    ui.back.href = cat ? `#/categoria/${cat.id}` : '#/';
-    ui.backText.textContent = cat ? cat.name : 'Categorias';
 
     const groups = [];
+    const modeOpt = (m) => ({ value: m.id, label: m.short || m.label, note: m.note });
     if (def.modeGroups) {
       const chosen = def.modes.find((m) => m.id === cfg.mode)?.group || def.modeGroups[0].id;
-      groups.push(choice('grupo', 'Operação', def.modeGroups.map((g) => ({ value: g.id, label: g.label })), chosen));
-      groups.push(choice('modo', def.groupTitle || 'Modo', def.modes.filter((m) => m.group === chosen)
-        .map((m) => ({ value: m.id, label: m.label, note: m.note })), cfg.mode));
+      groups.push(choice('grupo', def.groupsTitle || 'Operação', def.modeGroups.map((g) => ({ value: g.id, label: g.label })), chosen, def.groupsKind || 'grid'));
+      groups.push(choice('modo', def.groupTitle || 'Modo', def.modes.filter((m) => m.group === chosen).map(modeOpt), cfg.mode, def.modesKind || 'seg'));
     } else if (def.modes.length) {
-      groups.push(choice('modo', def.modesTitle || 'Modo', def.modes.map((m) => ({ value: m.id, label: m.label, note: m.note })), cfg.mode));
+      groups.push(choice('modo', def.modesTitle || 'Modo', def.modes.map(modeOpt), cfg.mode, def.modesKind || 'seg'));
     }
     if (def.levels) {
-      groups.push(choice('nivel', 'Nível', JM.LEVEL_IDS.map((id) => ({ value: id, label: JM.LEVELS[id] })), cfg.difficulty));
+      const set = choice('nivel', 'Dificuldade', JM.LEVEL_IDS.map((id) => ({ value: id, label: JM.LEVELS[id] })), cfg.difficulty, 'seg');
+      set.setAttribute('aria-describedby', 'menu-nivel-dica');
+      groups.push(set);
     }
     ui.choices.replaceChildren(...groups);
     paintSelection(def, cfg);
-    ui.help.dataset.dialog = def.help;
     renderSkills(def);
   }
 
@@ -114,8 +115,8 @@
     ui.tags.replaceChildren(...codes.map((code) => htmlEl('span', 'tag', code)));
     ui.tags.hidden = !codes.length;
     ui.hint.textContent = cfg.difficulty ? def.levelHints?.[cfg.difficulty] || '' : '';
-    ui.hint.hidden = !ui.hint.textContent;
-    ui.record.textContent = recordText(def, cfg);
+    const best = recordText(def, cfg);
+    ui.record.replaceChildren('Recorde: ', htmlEl('strong', '', best || 'você ainda não tem'), best ? '.' : '. Jogue para marcar o primeiro.');
     const saved = JM.saves.get(JM.catalog.recordKey(def, cfg));
     ui.play.href = JM.catalog.routeFor(def, cfg);
     ui.play.textContent = saved ? 'Continuar partida' : 'Jogar';

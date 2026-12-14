@@ -1,7 +1,7 @@
 /* =====================================================================
    js/games/sudoku.js — JOGO 5: SUDOKU
    ---------------------------------------------------------------------
-   Modos 4x4 (blocos 2x2), 6x6 (blocos 2x3) e 9x9 (blocos 3x3). Cada
+   Tamanhos 4×4 (blocos 2x2), 6×6 (blocos 2x3) e 9×9 (blocos 3x3). Cada
    linha, coluna e bloco tem os números de 1 a n, sem repetir.
    Geração: parte de um sudoku pronto (padrão que sempre funciona),
    embaralha linhas, colunas e algarismos sem quebrar as regras e apaga
@@ -181,6 +181,8 @@
       const col = i % p.n;
       if ((col + 1) % bc === 0 && col < p.n - 1) cell.classList.add('box-right');
       if ((row + 1) % br === 0 && row < p.n - 1) cell.classList.add('box-bottom');
+      // Blocos alternados ficam com o fundo lilás claro (como um tabuleiro de xadrez)
+      if ((Math.floor(row / br) + Math.floor(col / bc)) % 2 === 0) cell.classList.add('box-tint');
     },
     peers,
     conflicts,
@@ -193,8 +195,6 @@
 
   JM.registerGame({
     id: 'sud',
-    category: 'logica',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'lime',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Preencha a grade sem repetir números em nenhuma linha, coluna ou bloco.',
     order: 5,
     slug: 'sudoku',
@@ -205,10 +205,11 @@
     screen: 'jogo-sud',
     help: 'ajuda-sud',
     modesTitle: 'Tamanho',
+    modesKind: 'seg',
     modes: [
-      { id: '4x4', label: '4x4', token: '4X4', note: 'blocos 2x2' },
-      { id: '6x6', label: '6x6', token: '6X6', note: 'blocos 2x3' },
-      { id: '9x9', label: '9x9', token: '9X9', note: 'blocos 3x3' },
+      { id: '4x4', label: '4×4', token: '4X4' },
+      { id: '6x6', label: '6×6', token: '6X6' },
+      { id: '9x9', label: '9×9', token: '9X9' },
     ],
     aliases: { 4: '4x4', 6: '6x6', 9: '9x9' },
     levels: true,
@@ -219,7 +220,7 @@
     },
     restartMessage: 'Tudo limpo! Os números fixos continuam no lugar.',
     tileArt: (mode) => `<span class="mode-grid mode-grid--sud" style="--n: ${SIZES[mode]}" aria-hidden="true"></span>`,
-    winText: (c) => `Você completou o sudoku ${c.mode} (${JM.LEVELS[c.difficulty].toLowerCase()}).`,
+    winText: (c) => `Você completou o sudoku ${c.mode.replace('x', '×')} (${JM.LEVELS[c.difficulty].toLowerCase()}).`,
 
     init(config, host) {
       const n = SIZES[config.mode];

@@ -62,9 +62,9 @@
   };
 
   const MODES = {
-    nivele: { name: 'Nivele', measure: 'média' },
-    ordene: { name: 'Ordene', measure: 'mediana' },
-    agrupe: { name: 'Agrupe', measure: 'moda' },
+    nivele: { name: 'Nivele a média', measure: 'média' },
+    ordene: { name: 'Ordene a mediana', measure: 'mediana' },
+    agrupe: { name: 'Agrupe a moda', measure: 'moda' },
   };
 
   /* ---------- Contas ---------- */
@@ -1250,17 +1250,16 @@
     param: 'pilhas',
     code: 'PE',
     name: 'Pilhas em equilíbrio',
-    category: 'estatistica',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'mint',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Equilibre colunas de blocos e descubra a média, a mediana e a moda.',
     color: 'var(--pil)',
     screen: 'jogo-pil',
     help: 'ajuda-pil',
-    modesTitle: 'Modos',
+    modesTitle: 'Descubra',
+    modesKind: 'list',
     modes: [
-      { id: 'nivele', label: 'Nivele', note: 'Média', token: 'NIV' },
-      { id: 'ordene', label: 'Ordene', note: 'Mediana', token: 'ORD' },
-      { id: 'agrupe', label: 'Agrupe', note: 'Moda', token: 'AGR' },
+      { id: 'nivele', label: 'Nivele a média', token: 'NIV' },
+      { id: 'ordene', label: 'Ordene a mediana', token: 'ORD' },
+      { id: 'agrupe', label: 'Agrupe a moda', token: 'AGR' },
     ],
     levels: true,
     levelHints: {
@@ -1270,8 +1269,8 @@
     },
     restartMessage: 'Os blocos voltaram para o começo.',
     tileArt: (mode) => `<span class="mode-sample pe-sample" aria-hidden="true">${SAMPLES[mode]}</span>`,
-    describe: (c) => `Pilhas em equilíbrio: ${MODES[c.mode].name} (${MODES[c.mode].measure}), ${JM.LEVELS[c.difficulty].toLowerCase()}`,
-    winText: (c) => `Você completou Pilhas em equilíbrio: ${MODES[c.mode].name} (${MODES[c.mode].measure}).`,
+    describe: (c) => `Pilhas em equilíbrio: ${MODES[c.mode].name}, ${JM.LEVELS[c.difficulty].toLowerCase()}`,
+    winText: (c) => `Você completou Pilhas em equilíbrio: ${MODES[c.mode].name}.`,
 
     init,
     getState,

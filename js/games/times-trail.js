@@ -397,8 +397,6 @@
 
   JM.registerGame({
     id: 'tab',
-    category: 'operacoes',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'orange',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Responda contas rápidas de multiplicação e leve o marcador da Largada até a Chegada.',
     order: 7,
     slug: 'tabuada',

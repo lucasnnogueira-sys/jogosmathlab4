@@ -282,7 +282,7 @@
     ui.magic.textContent = state.showMagic ? String(state.magic) : '???';
     ui.magic.classList.toggle('is-hidden', !state.showMagic);
     ui.toggle.setAttribute('aria-pressed', String(state.showMagic));
-    ui.toggleText.textContent = state.showMagic ? 'Ocultar Número Mágico' : 'Mostrar Número Mágico';
+    ui.toggleText.textContent = state.showMagic ? 'Ocultar número mágico' : 'Mostrar número mágico';
     ui.board.classList.toggle('show-sums', state.showMagic);
     const count = new Map();
     values.forEach((v) => { if (v !== null) count.set(v, (count.get(v) || 0) + 1); });
@@ -397,8 +397,6 @@
 
   JM.registerGame({
     id: 'ms',
-    category: 'logica',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'coral',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Complete as casas para que linhas, colunas e diagonais tenham a mesma soma.',
     order: 1,
     slug: 'quadrado-magico',
@@ -409,10 +407,11 @@
     screen: 'jogo-ms',
     help: 'ajuda-ms',
     modesTitle: 'Tamanho',
+    modesKind: 'seg',
     modes: [
-      { id: '3x3', label: '3x3', token: '3X3' },
-      { id: '4x4', label: '4x4', token: '4X4' },
-      { id: '5x5', label: '5x5', token: '5X5' },
+      { id: '3x3', label: '3×3', token: '3X3' },
+      { id: '4x4', label: '4×4', token: '4X4' },
+      { id: '5x5', label: '5×5', token: '5X5' },
     ],
     levels: true,
     levelHints: {
@@ -422,7 +421,7 @@
     },
     restartMessage: 'Tudo limpo! Os números fixos continuam no lugar.',
     tileArt: (mode) => `<span class="mode-dots" style="--n: ${SIZES[mode]}" aria-hidden="true"></span>`,
-    winText: (c) => `Você completou o quadrado mágico ${c.mode} (${JM.LEVELS[c.difficulty].toLowerCase()}).`,
+    winText: (c) => `Você completou o quadrado mágico ${c.mode.replace('x', '×')} (${JM.LEVELS[c.difficulty].toLowerCase()}).`,
 
     init,
     getState,

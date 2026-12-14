@@ -364,8 +364,6 @@
 
   JM.registerGame({
     id: 'pyr',
-    category: 'operacoes',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'coral',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Cada tijolo é a soma (ou o produto) dos dois tijolos logo abaixo dele.',
     order: 3,
     slug: 'piramide',
@@ -382,9 +380,12 @@
       { id: 'soma', label: 'Soma', art: () => PYR_GROUP_ICON('soma') },
       { id: 'multiplicacao', label: 'Multiplicação', art: () => PYR_GROUP_ICON('multiplicacao') },
     ],
-    groupTitle: 'Quantidade de andares',
-    modes: [4, 5, 6].map((n) => ({ id: `soma-${n}`, group: 'soma', label: `${n} andares`, fullLabel: `Soma, ${n} andares`, token: `S${n}` }))
-      .concat([4, 5, 6].map((n) => ({ id: `multiplicacao-${n}`, group: 'multiplicacao', label: `${n} andares`, fullLabel: `Multiplicação, ${n} andares`, token: `M${n}` }))),
+    groupsTitle: 'Operação',
+    groupsKind: 'grid',
+    groupTitle: 'Andares',
+    modesKind: 'seg',
+    modes: [4, 5, 6].map((n) => ({ id: `soma-${n}`, group: 'soma', label: `${n} andares`, short: String(n), fullLabel: `Soma, ${n} andares`, token: `S${n}` }))
+      .concat([4, 5, 6].map((n) => ({ id: `multiplicacao-${n}`, group: 'multiplicacao', label: `${n} andares`, short: String(n), fullLabel: `Multiplicação, ${n} andares`, token: `M${n}` }))),
     // Links antigos: #/piramide/5, #/piramide/soma, #/piramide/multiplicacao
     aliases: { 4: 'soma-4', 5: 'soma-5', 6: 'soma-6', soma: 'soma-5', multiplicacao: 'multiplicacao-4' },
     levels: true,

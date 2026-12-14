@@ -167,7 +167,7 @@
         uso: ['EF07MA37', 'EF08MA23'],
       },
       levels: { medio: ['EF05MA24'], dificil: ['EF05MA24', 'EF06MA32'] },
-      note: 'Estatística: ler e comparar dados em tabelas e gráficos. No modo Para que serve, o jogo antecipa de forma simples a escolha do gráfico adequado (EF07MA37 e EF08MA23, dos anos finais).',
+      note: 'Estatística: ler e comparar dados em tabelas e gráficos. No modo Gráfico e Situação, o jogo antecipa de forma simples a escolha do gráfico adequado (EF07MA37 e EF08MA23, dos anos finais).',
     },
     pil: {
       all: ['EF08MA25'],

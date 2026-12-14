@@ -370,8 +370,6 @@
 
   JM.registerGame({
     id: 'kak',
-    category: 'logica',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'pink',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Uma cruzadinha de somas: cada trecho soma o número da pista, sem repetir algarismos.',
     order: 6,
     slug: 'kakuro',
@@ -382,10 +380,11 @@
     screen: 'jogo-kak',
     help: 'ajuda-kak',
     modesTitle: 'Tamanho',
+    modesKind: 'seg',
     modes: [
-      { id: '5x5', label: '5x5', token: '5X5' },
-      { id: '7x7', label: '7x7', token: '7X7' },
-      { id: '9x9', label: '9x9', token: '9X9' },
+      { id: '5x5', label: '5×5', token: '5X5' },
+      { id: '7x7', label: '7×7', token: '7X7' },
+      { id: '9x9', label: '9×9', token: '9X9' },
     ],
     aliases: { 5: '5x5', 7: '7x7', 9: '9x9' },
     levels: true,
@@ -396,7 +395,7 @@
     },
     restartMessage: 'Tudo limpo! Os números fixos continuam no lugar.',
     tileArt: (mode) => `<span class="mode-grid mode-grid--kak" style="--n: ${SIZES[mode]}" aria-hidden="true"></span>`,
-    winText: (c) => `Você completou o kakuro ${c.mode} (${JM.LEVELS[c.difficulty].toLowerCase()}).`,
+    winText: (c) => `Você completou o kakuro ${c.mode.replace('x', '×')} (${JM.LEVELS[c.difficulty].toLowerCase()}).`,
 
     init(config, host) {
       ctrl = new AbortController();

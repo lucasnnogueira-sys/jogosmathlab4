@@ -170,8 +170,6 @@
 
   JM.registerGame({
     id: 'dom',
-    category: 'operacoes',      // casa no tabuleiro da categoria (js/core/categories.js)
-    tone: 'pink',          // cor da casa e da carta (par --c-*/--on-*)
     blurb: 'Encoste cada fração num valor igual: outra fração, decimal, porcentagem ou figura.',
     order: 4,
     slug: 'domino-de-fracoes',
@@ -181,7 +179,8 @@
     color: 'var(--dom)',
     screen: 'jogo-dom',
     help: 'ajuda-dom',
-    modesTitle: 'Modos',
+    modesTitle: 'Valor igual a',
+    modesKind: 'grid',
     modes: [
       { id: 'equivalentes', label: 'Equivalentes', token: 'EQU' },
       { id: 'decimais', label: 'Decimais', token: 'DEC' },
