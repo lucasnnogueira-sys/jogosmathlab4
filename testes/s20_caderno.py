@@ -12,7 +12,7 @@ def check(ok, msg):
     if not ok: fails.append(msg)
 
 ORDER = ['Quadrado mágico', 'Quebra-cabeça triangular', 'Pirâmide de números', 'Dominó de frações', 'Sudoku', 'Kakuro',
-         'Trilha da tabuada', 'Dominó dos gráficos']
+         'Trilha da tabuada', 'Dominó dos gráficos', 'Quebra-cabeça estatístico']
 N = len(ORDER)
 IN_GAME = ['Dica', 'Como jogar', 'Som', 'Tema escuro', 'Recomeçar', 'Pausar', 'Voltar ao início']
 OUTSIDE = ['Estatísticas', 'Meu progresso', 'Modo professor', 'Tenho um código', 'Som', 'Tema escuro', 'Ajuda']
@@ -28,6 +28,7 @@ CARDS = {
     'sudoku': [('Tamanho', 'seg', ['4×4', '6×6', '9×9']), ('Dificuldade', 'seg', ['Fácil', 'Médio', 'Difícil'])],
     'kakuro': [('Tamanho', 'seg', ['5×5', '7×7', '9×9']), ('Dificuldade', 'seg', ['Fácil', 'Médio', 'Difícil'])],
     'domino-dos-graficos': [('Combine', 'list', ['Gráfico e Gráfico', 'Gráfico e Tabela', 'Gráfico e Situação']), ('Dificuldade', 'seg', ['Fácil', 'Médio', 'Difícil'])],
+    'quebra-cabeca-estatistico': [('Dificuldade', 'seg', ['Fácil', 'Médio', 'Difícil'])],
 }
 OPS = {'soma': '#f2b807', 'subtracao': '#2f6fe4', 'multiplicacao': '#8a4de0', 'divisao': '#f2782a', 'misto': '#4b5568'}
 
@@ -73,7 +74,7 @@ with sync_playwright() as p:
         for i in range(N):
             titles.append(page.text_content('#carrossel-titulo'))
             if i < N - 1: page.click('#carrossel-proximo'); page.wait_for_timeout(280)
-        check(titles == ORDER, f"{t} carrossel com os 8 jogos e os nomes completos {titles}")
+        check(titles == ORDER, f"{t} carrossel com os {N} jogos e os nomes completos {titles}")
         page.click('#carrossel-proximo'); page.wait_for_timeout(280)
         check(page.text_content('#carrossel-n') == f'1 de {N}' and page.text_content('#carrossel-titulo') == ORDER[0], f"{t} carrossel circular (último → 1)")
         page.click('#carrossel-anterior'); page.wait_for_timeout(280)

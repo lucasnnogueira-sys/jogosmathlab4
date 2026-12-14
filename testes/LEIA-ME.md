@@ -35,11 +35,12 @@ Depois ele roda cada arquivo e termina com código 1 se algum falhar. Um arquivo
 | `s13_diario_unico` | Desafio do dia: uma tentativa por dia |
 | `s14_piramide_andares` | Pirâmide: andares separados do nível |
 | `s15_graficos` | Dominó dos gráficos completo |
-| `s17_celular` | Barra de baixo, toque (44 px), celular deitado e computador |
+| `s17_celular` | Barra de baixo, toque (44 px), arrastar com o dedo, celular deitado e computador |
 | `s18_sw_vizinhos` | O service worker não apaga nem lê caches dos outros sites do mesmo domínio |
 | `s19_salvos` | Partida salva estragada não trava o jogo |
 | `s20_caderno` | Visual Caderno refinado: carrossel (setas, teclado, deslizar, árvore de acessibilidade), marcador e os dois menus, cartas e nomes novos dos modos, Triângulo (5 operações, 16 encaixes), Dominó dos gráficos (3 modos), rotas antigas de categoria, contraste medido, 320 a 412 px, deitado, 1280 px, tema escuro, offline com a fonte nova e partida salva |
 | `s21_jogo_retirado` | Jogo retirado do site: dados, links e códigos antigos não dão erro |
+| `s22_estatistico` | Quebra-cabeça estatístico: gerador (as regras em 300+ sementes por nível), partidas por toque, arraste e teclado, conjunto errado e troca, as 3 dicas, rascunho, salvar e retomar, partida estragada, professor, BNCC, layout sem rolagem (320 a 1280 px, deitado), alvos de 44 px e contraste |
 
 **Ao criar um teste novo:** chame o arquivo de `sNN_assunto.py`, importe de `base` (`BASE`, `new_page`, `launch`, `ready`), termine imprimindo `FALHAS: nenhuma` quando tudo passar e acrescente o prefixo à lista `ORDER` do `rodar.py`.
 

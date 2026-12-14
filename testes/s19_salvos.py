@@ -7,7 +7,8 @@ def check(ok, msg):
     print(("OK   " if ok else "FALHA ") + msg, flush=True)
     if not ok: fails.append(msg)
 ROUTES = {'ms': 'quadrado-magico/3x3/facil', 'tri': 'quebra-cabeca-triangular/soma', 'pyr': 'piramide/soma-4/facil', 'dom': 'domino-de-fracoes/decimais/facil',
-          'sud': 'sudoku/4x4/facil', 'kak': 'kakuro/5x5/facil', 'tab': 'tabuada/facil', 'gra': 'domino-dos-graficos/dados/facil'}
+          'sud': 'sudoku/4x4/facil', 'kak': 'kakuro/5x5/facil', 'tab': 'tabuada/facil', 'gra': 'domino-dos-graficos/dados/facil',
+          'mmm': 'quebra-cabeca-estatistico/facil'}
 with sync_playwright() as p:
     b = launch(p)
     for gid, route in ROUTES.items():

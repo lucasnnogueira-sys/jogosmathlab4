@@ -16,7 +16,7 @@ from urllib.request import urlopen
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ORDER = ["s1_", "s3_", "s4a_", "s4b_", "s4c_", "s4d_", "s5_", "s7_", "s8_", "s10_", "s11_", "s12_",
-         "s13_", "s14_", "s15_", "s17_", "s18_", "s19_", "s20_", "s21_"]
+         "s13_", "s14_", "s15_", "s17_", "s18_", "s19_", "s20_", "s21_", "s22_"]
 # Os testes que mexem no sw.js/index.html usam uma cópia nova do site
 NEED_SIM = ("s12_", "s18_")
 PASS = re.compile(r"FALHAS: nenhuma|PROBLEMAS: nenhum|MIGRAÇÃO OK \[\]|^sem erros$")

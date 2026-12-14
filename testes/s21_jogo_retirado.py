@@ -17,7 +17,7 @@ with sync_playwright() as p:
     page.reload(); ready(page)
     check(page.is_visible('#carrossel') and page.evaluate("document.body.dataset.screen") == 'home', "Início abre com dados antigos do jogo retirado")
     titles = page.evaluate("[...document.querySelectorAll('#carrossel [data-game]')].length")
-    check(page.evaluate("JM.catalog.list().length") == 8 and not page.evaluate("!!JM.catalog.byId('pil')"), "Catálogo com 8 jogos e sem 'pil'")
+    check(page.evaluate("JM.catalog.list().length") == 9 and not page.evaluate("!!JM.catalog.byId('pil')"), "Catálogo com 9 jogos e sem 'pil'")
     for route in ['#/progresso', '#/progresso/estatisticas', '#/pilhas-em-equilibrio', '#/pilhas-em-equilibrio/nivele/facil', '#/desafio/PILNIVFAC1234', '#/turma/PILNIVFAC1234']:
         page.evaluate(f"location.hash = '{route}'"); page.wait_for_timeout(300)
         shown = page.evaluate("document.body.dataset.screen")
