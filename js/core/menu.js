@@ -1,5 +1,5 @@
 /* =====================================================================
-   js/core/menu.js — carta do jogo (uma tela só para os 8 jogos)
+   js/core/menu.js — carta do jogo (uma tela só para os 9 jogos)
    ---------------------------------------------------------------------
    Peça colorida com o desenho e o nome completo, descrição, os grupos
    de opções (controle segmentado, lista ou grade 2 x 2, conforme
@@ -24,6 +24,7 @@
     tags: $('#carta-bncc', screen),
     choices: $('#carta-opcoes', screen),
     hint: $('#menu-nivel-dica', screen),
+    note: $('#carta-nota', screen),
     record: $('#carta-recorde', screen),
     play: $('#carta-jogar', screen),
     bncc: $('#menu-bncc', screen),
@@ -89,6 +90,8 @@
     ui.art.innerHTML = JM.icons.art(def, true);
     ui.title.textContent = def.name;
     ui.lead.textContent = def.blurb || def.menuText || '';
+    ui.note.textContent = def.cardNote || '';     // texto curto sobre os níveis, visível (Quebra-cabeça estatístico)
+    ui.note.hidden = !def.cardNote;
 
     const groups = [];
     const modeOpt = (m) => ({ value: m.id, label: m.short || m.label, note: m.note });

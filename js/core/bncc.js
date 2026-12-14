@@ -8,7 +8,7 @@
 
    O Sudoku não usa contas (os números são só símbolos), então ele é
    ligado à Competência específica 2, e não a uma habilidade.
-   O Dominó dos gráficos é da unidade
+   O Dominó dos gráficos e o Quebra-cabeça estatístico são da unidade
    Probabilidade e estatística.
 
    Para revisar o alinhamento, mexa só neste arquivo.
@@ -168,6 +168,10 @@
       },
       levels: { medio: ['EF05MA24'], dificil: ['EF05MA24', 'EF06MA32'] },
       note: 'Estatística: ler e comparar dados em tabelas e gráficos. No modo Gráfico e Situação, o jogo antecipa de forma simples a escolha do gráfico adequado (EF07MA37 e EF08MA23, dos anos finais).',
+    },
+    mmm: {
+      all: ['EF08MA25', 'EF07MA35'],
+      note: 'Estatística (anos finais): medidas de tendência central. O aluno calcula a moda, a média e a mediana de cada conjunto de dados. No Fácil, com números até 9 e resultados inteiros, dá para começar antes do 7º ano.',
     },
   };
 

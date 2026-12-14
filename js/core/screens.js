@@ -6,7 +6,8 @@
    direita para o marcador) e o mesmo pé: as ferramentas do jogo
    (Virar, Girar, Devolver…) e o dock com Dica e Recomeçar. Em vez de
    repetir isso 9 vezes no HTML, a moldura é montada aqui a partir do
-   catálogo. Pausar, Como jogar e Voltar ao início ficam no menu
+   catálogo (def.subtitle acrescenta uma etiqueta depois do nível, como
+   "4 conjuntos"). Pausar, Como jogar e Voltar ao início ficam no menu
    (js/core/drawer.js).
    O painel "CONCLUÍDO!" ([data-done]) também é preenchido aqui.
    ===================================================================== */
@@ -37,7 +38,7 @@
         <a class="game-back" href="#/${def.slug}" data-game-back aria-label="Voltar às opções do jogo">${ICON_BACK}</a>
         <h1 class="game-title" id="titulo-${def.screen}" tabindex="-1" data-autofocus>
           <span class="game-name">${def.name}</span>
-          <span class="game-tags"><span class="game-tag" data-tag-mode hidden></span><span class="game-tag" data-tag-level hidden></span><span class="game-tag game-tag--challenge" data-tag-challenge hidden></span></span>
+          <span class="game-tags"><span class="game-tag" data-tag-mode hidden></span><span class="game-tag" data-tag-level hidden></span><span class="game-tag" data-tag-extra hidden></span><span class="game-tag game-tag--challenge" data-tag-challenge hidden></span></span>
         </h1>
         <span class="bar-clock"><span class="visually-hidden">Tempo: </span><span data-clock>00:00</span></span>
         <span data-best hidden></span>
@@ -61,7 +62,7 @@
         <div class="done-actions">
           <button class="btn btn-primary" type="button" data-action="novamente">Jogar novamente</button>
           <button class="btn btn-primary" type="button" data-action="inicio" hidden>Voltar ao início</button>
-          <button class="btn" type="button" data-action="novo-modo">Trocar modo</button>
+          <button class="btn" type="button" data-action="novo-modo">${def.modes.length ? 'Trocar modo' : 'Trocar dificuldade'}</button>
         </div>`;
     });
   }
@@ -85,17 +86,22 @@
     const modeTag = $('[data-tag-mode]', screen);
     const levelTag = $('[data-tag-level]', screen);
     const challengeTag = $('[data-tag-challenge]', screen);
+    const extraTag = $('[data-tag-extra]', screen);
     const mode = config.mode ? JM.catalog.findMode(def, config.mode) : null;
     modeTag.hidden = !mode;
     modeTag.textContent = mode ? (mode.fullLabel || mode.label).replace(', ', ' · ') : '';
     levelTag.hidden = !config.difficulty;
     levelTag.textContent = config.difficulty ? JM.LEVELS[config.difficulty] : '';
+    // etiqueta própria do jogo depois do nível (ex.: "Médio · 4 conjuntos")
+    const extra = def.subtitle ? def.subtitle(config) : '';
+    extraTag.hidden = !extra;
+    extraTag.textContent = extra;
     const special = config.challengeType && config.challengeType !== 'livre';
     challengeTag.hidden = !special;
     challengeTag.textContent = config.challengeType === 'diario' ? 'Desafio do dia'
       : config.challengeType === 'professor' ? `Sala ${config.challengeKey}` : '';
     // No desafio do dia o subtítulo é só "Desafio do dia" (como no mockup).
-    if (config.challengeType === 'diario') { modeTag.hidden = true; levelTag.hidden = true; }
+    if (config.challengeType === 'diario') { modeTag.hidden = true; levelTag.hidden = true; extraTag.hidden = true; }
     const back = $('[data-game-back]', screen);
     back.href = special ? '#/' : `#/${def.slug}`;
     back.setAttribute('aria-label', special ? 'Voltar ao início' : 'Voltar às opções do jogo');

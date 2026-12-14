@@ -19,7 +19,7 @@
    Todos os caminhos são relativos (./), então funciona também dentro de
    um subdiretório, como usuario.github.io/repositorio/.
    ===================================================================== */
-const CACHE_VERSION = 'v20';
+const CACHE_VERSION = 'v21';
 // No GitHub Pages vários sites dividem o mesmo endereço (usuario.github.io/repositorio/)
 // e os caches são do endereço inteiro. Por isso o nome leva a pasta do site e o
 // service worker só apaga e só lê os caches dele.
@@ -63,6 +63,7 @@ const PRECACHE = [
   './js/games/kakuro.js',
   './js/games/times-trail.js',
   './js/games/graph-domino.js',
+  './js/games/stat-puzzle.js',
   './js/main.js',
   './assets/fonts/inter-500.woff2',
   './assets/fonts/inter-600.woff2',

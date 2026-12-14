@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jogos de matemática</title>
-  <meta name="description" content="Jogos matemáticos educativos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada e Dominó dos gráficos. Desafio do dia, modo professor e funcionamento sem internet.">
+  <meta name="description" content="Jogos matemáticos educativos: Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada, Dominó dos gráficos e Quebra-cabeça estatístico. Desafio do dia, modo professor e funcionamento sem internet.">
   <meta name="theme-color" content="#ffffff" id="cor-tema">
   <meta name="color-scheme" content="light dark">
 
@@ -64,6 +64,7 @@
   <script src="./js/games/kakuro.js" defer></script>
   <script src="./js/games/times-trail.js" defer></script>
   <script src="./js/games/graph-domino.js" defer></script>
+  <script src="./js/games/stat-puzzle.js" defer></script>
   <script src="./js/main.js" defer></script>
 </head>
 <body>
@@ -89,7 +90,7 @@
   <main class="app">
 
     <!-- =============================================================
-         TELA INICIAL: carrossel dos 8 jogos e Desafio do dia
+         TELA INICIAL: carrossel dos 9 jogos e Desafio do dia
          (o carrossel é montado pelo js/core/home.js)
          ============================================================= -->
     <section class="screen screen-home" data-screen="home" aria-labelledby="titulo-inicio">
@@ -142,6 +143,7 @@
         <p class="carta-lead" id="menu-descricao"></p>
         <div class="carta-choices" id="carta-opcoes"></div>
         <p class="visually-hidden" id="menu-nivel-dica"></p>
+        <p class="carta-lead carta-note" id="carta-nota" hidden></p>
         <p class="carta-record" id="carta-recorde"></p>
         <p class="carta-tags" id="carta-bncc" aria-label="Habilidades da BNCC desta escolha"></p>
         <details class="bncc-box" id="menu-bncc">
@@ -360,6 +362,30 @@
           <div class="tray-area" id="gd-bandeja-area">
             <p class="tray-title">Peças na mão</p>
             <div class="dom-tray dom-tray--charts" id="gd-bandeja" aria-label="Dominós fora da fila"></div>
+          </div>
+          <div class="game-done game-done--side" data-done hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         JOGO 9: QUEBRA-CABEÇA ESTATÍSTICO (moda, média e mediana)
+         A mesa e a bandeja são montadas pelo js/games/stat-puzzle.js
+         ============================================================= -->
+    <section class="screen screen-game" data-screen="jogo-mmm" data-game="mmm" hidden>
+      <p class="game-status mm-tip" id="mmm-status" aria-live="polite"></p>
+      <div class="mm-layout">
+        <div class="mm-board-area">
+          <div class="mm-board" id="mmm-mesa" role="group" aria-label="Mesa: conjuntos de dados com os espaços de moda, média e mediana"></div>
+        </div>
+        <div class="mm-side">
+          <div class="mm-tray" id="mmm-bandeja-area">
+            <p class="mm-tray-head"><span class="tray-title">Peças na mão</span><span class="mm-left" id="mmm-restantes"></span></p>
+            <div class="mm-rows" id="mmm-bandeja" role="group" aria-label="Peças na mão">
+              <div class="mm-row" data-kind="0" role="group" aria-label="Peças de moda"><span class="mm-row-name" aria-hidden="true">Moda</span><div class="mm-row-pieces"></div></div>
+              <div class="mm-row" data-kind="1" role="group" aria-label="Peças de média"><span class="mm-row-name" aria-hidden="true">Média</span><div class="mm-row-pieces"></div></div>
+              <div class="mm-row" data-kind="2" role="group" aria-label="Peças de mediana"><span class="mm-row-name" aria-hidden="true">Mediana</span><div class="mm-row-pieces"></div></div>
+            </div>
           </div>
           <div class="game-done game-done--side" data-done hidden></div>
         </div>
@@ -704,6 +730,45 @@
         </ol>
       </div>
       <div class="dialog-foot"><button class="btn btn-primary" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+
+  <!-- =============================================================
+       JANELA: COMO JOGAR QUEBRA-CABEÇA ESTATÍSTICO
+       ============================================================= -->
+  <dialog class="dialog dialog-help-mmm" id="ajuda-mmm" aria-labelledby="ajuda-mmm-titulo">
+    <div class="dialog-inner">
+      <h2 class="dialog-title" id="ajuda-mmm-titulo">Como jogar<span class="visually-hidden">: Quebra-cabeça estatístico</span></h2>
+      <ol class="help-steps">
+        <li>Cada conjunto de dados tem <strong>três encaixes</strong>: moda, média e mediana.</li>
+        <li>Toque numa peça e depois no espaço certo, ou arraste. Toque num conjunto para abrir o rascunho.</li>
+        <li>Quando os três encaixes ficam cheios, o conjunto confere sozinho. Certo? Ele fica verde e trava.</li>
+      </ol>
+      <div class="dialog-foot"><button class="btn btn-primary btn-block" type="button" data-close>Entendi!</button></div>
+    </div>
+  </dialog>
+
+  <!-- =============================================================
+       JANELA: RASCUNHO DO QUEBRA-CABEÇA ESTATÍSTICO (folha que sobe da base;
+       o cronômetro continua andando: o rascunho faz parte do jogo)
+       ============================================================= -->
+  <dialog class="dialog mm-sheet" id="mmm-rascunho" aria-labelledby="mmm-rascunho-titulo">
+    <div class="dialog-inner">
+      <span class="mm-grab" aria-hidden="true"></span>
+      <h2 class="mm-sheet-title" id="mmm-rascunho-titulo">Rascunho <small id="mmm-rascunho-conjunto">Conjunto 1</small></h2>
+      <p class="mm-sheet-label" id="mmm-rascunho-dados-titulo">Dados do conjunto</p>
+      <ul class="mm-chips" id="mmm-rascunho-dados" aria-labelledby="mmm-rascunho-dados-titulo"></ul>
+      <div id="mmm-rascunho-ordem" hidden>
+        <p class="mm-sheet-label" id="mmm-rascunho-ordem-titulo">Em ordem crescente (Dica 1)</p>
+        <ul class="mm-chips" id="mmm-rascunho-ordenados"></ul>
+      </div>
+      <p class="mm-sheet-mean" id="mmm-rascunho-media" hidden></p>
+      <dl class="mm-def">
+        <div><dt>Moda</dt><dd>o valor que <strong>mais aparece</strong>.</dd></div>
+        <div><dt>Média</dt><dd>a <strong>soma</strong> de todos ÷ a <strong>quantidade</strong> de dados.</dd></div>
+        <div><dt>Mediana</dt><dd>o valor do <strong>meio</strong>, com os dados em ordem.</dd></div>
+      </dl>
+      <button class="btn btn-primary btn-block mm-sheet-back" type="button" data-close>Voltar ao jogo</button>
     </div>
   </dialog>
 

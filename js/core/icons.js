@@ -1,5 +1,5 @@
 /* =====================================================================
-   js/core/icons.js — cores e desenhos dos oito jogos
+   js/core/icons.js — cores e desenhos dos nove jogos
    ---------------------------------------------------------------------
    Cada desenho é um pedaço do próprio tabuleiro do jogo: peças brancas,
    contorno preto grosso e números pretos em negrito sobre a cor do jogo.
@@ -8,6 +8,8 @@
    var(--g) no buraco da moldura: o elemento que contém o desenho define
    --g com a cor do jogo (JM.icons.style(def) devolve esse style).
    Cor (--g) e texto por cima dela (--on) passam de 4,5:1.
+   JM.icons.shapes guarda o desenho das peças do Quebra-cabeça
+   estatístico (peça de dados e encaixes), usado também pelo jogo.
    ===================================================================== */
 (function (JM) {
   'use strict';
@@ -22,9 +24,41 @@
     sud: { key: 'sud', color: '#6f4bd8', on: '#fff' },
     kak: { key: 'kak', color: '#f2782a', on: '#000' },
     gra: { key: 'gra', color: '#2f9e44', on: '#000' },
+    mmm: { key: 'mmm', color: '#12a4c6', on: '#000' },
   };
   const INK = '#000';
   let clipCount = 0;
+
+  /* ---------- Peças do Quebra-cabeça estatístico ----------
+     piecePath: encaixe (ou peça solta) com furo em cima, onde entra o pino da
+     peça de dados. Moda: pino para a direita. Média: furos dos dois lados.
+     Mediana: pino para a esquerda. rh = raio do furo de cima, rk = raio do
+     pino lateral, yk = altura do pino, c = raios dos cantos [↖, ↗, ↘, ↙].
+     dataPath: peça de dados com três pinos semicirculares embaixo. */
+  function piecePath(kind, x, y, w, h, rh, rk, yk, c) {
+    const cx = x + w / 2;
+    let d = `M${x + c[0]},${y} H${cx - rh} A${rh},${rh} 0 0 0 ${cx + rh},${y} H${x + w - c[1]}`;
+    if (c[1]) d += ` A${c[1]},${c[1]} 0 0 1 ${x + w},${y + c[1]}`;
+    if (kind === 'moda') d += ` V${y + yk - rk} A${rk},${rk} 0 0 1 ${x + w},${y + yk + rk}`;
+    else if (kind === 'media') d += ` V${y + yk - rk} A${rk},${rk} 0 0 0 ${x + w},${y + yk + rk}`;
+    d += ` V${y + h - c[2]}`;
+    if (c[2]) d += ` A${c[2]},${c[2]} 0 0 1 ${x + w - c[2]},${y + h}`;
+    d += ` H${x + c[3]}`;
+    if (c[3]) d += ` A${c[3]},${c[3]} 0 0 1 ${x},${y + h - c[3]}`;
+    if (kind === 'media') d += ` V${y + yk + rk} A${rk},${rk} 0 0 0 ${x},${y + yk - rk}`;
+    else if (kind === 'mediana') d += ` V${y + yk + rk} A${rk},${rk} 0 0 1 ${x},${y + yk - rk}`;
+    d += ` V${y + c[0]}`;
+    if (c[0]) d += ` A${c[0]},${c[0]} 0 0 1 ${x + c[0]},${y}`;
+    return `${d} Z`;
+  }
+
+  function dataPath(x, y, w, h, r, cr) {
+    const cs = [0, 1, 2].map((i) => x + w / 6 + (i * w) / 3);
+    let d = `M${x + cr},${y} H${x + w - cr} A${cr},${cr} 0 0 1 ${x + w},${y + cr} V${y + h}`;
+    for (let i = 2; i >= 0; i--) d += ` H${cs[i] + r} A${r},${r} 0 0 1 ${cs[i] - r},${y + h}`;
+    d += ` H${x + cr} A${cr},${cr} 0 0 1 ${x},${y + h - cr} V${y + cr} A${cr},${cr} 0 0 1 ${x + cr},${y} Z`;
+    return d;
+  }
 
   function ART(k, small = false) {
     if (k === "tri") k = "tri5"; // escolhido: peça pairando sobre a casa vazia
@@ -78,6 +112,18 @@
       const bars = [[16, 42], [48, 26], [80, 86], [112, 60]];
       bars.forEach(([x, h]) => { body += `<rect x="${x}" y="${128 - h}" width="22" height="${h}" rx="5" fill="var(--g)" stroke="${INK}" stroke-width="${sw}"/>`; });
       body += `<path d="M10 128 H140" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round"/>` + tx(91, 128 - 86 - 12, "12", 18);
+    } else if (k === "mmm") {
+      // peça de dados (4 · 7 · 4 · 3) com os três encaixes embaixo; a Média, no meio, na cor do jogo
+      const x0 = 12, W = 126, y0 = 14, DH = 46, SH = 56, col = W / 3, sw3 = small ? 6 : 3;
+      ["moda", "media", "mediana"].forEach((kind, i) => {
+        const d = piecePath(kind, x0 + i * col, y0 + DH, col, SH, 11, 9.5, 32, [0, 0, i === 2 ? 14 : 0, i === 0 ? 14 : 0]);
+        body += `<path d="${d}" fill="${i === 1 ? "var(--g)" : "#fff"}" stroke="${INK}" stroke-width="${sw3}" stroke-linejoin="round"/>`;
+        // moda 4, média 4,5 e mediana 4 (as contas de 4 · 7 · 4 · 3)
+        if (n) body += `<text x="${x0 + i * col + col / 2}" y="${y0 + DH + (i === 1 ? 47 : 43)}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${i === 1 ? 16 : 25}" fill="${INK}">${["4", "4,5", "4"][i]}</text>`;
+      });
+      body += `<path d="${dataPath(x0, y0, W, DH, 11, 14)}" fill="#fff" stroke="${INK}" stroke-width="${sw3}" stroke-linejoin="round"/>`;
+      if (n) body += `<text x="${x0 + W / 2}" y="${y0 + 31}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="19" fill="${INK}">4 · 7 · 4 · 3</text>`;
+      else body += [30, 63, 96].map((x) => `<circle cx="${x0 + x}" cy="${y0 + 22}" r="5" fill="${INK}"/>`).join("");
     } else if (k === "tri1" || k === "tri2") {
       // tabuleiro de moldura dourada (como o do jogo original) com 9 peças brancas e os números na moldura
       const big = k === "tri2";
@@ -187,5 +233,5 @@
   const style = (def) => `--g: ${info(def).color}; --on: ${info(def).on};`;
   const color = (def) => info(def).color;
 
-  JM.icons = { art, style, color, GAMES };
+  JM.icons = { art, style, color, GAMES, shapes: { piecePath, dataPath } };
 })(window.JM);

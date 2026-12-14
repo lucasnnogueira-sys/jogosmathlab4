@@ -342,7 +342,8 @@
     $('#vitoria-texto').textContent = result.text || def.winText?.(config) || `Você completou ${JM.catalog.describe(def, config)}.`;
     $('#vitoria-tempo').textContent = formatTime(ms);
     $('#vitoria-arte').setAttribute('style', JM.icons.style(def));
-    $('#vitoria-arte').innerHTML = JM.icons.art(def, true);
+    $('#vitoria-arte').innerHTML = JM.icons.art(def, !def.fullWinArt);   // fullWinArt: desenho com números
+    $$('[data-action="novo-modo"]', $('#vitoria')).forEach((b) => { b.textContent = def.modes.length ? 'Trocar modo' : 'Trocar dificuldade'; });
     $('#vitoria-dicas-rotulo').textContent = errorsLabel ? (hints === 1 ? 'erro' : 'erros') : (hints === 1 ? 'dica' : 'dicas');
     $('#vitoria-recorde').hidden = !rec.newTime;   // cartão amarelo ★ novo recorde
     $('#vitoria-dicas').textContent = String(hints);

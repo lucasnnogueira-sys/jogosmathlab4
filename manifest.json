@@ -1,7 +1,7 @@
 {
   "name": "Jogos de matemática",
   "short_name": "Jogos de Mat",
-  "description": "Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada e Dominó dos gráficos. Funciona sem internet.",
+  "description": "Quadrado mágico, Quebra-cabeça triangular, Pirâmide de números, Dominó de frações, Sudoku, Kakuro, Trilha da tabuada, Dominó dos gráficos e Quebra-cabeça estatístico. Funciona sem internet.",
   "lang": "pt-BR",
   "dir": "ltr",
   "id": "./",
