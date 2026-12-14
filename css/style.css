@@ -2330,9 +2330,7 @@ select {
   font-weight: 800;
 }
 
-.sud-board .ng-cell.is-fixed { background: #ece6ff; }
 .kak-board .ng-cell.is-fixed { background: #ffe6d3; }
-[data-theme="dark"] .sud-board .ng-cell.is-fixed { background: #2e2a4a; }
 [data-theme="dark"] .kak-board .ng-cell { background: #2f3950; }
 [data-theme="dark"] .kak-board .ng-cell.is-fixed { background: #5a3d26; }
 
@@ -6540,9 +6538,6 @@ body:has(dialog[open]:not(#menu-gaveta)) #marcador {
   font-weight: 900;
 }
 
-.sud-board .ng-cell.box-tint {
-  background: color-mix(in srgb, var(--sud) 20%, var(--card));
-}
 
 .ng-cell.is-peer {
   background: color-mix(in srgb, var(--pen) 8%, var(--card));
@@ -7962,14 +7957,11 @@ body:has(dialog[open]:not(#menu-gaveta)) #marcador {
   font-size: 1rem;
 }
 
-/* Sudoku: blocos alternados em lilás claro; números dados em preto, os do jogador em azul */
+/* Sudoku: todas as casas brancas (os blocos se separam pelas linhas grossas), para o destaque
+   da casa escolhida, da linha, da coluna e dos números iguais aparecer bem; dados em preto, do jogador em azul */
+.sud-board .ng-cell,
 .sud-board .ng-cell.is-fixed {
   background: var(--card);
-}
-
-.sud-board .ng-cell.box-tint,
-.sud-board .ng-cell.box-tint.is-fixed {
-  background: color-mix(in srgb, var(--sud) 18%, var(--card));
 }
 
 .sud-board .ng-cell.is-peer {
@@ -7995,10 +7987,6 @@ body:has(dialog[open]:not(#menu-gaveta)) #marcador {
   background: color-mix(in srgb, var(--kak) 45%, var(--card));
 }
 
-[data-theme="dark"] .sud-board .ng-cell.box-tint,
-[data-theme="dark"] .sud-board .ng-cell.box-tint.is-fixed {
-  background: color-mix(in srgb, var(--sud) 30%, var(--card));
-}
 
 .kak-block.has-clue {
   background: #000 linear-gradient(to top right, transparent calc(50% - 1px), #fff calc(50% - 1px), #fff calc(50% + 1px), transparent calc(50% + 1px));

@@ -6,7 +6,8 @@
    valer o MESMO, escritas de formas diferentes: 1/2 encosta em 2/4, 3/6,
    0,5, 50% ou numa figura com metade pintada.
    Modos: Equivalentes, Decimais, Porcentagens e Figuras.
-   Dificuldade: 10, 16 ou 24 peças, e denominadores cada vez mais difíceis.
+   Sempre 9 peças. A dificuldade muda só os números: denominadores e
+   frações "disfarçadas" cada vez mais difíceis.
    A fila, o arrastar, o virar e as dicas ficam em domino-chain.js;
    aqui ficam só os valores e o desenho de cada ponta.
    ===================================================================== */
@@ -21,7 +22,9 @@
     porcentagens: { name: 'Porcentagens' },
     figuras: { name: 'Figuras' },
   };
-  const COUNTS = { facil: 10, medio: 16, dificil: 24 };
+  const PIECES = 9; // fixo: mais que 9 casas cansa
+  const COUNTS = { facil: PIECES, medio: PIECES, dificil: PIECES };
+  const LOWER = { medio: 'facil', dificil: 'medio' };
 
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   const sameValue = (x, y) => x.n * y.d === y.n * x.d;
@@ -78,7 +81,15 @@
 
   function createPuzzle(mode, level, r) {
     const count = COUNTS[level];
-    const values = r.shuffle(POOLS[mode][level].slice()).slice(0, count + 1);
+    // No Médio e no Difícil, pelo menos 6 dos 10 valores são os que só aparecem naquele nível,
+    // para a diferença de dificuldade aparecer mesmo com só 9 peças.
+    const pool = POOLS[mode][level];
+    const lower = LOWER[level] ? POOLS[mode][LOWER[level]] : [];
+    const fresh = r.shuffle(pool.filter((v) => !lower.some((w) => sameValue(v, w))));
+    const take = Math.min(fresh.length, LOWER[level] ? 6 : 0);
+    const chosen = fresh.slice(0, take);
+    const rest = r.shuffle(pool.filter((v) => !chosen.includes(v)));
+    const values = r.shuffle(chosen.concat(rest.slice(0, count + 1 - take)));
     const forms = values.map((v) => {
       const pair = twoForms(mode, level, v, r);
       return r.chance() ? pair : [pair[1], pair[0]];
@@ -189,9 +200,9 @@
     ],
     levels: true,
     levelHints: {
-      facil: '10 peças, com meios, quartos, quintos e décimos.',
-      medio: '16 peças e denominadores maiores.',
-      dificil: '24 peças e os denominadores mais difíceis.',
+      facil: '9 peças, com meios, terços, quartos, quintos e décimos.',
+      medio: '9 peças, com oitavos, vigésimos e frações maiores.',
+      dificil: '9 peças, com os denominadores mais difíceis.',
     },
     restartMessage: 'Todos os dominós voltaram para a bandeja.',
     tileArt: (mode) => `<span class="mode-sample" aria-hidden="true">${SAMPLES[mode]}</span>`,

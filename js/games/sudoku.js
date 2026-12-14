@@ -182,7 +182,6 @@
       if ((col + 1) % bc === 0 && col < p.n - 1) cell.classList.add('box-right');
       if ((row + 1) % br === 0 && row < p.n - 1) cell.classList.add('box-bottom');
       // Blocos alternados ficam com o fundo lilás claro (como um tabuleiro de xadrez)
-      if ((Math.floor(row / br) + Math.floor(col / bc)) % 2 === 0) cell.classList.add('box-tint');
     },
     peers,
     conflicts,
@@ -224,7 +223,7 @@
 
     init(config, host) {
       const n = SIZES[config.mode];
-      $('#sd-regra', host.screen).textContent = `Cada linha, cada coluna e cada bloco destacado tem os números de 1 a ${n}, sem repetir.`;
+      $('#sd-regra', host.screen).textContent = `Cada linha, cada coluna e cada bloco (separado pelas linhas grossas) tem os números de 1 a ${n}, sem repetir.`;
       engine.init(host, config.restoring ? null : makePuzzle(n, config.difficulty, host.rng()));
     },
     getState: () => engine.getState(),
