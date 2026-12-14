@@ -1,5 +1,5 @@
 """Mecânicas específicas: Sudoku (teclado, rascunho, destaques), Kakuro (combinações), Pirâmide (dica dedutível),
-Trilha (bônus, volta casa, tempo, comparação, pausa), Dominó (9 peças, dica), Quadrado (Número Mágico), Triângulo (dica)."""
+Trilha (bônus, volta casa, tempo, comparação, pausa), Dominó (8 peças, dica), Quadrado (Número Mágico), Triângulo (dica)."""
 from playwright.sync_api import sync_playwright
 from base import BASE, new_page, launch, ready
 fails = []
@@ -112,9 +112,9 @@ with sync_playwright() as p:
     page.click(f'#tt-comparar [data-choice="{q["answer"]}"]'); page.wait_for_timeout(200)
     check(page.evaluate("JM.catalog.byId('tab').internals.state.correct") == 1, "Escolher a conta maior conta como acerto")
 
-    # ---------- Dominó difícil (sempre 9 peças) e dica
+    # ---------- Dominó difícil (sempre 8 peças) e dica
     page.goto(BASE + "index.html#/domino-de-fracoes/decimais/dificil"); ready(page); page.wait_for_timeout(300)
-    check(page.locator("#dm-trilha .dom-slot").count() == 9 and page.locator("#dm-bandeja .domino").count() == 9, "Dominó difícil: 9 peças")
+    check(page.locator("#dm-trilha .dom-slot").count() == 8 and page.locator("#dm-bandeja .domino").count() == 8, "Dominó difícil: 8 peças")
     page.click(".screen:not([hidden]) [data-hint]")
     check(page.locator("#dm-bandeja .domino.is-hint").count() == 1 and page.locator("#dm-trilha .dom-slot.is-hint").count() == 1, "Dica: uma peça da mão e o espaço dela piscam")
     check(page.evaluate("[...document.querySelectorAll('#dm-trilha .dom-end .dec, #dm-bandeja .dec')].every(e => !e.textContent.includes('.'))"), "Decimais com vírgula")

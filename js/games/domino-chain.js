@@ -52,8 +52,7 @@
         if (!spec.same(left, a)) return 'bad';
         left = b;
       }
-      // openEnd: o último espaço já é o fim da fila (sem peça fixa de Fim)
-      return spec.openEnd || spec.same(left, state.puzzle.end) ? 'ok' : 'bad';
+      return spec.same(left, state.puzzle.end) ? 'ok' : 'bad';
     }
 
     function init(config, h) {
@@ -139,7 +138,7 @@
 
     function endEl(caption, rep, label) {
       const item = htmlEl('li', 'dom-item');
-      item.appendChild(htmlEl('span', 'dom-caption', caption));
+      if (caption) item.appendChild(htmlEl('span', 'dom-caption', caption));
       const tile = htmlEl('div', 'dom-end');
       tile.setAttribute('role', 'img');
       tile.setAttribute('aria-label', `${label}: ${spec.repText(rep)}`);
@@ -180,7 +179,9 @@
         item.appendChild(box);
         ui.track.appendChild(item);
       }
-      if (spec.openEnd) {
+      if (spec.endLabelBelow) {
+        // peça fixa de Fim no último encaixe, com "Fim" embaixo (espelho do "Início" em cima)
+        ui.track.appendChild(endEl('', state.puzzle.end, 'Fim da fila'));
         const fim = htmlEl('li', 'dom-fim', 'Fim');
         fim.setAttribute('aria-hidden', 'true');
         ui.track.appendChild(fim);
@@ -195,6 +196,7 @@
       ui.track.classList.toggle('is-solved', result === 'ok');
       if (result === 'ok') setStatus(spec.messages.ok, 'ok');
       else if (result === 'bad') setStatus(spec.messages.bad, 'bad');
+      else if (spec.quietStatus) setStatus('');   // sem texto de instrução: a trilha sobe e cabe inteira
       else if (state.selected === null) setStatus('Arraste um dominó até um espaço ou toque nele e depois no espaço.');
       else setStatus('Toque num espaço vazio para colocar o dominó. Dois toques nele fazem virar.');
       const selectedActive = state.selected !== null && !state.solved;

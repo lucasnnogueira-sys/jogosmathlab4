@@ -19,7 +19,7 @@
    Todos os caminhos são relativos (./), então funciona também dentro de
    um subdiretório, como usuario.github.io/repositorio/.
    ===================================================================== */
-const CACHE_VERSION = 'v18';
+const CACHE_VERSION = 'v19';
 // No GitHub Pages vários sites dividem o mesmo endereço (usuario.github.io/repositorio/)
 // e os caches são do endereço inteiro. Por isso o nome leva a pasta do site e o
 // service worker só apaga e só lê os caches dele.

@@ -1,12 +1,12 @@
 /* =====================================================================
    js/games/domino.js — JOGO 4: DOMINÓ DE FRAÇÕES
    ---------------------------------------------------------------------
-   Uma fila encadeada vai do "Início" até o último espaço, que é o "Fim". O lado direito de cada
+   Uma fila encadeada vai do "Início" ao "Fim" (peças fixas nas pontas). O lado direito de cada
    dominó encosta no lado esquerdo do próximo, e as duas pontas precisam
    valer o MESMO, escritas de formas diferentes: 1/2 encosta em 2/4, 3/6,
    0,5, 50% ou numa figura com metade pintada.
    Modos: Equivalentes, Decimais, Porcentagens e Figuras.
-   Sempre 9 peças. A dificuldade muda só os números: denominadores e
+   Sempre 8 peças. A dificuldade muda só os números: denominadores e
    frações "disfarçadas" cada vez mais difíceis.
    A fila, o arrastar, o virar e as dicas ficam em domino-chain.js;
    aqui ficam só os valores e o desenho de cada ponta.
@@ -22,7 +22,7 @@
     porcentagens: { name: 'Porcentagens' },
     figuras: { name: 'Figuras' },
   };
-  const PIECES = 9; // fixo: mais que 9 casas cansa
+  const PIECES = 8; // fixo: Início + 8 encaixes + Fim = 10 casas (mais que isso cansa)
   const COUNTS = { facil: PIECES, medio: PIECES, dificil: PIECES };
   const LOWER = { medio: 'facil', dificil: 'medio' };
 
@@ -144,7 +144,8 @@
     count: (c) => COUNTS[c.difficulty],
     create: (c, r) => createPuzzle(c.mode, c.difficulty, r),
     same: sameValue,
-    openEnd: true,   // o espaço 9 é o fim da fila
+    endLabelBelow: true,   // peça fixa de Fim no último encaixe, com 'Fim' embaixo
+    quietStatus: true,     // sem a linha de instrução em cima da trilha
     repEl,
     repText,
     messages: {
@@ -201,9 +202,9 @@
     ],
     levels: true,
     levelHints: {
-      facil: '9 peças, com meios, terços, quartos, quintos e décimos.',
-      medio: '9 peças, com oitavos, vigésimos e frações maiores.',
-      dificil: '9 peças, com os denominadores mais difíceis.',
+      facil: '8 peças, com meios, terços, quartos, quintos e décimos.',
+      medio: '8 peças, com oitavos, vigésimos e frações maiores.',
+      dificil: '8 peças, com os denominadores mais difíceis.',
     },
     restartMessage: 'Todos os dominós voltaram para a bandeja.',
     tileArt: (mode) => `<span class="mode-sample" aria-hidden="true">${SAMPLES[mode]}</span>`,

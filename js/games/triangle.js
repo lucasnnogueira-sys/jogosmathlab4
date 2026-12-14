@@ -204,7 +204,8 @@
   /* ---------- Desenho ---------- */
   // Distância do lado até o centro do texto: cresce com a letra, para os números grandes não encostarem na borda.
   const labelInset = (size) => 4.6 + 0.38 * size;
-  const labelSize = (text) => (text.length <= 2 ? 20 : text.length === 3 ? 18.5 : text.length === 4 ? 17 : 15.5);
+  // Resultado e contas quase do mesmo tamanho (o resultado só um pouco maior); tudo um pouco menor que antes.
+  const labelSize = (text) => (text.length <= 2 ? 16.5 : text.length === 3 ? 16 : text.length === 4 ? 15.5 : 14.5);
   const charWidth = (ch) => (/\d/.test(ch) ? 0.66 : ch === ':' ? 0.34 : 0.62);
   const maxLabelLength = (size) => 2 * (TRI.S / 2 - Math.sqrt(3) * (labelInset(size) + 0.36 * size));
 
