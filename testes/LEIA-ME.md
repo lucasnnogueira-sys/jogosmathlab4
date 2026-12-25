@@ -27,7 +27,8 @@ Depois ele roda cada arquivo e termina com código 1 se algum falhar. Um arquivo
 | `s4c_desafios` | Desafio do dia, Modo professor (link e código) e Meu progresso |
 | `s4d_mecanicas` | Regras próprias de Sudoku, Kakuro, Pirâmide e outros |
 | `s5_layout` | Sem rolagem para o lado em 320, 390, 768 e 1366 px, temas claro e escuro |
-| `s7_offline` | O site abre sem internet, inclusive pelo link do professor |
+| `s6_sementes` | A mesma semente dá a mesma partida de sempre (Desafio do dia e links do professor), em todos os jogos; compara com `sementes.json` |
+| `s7_offline` | O site abre sem internet, inclusive pelo link do professor, e se recupera quando o navegador apaga o cache |
 | `s8_caminhos` | Site numa subpasta do GitHub Pages e aberto com duplo clique no `index.html` |
 | `s10_migracao` | Dados salvos de versões antigas são convertidos |
 | `s11_bncc` | Habilidades da BNCC na carta de cada jogo e no Modo professor |
