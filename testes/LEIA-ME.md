@@ -3,20 +3,21 @@
 Rode da raiz do repositório:
 
 ```
-python3 testes/rodar.py            # todos (uns 7 minutos)
+python3 testes/rodar.py            # todos (uns 2 minutos)
 python3 testes/rodar.py s20 s4     # só alguns (s4 roda s4a a s4d)
 python3 testes/rodar.py -v s20     # com a saída inteira
+python3 testes/rodar.py -j1        # um de cada vez (computador fraco)
 ```
 
-Precisa de Python 3 e Playwright (`pip install playwright` e `playwright install chromium`). Se existir um Google Chrome em `/usr/bin/google-chrome`, ele é usado; para outro caminho, defina `JM_CHROME`.
+Precisa só de Python 3. Na primeira vez, o próprio `rodar.py` instala o Playwright em `testes/.venv` (o Git ignora). O GitHub roda o mesmo comando em cada pull request (`.github/workflows/testes.yml`). Se existir um Google Chrome em `/usr/bin/google-chrome`, ele é usado; para outro caminho, defina `JM_CHROME`.
 
-O `rodar.py` sobe três servidores em portas livres:
+O `rodar.py` sobe servidores em portas livres:
 
 - o site;
-- uma cópia temporária que os testes de atualização alteram;
-- o site dentro de uma subpasta, como no GitHub Pages.
+- o site dentro de uma subpasta, como no GitHub Pages;
+- uma cópia temporária para cada teste que altera os arquivos do site (`NEED_SIM`).
 
-Depois ele roda cada arquivo e termina com código 1 se algum falhar. Um arquivo passa quando termina sem erro e a última linha diz `FALHAS: nenhuma` (ou `PROBLEMAS: nenhum`, `MIGRAÇÃO OK []`, `sem erros`).
+Depois ele roda até quatro arquivos ao mesmo tempo (cada um com o seu navegador) e termina com código 1 se algum falhar. Um arquivo passa quando termina sem erro e a última linha diz `FALHAS: nenhuma` (ou `PROBLEMAS: nenhum`, `MIGRAÇÃO OK []`, `sem erros`).
 
 | Arquivo | O que confere |
 |---|---|

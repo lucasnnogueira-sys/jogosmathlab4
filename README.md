@@ -51,13 +51,12 @@ testes/                     testes automáticos (não fazem parte do site; veja 
 Os testes abrem o site num Chrome sem janela (Playwright) e jogam de verdade: todas as telas, os nove jogos, celular em pé e deitado, temas claro e escuro, contraste, partida salva, sem internet, atualização de versão e subpasta do GitHub Pages.
 
 ```
-pip install playwright && playwright install chromium   # uma vez
-python3 testes/rodar.py            # todos (uns 7 minutos)
+python3 testes/rodar.py            # todos (uns 2 minutos)
 python3 testes/rodar.py s20 s17    # só alguns
 python3 testes/rodar.py -v s20     # com a saída inteira
 ```
 
-O `rodar.py` sobe os servidores sozinho em portas livres, mostra **OK** ou **FALHA** para cada arquivo e termina com o total. Rode antes de cada envio ao GitHub. As fotos que alguns testes tiram ficam em `testes/shots/`, que o Git ignora. A lista do que cada arquivo confere está em `testes/LEIA-ME.md`.
+O `rodar.py` sobe os servidores sozinho em portas livres, mostra **OK** ou **FALHA** para cada arquivo e termina com o total. Na primeira vez, ele também instala o que falta. Rode antes de cada envio ao GitHub, que repete os testes em cada pull request. As fotos que alguns testes tiram ficam em `testes/shots/`, que o Git ignora. A lista do que cada arquivo confere está em `testes/LEIA-ME.md`.
 
 ## Habilidades da BNCC
 
