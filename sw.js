@@ -76,9 +76,10 @@ const PRECACHE = [
   './assets/icons/apple-touch-icon.png',
 ];
 
-/** Guarda todos os arquivos do site (cache: 'reload' ignora o cache HTTP do navegador). */
+/** Guarda todos os arquivos do site. cache: 'no-cache' pergunta ao servidor se cada arquivo mudou:
+    garante os novos sem baixar de novo, na 1ª visita, o que a página acabou de baixar. */
 const fill = () => caches.open(CACHE_NAME)
-  .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))));
+  .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'no-cache' }))));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(fill());
