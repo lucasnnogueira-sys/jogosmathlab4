@@ -1,0 +1,20 @@
+name: Testes
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # Usa o Google Chrome que já vem na máquina do GitHub
+      - run: python3 testes/rodar.py
