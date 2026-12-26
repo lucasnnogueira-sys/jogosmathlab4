@@ -19,7 +19,7 @@
    Todos os caminhos são relativos (./), então funciona também dentro de
    um subdiretório, como usuario.github.io/repositorio/.
    ===================================================================== */
-const CACHE_VERSION = 'v23';
+const CACHE_VERSION = 'v24';
 // No GitHub Pages vários sites dividem o mesmo endereço (usuario.github.io/repositorio/)
 // e os caches são do endereço inteiro. Por isso o nome leva a pasta do site e o
 // service worker só apaga e só lê os caches dele.
@@ -76,12 +76,13 @@ const PRECACHE = [
   './assets/icons/apple-touch-icon.png',
 ];
 
+/** Guarda todos os arquivos do site. cache: 'no-cache' pergunta ao servidor se cada arquivo mudou:
+    garante os novos sem baixar de novo, na 1ª visita, o que a página acabou de baixar. */
+const fill = () => caches.open(CACHE_NAME)
+  .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'no-cache' }))));
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      // cache: 'reload' ignora o cache HTTP do navegador: garante os arquivos novos.
-      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' })))),
-  );
+  event.waitUntil(fill());
 });
 
 // A página pede para a versão nova assumir (botão "Atualizar").
@@ -119,9 +120,14 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Abrir uma página (inclusive o link do professor com ?game=…): sempre o index.html guardado.
+  // Se o cache sumiu (o navegador ou um vizinho do mesmo endereço apagou), busca na rede e guarda tudo de novo.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fromCache('./index.html').then((cached) => cached || fetch(request)),
+      fromCache('./index.html').then((cached) => {
+        if (cached) return cached;
+        event.waitUntil(fill().catch(() => { /* sem internet */ }));
+        return fetch(request);
+      }),
     );
     return;
   }

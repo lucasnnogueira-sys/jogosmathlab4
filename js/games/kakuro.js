@@ -149,52 +149,61 @@
     return place(0) ? values : null;
   }
 
-  /** Resolvedor: devolve até "limit" soluções (ou avisa se demorou demais). */
+  // Contas prontas de um trecho (tamanho e soma) para cada conjunto de algarismos já
+  // colocados (máscara): quais ainda cabem e se a soma ainda pode fechar. O resolvedor
+  // refazia estas contas milhões de vezes, e o 9x9 travava o celular por segundos.
+  const BITS = Uint8Array.from({ length: 1024 }, (_, m) => bitCount(m));
+  const runTables = {};
+  function tableFor(size, sum) {
+    const key = size * 100 + sum;
+    if (runTables[key]) return runTables[key];
+    const sets = SETS[key] || [];
+    const candidates = new Uint16Array(1024);   // algarismos de algum conjunto possível que contenha os já colocados
+    const feasible = new Uint8Array(1024);      // 1 = os que faltam, do menor ao maior, ainda alcançam a soma
+    for (let used = 0; used < 1024; used += 2) {
+      const left = size - BITS[used];
+      if (left < 0) continue;
+      let mask = 0;
+      for (let k = 0; k < sets.length; k++) if ((sets[k] & used) === used) mask |= sets[k];
+      candidates[used] = mask & ~used;
+      let need = sum;
+      let low = 0;
+      let high = 0;
+      for (let d = 1, k = 0; d <= 9; d++) {
+        if (used & (1 << d)) need -= d;
+        else if (k < left) { low += d; k += 1; }
+      }
+      for (let d = 9, k = 0; d >= 1 && k < left; d--) if (!(used & (1 << d))) { high += d; k += 1; }
+      if (need >= low && need <= high) feasible[used] = 1;
+    }
+    return (runTables[key] = { candidates, feasible });
+  }
+
+  /** Resolvedor: devolve até "limit" soluções (ou avisa se demorou demais).
+      A ordem da busca e o limite de passos decidem quais casas vêm reveladas:
+      mudar qualquer um dos dois troca o desafio de quem usa o mesmo código. */
   function solve(N, white, runs, runOf, givens, limit = 2) {
-    const cells = range(N * N).filter((i) => white[i]);
-    const values = Array(N * N).fill(0);
-    const used = runs.map(() => 0);
-    const filled = runs.map(() => 0);
-    const partial = runs.map(() => 0);
-    const sets = runs.map((run) => SETS[run.cells.length * 100 + run.sum] || []);
+    const cells = Uint8Array.from(range(N * N).filter((i) => white[i]));
+    const across = Uint8Array.from(cells, (i) => runOf.across[i]);
+    const down = Uint8Array.from(cells, (i) => runOf.down[i]);
+    const tables = runs.map((run) => tableFor(run.cells.length, run.sum));
+    const fits = tables.map((t) => t.candidates);
+    const closes = tables.map((t) => t.feasible);
+    const used = new Uint16Array(runs.length);      // algarismos já colocados em cada trecho
+    const values = new Uint8Array(cells.length);    // na ordem de "cells"; 0 = vazia
     const solutions = [];
     let nodes = 0;
     let aborted = false;
-    // Algarismos que ainda cabem no trecho: os de algum conjunto possível que contenha os já colocados.
-    const candidates = (ri) => {
-      let mask = 0;
-      for (const set of sets[ri]) if ((set & used[ri]) === used[ri]) mask |= set;
-      return mask & ~used[ri];
-    };
-    const assign = (i, digit, add) => {
-      const bit = 1 << digit;
-      for (const ri of [runOf.across[i], runOf.down[i]]) {
-        if (add) used[ri] |= bit; else used[ri] &= ~bit;
-        filled[ri] += add ? 1 : -1;
-        partial[ri] += add ? digit : -digit;
-      }
-      values[i] = add ? digit : 0;
-    };
-    const feasible = (ri) => {
-      const left = runs[ri].cells.length - filled[ri];
-      const need = runs[ri].sum - partial[ri];
-      if (left === 0) return need === 0;
-      let low = 0;
-      let high = 0;
-      let k = 0;
-      for (let d = 1; d <= 9 && k < left; d++) if (!(used[ri] & (1 << d))) { low += d; k += 1; }
-      if (k < left) return false;
-      k = 0;
-      for (let d = 9; d >= 1 && k < left; d--) if (!(used[ri] & (1 << d))) { high += d; k += 1; }
-      return need >= low && need <= high;
-    };
     for (const [i, digit] of givens) {
-      if ((used[runOf.across[i]] | used[runOf.down[i]]) & (1 << digit)) return { solutions, aborted };
-      assign(i, digit, true);
+      const k = cells.indexOf(i);
+      const bit = 1 << digit;
+      if ((used[across[k]] | used[down[k]]) & bit) return { solutions, aborted };
+      used[across[k]] |= bit;
+      used[down[k]] |= bit;
+      values[k] = digit;
     }
-    if (!runs.every((_, ri) => feasible(ri))) return { solutions, aborted };
+    if (!runs.every((_, ri) => closes[ri][used[ri]])) return { solutions, aborted };
     (function search() {
-      if (solutions.length >= limit || aborted) return;
       if (++nodes > 150000) {
         aborted = true;
         return;
@@ -202,31 +211,37 @@
       let best = -1;
       let bestMask = 0;
       let bestCount = 10;
-      for (const i of cells) {
-        if (values[i]) continue;
-        const mask = candidates(runOf.across[i]) & candidates(runOf.down[i]);
-        const k = bitCount(mask);
-        if (k < bestCount) {
-          best = i;
+      for (let k = 0; k < cells.length; k++) {
+        if (values[k]) continue;
+        const a = across[k];
+        const d = down[k];
+        const mask = fits[a][used[a]] & fits[d][used[d]];
+        const count = BITS[mask];
+        if (count < bestCount) {
+          best = k;
           bestMask = mask;
-          bestCount = k;
-          if (k <= 1) break;
+          bestCount = count;
+          if (count <= 1) break;
         }
       }
       if (best === -1) {
-        solutions.push(values.slice());
+        const solution = Array(N * N).fill(0);
+        cells.forEach((i, k) => { solution[i] = values[k]; });
+        solutions.push(solution);
         return;
       }
-      if (bestCount === 0) return;
-      const a = runOf.across[best];
-      const d = runOf.down[best];
+      const a = across[best];
+      const d = down[best];
       for (let mask = bestMask; mask;) {
         const bit = mask & -mask;
         mask ^= bit;
-        const digit = 31 - Math.clz32(bit);
-        assign(best, digit, true);
-        if (feasible(a) && feasible(d)) search();
-        assign(best, digit, false);
+        used[a] ^= bit;
+        used[d] ^= bit;
+        values[best] = 31 - Math.clz32(bit);
+        if (closes[a][used[a]] && closes[d][used[d]]) search();
+        used[a] ^= bit;
+        used[d] ^= bit;
+        values[best] = 0;
         if (solutions.length >= limit || aborted) return;
       }
     })();

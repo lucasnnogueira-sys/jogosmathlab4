@@ -29,5 +29,20 @@ with sync_playwright() as p:
         check(scr != "" and fonts, f"Sem internet: {route} abre ({scr})")
     check(page.evaluate("document.body.dataset.screen") == "jogo-kak" and page.evaluate("location.hash") == "#/desafio/KK-5X5-FAC-1234", "Sem internet: link do professor abre o desafio certo")
     ctx.set_offline(False)
+    # O navegador (ou outro site do mesmo endereço) apagou o cache: a próxima visita com internet guarda tudo de novo
+    page.evaluate("caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))")
+    page.goto(BASE); ready(page)
+    size = "(async () => { let n = 0; for (const k of await caches.keys()) n = Math.max(n, (await (await caches.open(k)).keys()).length); return n; })()"
+    for _ in range(40):
+        refilled = page.evaluate(size) >= info["count"]
+        if refilled: break
+        page.wait_for_timeout(200)
+    check(refilled, "Cache apagado: os arquivos são guardados de novo na próxima visita")
+    ctx.set_offline(True)
+    try:
+        page.goto(BASE + "index.html#/kakuro/5x5/facil", timeout=5000); page.reload(timeout=5000); ready(page); again = True
+    except Exception: again = False
+    check(again, "Cache apagado e refeito: continua abrindo sem internet")
+    ctx.set_offline(False)
     check(not [e for e in errors if "Failed to load" not in e], f"Sem erros {errors[:3]}")
     print("\nFALHAS:", fails or "nenhuma")
